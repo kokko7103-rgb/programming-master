@@ -1,0 +1,58 @@
+id: python
+title: Python
+tagline: 読みやすく、はじめての 1 言語にぴったり
+description: 文法がシンプルで、少ない行数で動くプログラムを書けます。データ分析・自動化・Web・AI など、幅広い分野で使われています。
+levels:
+  - number: 1
+    title: 入門
+    summary: Python を動かし、値や変数を扱えるようになる
+    units:
+      - slug: intro
+        title: Python をはじめよう
+        summary: 画面への表示、計算、エラーの読み方
+      - slug: variables
+        title: 変数・データ型
+        summary: 値に名前を付けて使う。数値・文字列・真偽値
+  - number: 2
+    title: 基礎
+    summary: 処理の流れを組み立てられるようになる
+    units:
+      - slug: conditions
+        title: 条件分岐
+        summary: if・elif・else で処理を分ける
+      - slug: loops
+        title: 繰り返し処理
+        summary: for・while で同じ処理を繰り返す
+      - slug: functions
+        title: 関数
+        summary: 処理をまとめて名前を付け、何度も使う
+  - number: 3
+    title: 応用
+    summary: たくさんのデータを扱い、失敗に備えられるようになる
+    units:
+      - slug: collections
+        title: リスト・辞書
+        summary: 複数の値をまとめて扱う
+      - slug: files
+        title: ファイル操作
+        summary: ファイルの読み書き
+      - slug: exceptions
+        title: 例外処理
+        summary: エラーが起きても止まらないプログラムにする
+  - number: 4
+    title: 実践
+    summary: 大きなプログラムを整理して書けるようになる
+    units:
+      - slug: oop
+        title: オブジェクト指向
+        summary: クラスとインスタンスでデータと処理をまとめる
+      - slug: libraries
+        title: ライブラリ
+        summary: 標準ライブラリや外部ライブラリを活用する
+  - number: 5
+    title: 発展
+    summary: 自分でアプリケーションを設計して作れるようになる
+    units:
+      - slug: apps
+        title: 実践的なアプリケーション開発
+        summary: 設計から完成までを通して作る

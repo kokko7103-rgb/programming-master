@@ -1,0 +1,289 @@
+@import 'tailwindcss';
+@import '@fontsource/biz-udpgothic/400.css';
+@import '@fontsource/biz-udpgothic/700.css';
+@import '@fontsource/m-plus-1-code/400.css';
+@import '@fontsource/m-plus-1-code/700.css';
+
+/*
+  配色：長時間の学習で疲れにくいよう、純粋な白・黒を避けた低コントラスト寄りの配色。
+  ダークを基本とし、ライトは同じ構成の昼版。色は CSS 変数 1 か所で定義する。
+*/
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1a1b26;
+  --sidebar: #16161e;
+  --card: #1f2133;
+  --card-hover: #24273a;
+  --raised: #292e42;
+  --border: #2c3047;
+  --border-strong: #3b4261;
+  --text: #c8d0f5;
+  --body: #a9b1d6;
+  --muted: #7d84a8;
+  --faint: #565f89;
+  --accent: #7aa2f7;
+  --accent-ink: #16161e;
+  --accent-soft: rgb(122 162 247 / 0.14);
+  --success: #9ece6a;
+  --success-soft: rgb(158 206 106 / 0.14);
+  --warning: #e0af68;
+  --warning-soft: rgb(224 175 104 / 0.14);
+  --danger: #f7768e;
+  --python: #6cb2eb;
+  --java: #f2a65a;
+  --css: #b392f0;
+  --code-bg: #16161e;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f5f9;
+  --sidebar: #eceef4;
+  --card: #ffffff;
+  --card-hover: #f8f9fc;
+  --raised: #eef0f6;
+  --border: #e0e3ec;
+  --border-strong: #c9cedd;
+  --text: #1f2335;
+  --body: #3a4060;
+  --muted: #646b8a;
+  --faint: #8a90aa;
+  --accent: #2e5bd8;
+  --accent-ink: #ffffff;
+  --accent-soft: rgb(46 91 216 / 0.09);
+  --success: #2f8a3e;
+  --success-soft: rgb(47 138 62 / 0.1);
+  --warning: #a86500;
+  --warning-soft: rgb(168 101 0 / 0.1);
+  --danger: #c93a54;
+  --python: #2f6fae;
+  --java: #b45f06;
+  --css: #6b3fb4;
+  --code-bg: #f7f8fb;
+  --shadow: 0 1px 2px rgb(31 35 53 / 0.06);
+}
+
+@theme {
+  --font-sans: 'BIZ UDPGothic', 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  --font-mono: 'M PLUS 1 Code', 'BIZ UDGothic', ui-monospace, 'Consolas', monospace;
+  --color-bg: var(--bg);
+  --color-sidebar: var(--sidebar);
+  --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
+  --color-raised: var(--raised);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-python: var(--python);
+  --color-java: var(--java);
+  --color-css: var(--css);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--body);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+/* スクロールバーを目立たせない */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- レッスン本文（教材の HTML） ---------- */
+.lesson-prose {
+  color: var(--body);
+  font-size: 16px;
+  line-height: 1.9;
+}
+.lesson-prose > * + * {
+  margin-top: 1em;
+}
+.lesson-prose h3 {
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+  margin-top: 1.6em;
+}
+.lesson-prose strong {
+  color: var(--text);
+  font-weight: 700;
+}
+.lesson-prose ul,
+.lesson-prose ol {
+  padding-left: 1.4em;
+}
+.lesson-prose ul {
+  list-style: disc;
+}
+.lesson-prose ol {
+  list-style: decimal;
+}
+.lesson-prose li + li {
+  margin-top: 0.35em;
+}
+.lesson-prose li::marker {
+  color: var(--faint);
+}
+.lesson-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lesson-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.1em 0.38em;
+  overflow-wrap: anywhere;
+}
+.lesson-prose blockquote {
+  border-left: 3px solid var(--warning);
+  background: var(--warning-soft);
+  border-radius: 0 8px 8px 0;
+  padding: 0.75em 1em;
+  color: var(--body);
+}
+.lesson-prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.lesson-prose th,
+.lesson-prose td {
+  border: 1px solid var(--border);
+  padding: 0.5em 0.85em;
+  text-align: left;
+  vertical-align: top;
+}
+.lesson-prose th {
+  background: var(--raised);
+  color: var(--text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 用語（クリックで説明を表示） */
+.lesson-prose .term {
+  color: var(--text);
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: help;
+  text-decoration: underline dotted var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.lesson-prose .term:hover {
+  color: var(--accent);
+}
+
+/* コードブロック */
+.code-block {
+  margin: 1.2em 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--code-bg);
+}
+.code-block figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px 6px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--raised);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.code-block .copy-code {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 10px;
+  cursor: pointer;
+}
+.code-block .copy-code:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.code-block pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.7;
+  tab-size: 4;
+  background: transparent !important;
+}
+.code-output {
+  background: var(--card);
+  border-style: dashed;
+}
+.code-output pre {
+  color: var(--text);
+}
+.shiki span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style, inherit);
+}
+[data-theme='dark'] .shiki span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style, inherit);
+}

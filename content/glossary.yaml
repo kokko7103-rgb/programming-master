@@ -1,0 +1,58 @@
+# 用語集。レッスン本文で [[用語]] と書くと、クリックで説明を表示する。
+- term: プログラム
+  description: コンピュータにさせたい処理を、決まった書き方で順番に並べた指示書。
+- term: プログラミング言語
+  description: プログラムを書くための言葉。Python・Java などがあり、それぞれ書き方の決まり（文法）が違う。
+- term: 関数
+  reading: かんすう
+  description: ひとまとまりの処理に名前を付けたもの。print() のように、名前の後ろに () を付けて呼び出す。
+- term: 引数
+  reading: ひきすう
+  description: 関数やメソッドに渡す値。print("こんにちは") の "こんにちは" の部分。
+- term: 文字列
+  reading: もじれつ
+  description: 文字の並び。プログラムの中では " や ' で囲んで書く。
+- term: 演算子
+  reading: えんざんし
+  description: 計算や比較に使う記号。+ − * / など。
+- term: 整数
+  reading: せいすう
+  description: 小数点のない数。0、42、-3 など。
+- term: 小数
+  description: 小数点のある数。プログラミングでは「浮動小数点数」とも呼ぶ。3.14 など。
+- term: エラー
+  description: プログラムが正しく動かないときにコンピュータが出す知らせ。どこで何が起きたかが書いてある。
+- term: 構文
+  reading: こうぶん
+  description: プログラミング言語の書き方の決まり。決まりに合わない書き方をすると構文エラーになる。
+- term: トレースバック
+  description: Python のエラー表示。エラーが起きた場所（ファイル名・行番号）と、エラーの種類・内容が書かれている。
+- term: インタプリタ
+  description: プログラムを 1 行ずつ読みながら実行するソフトウェア。Python はインタプリタで実行する。
+- term: コンパイル
+  description: 人が書いたプログラムを、コンピュータが実行しやすい形に変換すること。Java は実行する前にコンパイルが必要。
+- term: コンパイラ
+  description: コンパイルを行うソフトウェア。Java では javac がコンパイラ。
+- term: メソッド
+  description: Java で、ひとまとまりの処理に名前を付けたもの。Python の関数にあたる。
+- term: 文
+  reading: ぶん
+  description: プログラムの 1 つの命令の単位。Java では文の終わりに ; （セミコロン）を書く。
+- term: HTML
+  description: Web ページの「内容と構造」を書くための言語。見出し・段落・リンクなどを表す。
+- term: CSS
+  description: Web ページの「見た目」を指定する言語。色・文字の大きさ・配置などを決める。
+- term: タグ
+  description: HTML で、内容の意味を表す印。<p> のように < > で囲んで書く。
+- term: 要素
+  reading: ようそ
+  description: HTML の開始タグ・内容・終了タグをまとめた 1 つの部品。<p>こんにちは</p> で 1 つの要素。
+- term: 属性
+  reading: ぞくせい
+  description: HTML の要素に付ける追加の情報。<a href="..."> の href など。
+- term: ブラウザ
+  description: Web ページを表示するソフトウェア。Chrome・Edge・Safari・Firefox など。
+- term: セレクタ
+  description: CSS で、どの要素に見た目を指定するかを選ぶ部分。h1 { ... } の h1。
+- term: プロパティ
+  description: CSS で、何を変えるかを表す名前。color（文字の色）や font-size（文字の大きさ）など。

@@ -1,0 +1,61 @@
+id: java
+title: Java
+tagline: 型を意識して、しっかりした設計を学ぶ
+description: 大規模な業務システムや Android アプリで使われている言語です。データの型やクラスの設計を学ぶことで、どの言語にも通じる基礎が身につきます。
+levels:
+  - number: 1
+    title: 入門
+    summary: Java のプログラムを動かし、基本の書き方を覚える
+    units:
+      - slug: intro
+        title: Java をはじめよう
+        summary: 画面への表示、計算、コンパイルエラーの読み方
+      - slug: syntax
+        title: Java の基本構文
+        summary: クラスと main メソッド、文とブロック
+      - slug: variables
+        title: 変数・データ型
+        summary: int・double・String・boolean と型の考え方
+  - number: 2
+    title: 基礎
+    summary: 処理の流れを組み立てられるようになる
+    units:
+      - slug: conditions
+        title: 条件分岐
+        summary: if・switch で処理を分ける
+      - slug: loops
+        title: 繰り返し処理
+        summary: for・while で同じ処理を繰り返す
+      - slug: arrays
+        title: 配列
+        summary: 同じ型の値をまとめて扱う
+      - slug: methods
+        title: メソッド
+        summary: 処理をまとめて名前を付け、引数と戻り値を使う
+  - number: 3
+    title: 応用
+    summary: クラスを使ってプログラムを組み立てる
+    units:
+      - slug: classes
+        title: クラス・インスタンス
+        summary: 自分で型を作り、データと処理をまとめる
+      - slug: exceptions
+        title: 例外処理
+        summary: try・catch でエラーに備える
+      - slug: collections
+        title: コレクション
+        summary: List・Map で可変長のデータを扱う
+  - number: 4
+    title: 実践
+    summary: 拡張しやすい設計を学ぶ
+    units:
+      - slug: inheritance
+        title: 継承・インターフェース
+        summary: 共通部分をまとめ、差し替えやすくする
+  - number: 5
+    title: 発展
+    summary: 自分でアプリケーションを設計して作れるようになる
+    units:
+      - slug: apps
+        title: 実践的なアプリケーション開発
+        summary: 設計から完成までを通して作る

@@ -1,0 +1,64 @@
+id: css
+title: CSS
+tagline: HTML と組み合わせて Web ページの見た目を作る
+description: Web ページの色・文字・配置を決める言語です。CSS を書く対象になる HTML の基礎から学び、最後はレスポンシブな Web サイトを作れるようになります。
+levels:
+  - number: 1
+    title: 入門
+    summary: HTML でページを作り、CSS で見た目を変えられるようになる
+    units:
+      - slug: html
+        title: HTML の基礎
+        summary: タグ・要素・属性とページの骨組み
+      - slug: css-basics
+        title: CSS の基礎
+        summary: CSS の書き方と読み込み方
+      - slug: selectors
+        title: セレクタ
+        summary: 見た目を変える要素を選ぶ
+  - number: 2
+    title: 基礎
+    summary: 文字と箱の見た目を自由に整えられるようになる
+    units:
+      - slug: text-color
+        title: 色・文字・背景
+        summary: color・font・background
+      - slug: box-model
+        title: ボックスモデル
+        summary: すべての要素は箱でできている
+      - slug: spacing
+        title: margin・padding
+        summary: 外側と内側の余白
+      - slug: display
+        title: display
+        summary: ブロック・インライン・非表示
+  - number: 3
+    title: 応用
+    summary: 要素を思い通りに並べられるようになる
+    units:
+      - slug: flexbox
+        title: Flexbox
+        summary: 1 方向に並べて揃える
+      - slug: grid
+        title: Grid
+        summary: 縦横の格子に配置する
+      - slug: position
+        title: position
+        summary: 要素を重ねる・固定する
+  - number: 4
+    title: 実践
+    summary: どの画面でも見やすく、動きのあるページにする
+    units:
+      - slug: responsive
+        title: レスポンシブデザイン
+        summary: 画面の幅に合わせてレイアウトを変える
+      - slug: animation
+        title: アニメーション
+        summary: transition・animation で動きを付ける
+  - number: 5
+    title: 発展
+    summary: 自分で Web サイトをデザインして作れるようになる
+    units:
+      - slug: web-design
+        title: 実践的な Web デザイン
+        summary: 設計から公開できる品質まで仕上げる

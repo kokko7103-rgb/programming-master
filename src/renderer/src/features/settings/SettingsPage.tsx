@@ -1,0 +1,275 @@
+import { Check, Monitor, Moon, Plus, Sun, X } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Page } from '../../app/Page'
+import { Button, Card, cx, PageHeader, PlannedNotice, Tag } from '../../components/ui'
+import { errorMessage } from '../../lib/api'
+import { LANGUAGE_META } from '../../lib/format'
+import { useAppInfo, useProfiles, useSwitchProfile, useUpdateProfile } from '../../lib/queries'
+import { ProfileForm } from '../onboarding/ProfileForm'
+import { FEATURES } from '@shared/feature-flags'
+import type { ThemePreference, UserProfile, UserSettings } from '@shared/types'
+
+export function SettingsPage({ profile }: { profile: UserProfile }) {
+  const update = useUpdateProfile()
+  const save = (settings: Partial<UserSettings>) => update.mutate({ settings })
+
+  return (
+    <Page>
+      <PageHeader title="設定" description="設定は変更するとすぐに保存されます。" />
+      {update.isError && (
+        <p role="alert" className="mb-4 rounded-lg bg-raised px-4 py-2.5 text-[14px] text-danger">
+          保存できませんでした：{errorMessage(update.error)}
+        </p>
+      )}
+      <div className="max-w-3xl space-y-5">
+        <Section title="プロフィール">
+          <NameField profile={profile} />
+        </Section>
+
+        <Section title="表示">
+          <Row label="テーマ" help="長時間の学習には、まぶしさを抑えたダークがおすすめです。">
+            <Segmented<ThemePreference>
+              name="theme"
+              value={profile.settings.theme}
+              onChange={(theme) => save({ theme })}
+              options={[
+                { value: 'dark', label: 'ダーク', icon: <Moon size={15} aria-hidden /> },
+                { value: 'light', label: 'ライト', icon: <Sun size={15} aria-hidden /> },
+                { value: 'system', label: 'OS に合わせる', icon: <Monitor size={15} aria-hidden /> }
+              ]}
+            />
+          </Row>
+        </Section>
+
+        <Section title="学習">
+          <Row label="1 日の学習目標" help="ホーム画面の「今日の学習時間」の目標になります。">
+            <select
+              id="daily-goal"
+              value={profile.settings.dailyGoalMinutes}
+              onChange={(e) => save({ dailyGoalMinutes: Number(e.target.value) })}
+              className="h-10 rounded-lg border border-line-strong bg-bg px-3 text-[15px] text-text"
+            >
+              {[15, 20, 30, 45, 60, 90, 120].map((m) => (
+                <option key={m} value={m}>
+                  {m} 分
+                </option>
+              ))}
+            </select>
+          </Row>
+          <Row
+            label="1 日の切り替え時刻"
+            help="この時刻より前の学習は前日の学習として数えます。深夜に学習しても連続記録が途切れません。"
+          >
+            <select
+              id="day-start"
+              value={profile.settings.dayStartHour}
+              onChange={(e) => save({ dayStartHour: Number(e.target.value) })}
+              className="h-10 rounded-lg border border-line-strong bg-bg px-3 text-[15px] text-text"
+            >
+              {Array.from({ length: 7 }, (_, h) => (
+                <option key={h} value={h}>
+                  午前 {h} 時
+                </option>
+              ))}
+            </select>
+          </Row>
+        </Section>
+
+        <Section title="プロフィールの切り替え">
+          <ProfileSwitcher active={profile} />
+        </Section>
+
+        <Section title="データ">
+          <DataInfo />
+          <div className="mt-4">
+            <PlannedNotice
+              phase={FEATURES.backup.phase}
+              title={FEATURES.backup.title}
+              items={FEATURES.backup.plannedSummary}
+            />
+          </div>
+        </Section>
+      </div>
+    </Page>
+  )
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Card className="p-5">
+      <h2 className="mb-4 text-[16px] font-bold text-text">{title}</h2>
+      <div className="space-y-5">{children}</div>
+    </Card>
+  )
+}
+
+function Row({ label, help, children }: { label: string; help?: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <div className="min-w-[200px] flex-1">
+        <div className="text-[14.5px] font-bold text-text">{label}</div>
+        {help && <p className="text-[13px] text-muted">{help}</p>}
+      </div>
+      {children}
+    </div>
+  )
+}
+
+function Segmented<T extends string>({
+  name,
+  value,
+  onChange,
+  options
+}: {
+  name: string
+  value: T
+  onChange: (v: T) => void
+  options: { value: T; label: string; icon?: ReactNode }[]
+}) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={name}
+      className="inline-flex rounded-lg border border-line-strong p-1"
+    >
+      {options.map((o) => (
+        <label
+          key={o.value}
+          className={cx(
+            'inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-[14px] transition',
+            value === o.value ? 'bg-accent font-bold text-accent-ink' : 'text-body hover:text-text'
+          )}
+        >
+          <input
+            type="radio"
+            name={name}
+            value={o.value}
+            checked={value === o.value}
+            onChange={() => onChange(o.value)}
+            className="sr-only"
+          />
+          {o.icon}
+          {o.label}
+        </label>
+      ))}
+    </div>
+  )
+}
+
+function NameField({ profile }: { profile: UserProfile }) {
+  const update = useUpdateProfile()
+  const [name, setName] = useState(profile.username)
+  const trimmed = name.trim()
+  const invalid = trimmed === '' || trimmed.length > 20
+  const dirty = trimmed !== profile.username
+  return (
+    <form
+      className="flex flex-wrap items-end gap-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!invalid && dirty) update.mutate({ username: trimmed })
+      }}
+    >
+      <div className="min-w-[220px] flex-1">
+        <label htmlFor="settings-name" className="text-[14.5px] font-bold text-text">
+          名前
+        </label>
+        <input
+          id="settings-name"
+          value={name}
+          maxLength={20}
+          onChange={(e) => setName(e.target.value)}
+          aria-invalid={invalid}
+          className="mt-1.5 h-10 w-full rounded-lg border border-line-strong bg-bg px-3 text-[16px] text-text focus:border-accent focus:outline-none"
+        />
+      </div>
+      <Button type="submit" variant="secondary" disabled={invalid || !dirty || update.isPending}>
+        {update.isSuccess && !dirty ? (
+          <>
+            <Check size={16} aria-hidden /> 保存しました
+          </>
+        ) : (
+          '名前を保存'
+        )}
+      </Button>
+    </form>
+  )
+}
+
+function ProfileSwitcher({ active }: { active: UserProfile }) {
+  const profiles = useProfiles()
+  const switchProfile = useSwitchProfile()
+  const [adding, setAdding] = useState(false)
+  return (
+    <div>
+      <p className="mb-3 text-[13px] text-muted">
+        1 台の PC を複数人で使うときは、人ごとにプロフィールを作ると進捗を別々に記録できます。
+      </p>
+      <ul className="divide-y divide-line rounded-lg border border-line">
+        {(profiles.data ?? []).map((p) => (
+          <li key={p.id} className="flex items-center gap-3 px-4 py-2.5">
+            <span
+              className="grid size-8 place-items-center rounded-full bg-raised font-bold text-text"
+              aria-hidden
+            >
+              {p.username.slice(0, 1)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="truncate font-bold text-text">{p.username}</div>
+              <div className="text-[12.5px] text-muted">
+                最初に選んだ言語：{LANGUAGE_META[p.primaryLanguage].label}
+              </div>
+            </div>
+            {p.id === active.id ? (
+              <Tag tone="accent">使用中</Tag>
+            ) : (
+              <Button
+                variant="secondary"
+                className="h-9"
+                onClick={() => switchProfile.mutate(p.id)}
+                disabled={switchProfile.isPending}
+              >
+                切り替える
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {adding ? (
+        <div className="mt-4 rounded-xl border border-line p-5">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="font-bold text-text">新しいプロフィール</h3>
+            <button
+              type="button"
+              onClick={() => setAdding(false)}
+              aria-label="閉じる"
+              className="rounded-md p-1 text-muted hover:bg-raised hover:text-text"
+            >
+              <X size={18} aria-hidden />
+            </button>
+          </div>
+          <ProfileForm submitLabel="作成して切り替える" onDone={() => setAdding(false)} />
+        </div>
+      ) : (
+        <Button variant="ghost" className="mt-3" onClick={() => setAdding(true)}>
+          <Plus size={16} aria-hidden /> プロフィールを追加
+        </Button>
+      )}
+    </div>
+  )
+}
+
+function DataInfo() {
+  const info = useAppInfo()
+  if (!info.data) return null
+  return (
+    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-[14px]">
+      <dt className="text-muted">保存場所</dt>
+      <dd className="font-mono text-[13px] break-all text-text">{info.data.dataPath}</dd>
+      <dt className="text-muted">アプリ</dt>
+      <dd className="text-text tabular-nums">バージョン {info.data.version}</dd>
+      <dt className="text-muted">教材</dt>
+      <dd className="font-mono text-[13px] text-text">{info.data.contentVersion}</dd>
+    </dl>
+  )
+}

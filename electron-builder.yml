@@ -1,0 +1,19 @@
+appId: app.codequest.desktop
+productName: CODE QUEST
+directories:
+  output: release
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: resources/content.json
+    to: content.json
+asar: true
+win:
+  target: nsis
+mac:
+  target: dmg
+  category: public.app-category.education
+linux:
+  target: AppImage
+  category: Education
