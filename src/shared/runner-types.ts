@@ -49,6 +49,8 @@ export type CssAssertion =
    */
   | { type: 'layout'; relation: 'row' | 'column' | 'centered-x' | 'centered-y' }
   | { type: 'text'; equals: string }
+  /** 画面に表示された全体の大きさ（px。padding・border を含み、margin は含まない）。許容誤差 2px */
+  | { type: 'size'; width?: number; height?: number }
 
 /** CSS の採点項目。プレビューと同じ HTML を、指定した画面幅で検査する */
 export interface CssCheck {

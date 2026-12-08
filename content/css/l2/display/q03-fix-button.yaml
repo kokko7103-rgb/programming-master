@@ -1,0 +1,68 @@
+id: css.l2.display.q-fix-button
+title: ボタンの大きさが変わらない
+type: fix
+lesson: css.l2.display.block-inline
+difficulty: 2
+concepts: [css.display]
+estimatedMinutes: 5
+prompt: |
+  リンクをボタンのような見た目にするため、幅 `160px`・高さ `48px` を指定しましたが、大きさが変わりません。
+  `style.css` を直して、ボタン全体が **幅 160px・高さ 48px** で表示されるようにしてください（`index.html` は変更できません）。
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>申し込み</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <p>参加を希望する人は、下のボタンから申し込んでください。</p>
+        <a class="button" href="https://example.com">申し込む</a>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      .button {
+        width: 160px;
+        height: 48px;
+        line-height: 48px;
+        text-align: center;
+        background-color: #2e5bd8;
+        color: white;
+        text-decoration: none;
+      }
+    solution: |
+      .button {
+        display: inline-block;
+        width: 160px;
+        height: 48px;
+        line-height: 48px;
+        text-align: center;
+        background-color: #2e5bd8;
+        color: white;
+        text-decoration: none;
+      }
+tests:
+  - name: ボタン全体が幅 160px・高さ 48px
+    selector: .button
+    size:
+      width: 160
+      height: 48
+wrongAnswers:
+  - note: display を inline にした（a は最初から inline）
+    files:
+      style.css: |
+        .button { display: inline; width: 160px; height: 48px; line-height: 48px; text-align: center; background-color: #2e5bd8; color: white; text-decoration: none; }
+  - note: inline-block のハイフンを忘れた（正しい値として読めないので無視される）
+    files:
+      style.css: |
+        .button { display: inline block; width: 160px; height: 48px; line-height: 48px; text-align: center; background-color: #2e5bd8; color: white; text-decoration: none; }
+explanation: |
+  `a` はインライン要素なので、`width` と `height` が効きません。`display: inline-block;` を加えると、文章の中に並んだまま、幅と高さを指定できるようになります（`display: block;` でも大きさは変わります）。
+hints:
+  - '`a` はブロック要素とインライン要素のどちらでしょうか。'
+  - インライン要素に幅と高さを効かせるには、`display` を変えます。

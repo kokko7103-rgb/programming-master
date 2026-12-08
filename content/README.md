@@ -93,7 +93,7 @@ hints:                               # 3 つまで。1 つずつ開く
 | `choice` 選択式 | `choices`：`text`、`correct: true`（2 つ以上なら複数選択）、`feedback`（その選択肢を選んで間違えたときの説明） |
 | `fill` 穴埋め | `language`、`code`（空欄は `___1___` のように書く）、`blanks`：`answers`（正解の候補）、`width`（省略可）。`ignoreQuoteStyle`（既定 `true`：`'` と `"` を区別しない） |
 | `order` 並び替え | `language`、`lines`（**正しい順番**で書く。画面では並べ替えて出す） |
-| `code` コード記述・`fix` エラー修正・`practical` 実践課題 | `files`：`path`、`starter`（初期コード）、`solution`（模範解答）、`readonly`（変更できないファイル）。`entry`（実行するファイル。省略すると `main.py`・`Main.java`・`index.html`）、`tests`、`wrongAnswers`、`checklist`（実践課題の自己チェック。採点しない） |
+| `code` コード記述・`fix` エラー修正・`practical` 実践課題 | `files`：`path`、`starter`（初期コード）、`solution`（模範解答）、`readonly`（変更できないファイル。`solution` を省略でき、`starter` と同じ内容になる）。`entry`（実行するファイル。省略すると `main.py`・`Main.java`・`index.html`）、`tests`、`wrongAnswers`、`checklist`（実践課題の自己チェック。採点しない） |
 
 ### テストケース（`tests`）
 
@@ -101,9 +101,10 @@ hints:                               # 3 つまで。1 つずつ開く
 |---|---|
 | Python・Java | `expected`（期待する出力）、`stdin`（標準入力、省略可）、`hidden: true`（隠しテスト）、`strict: true`（行末の空白・最後の改行も比べる）、`name` |
 | Python | 式の値を比べるテスト：`expr`（例 `add(2, 3)`）と `expected`（例 `5`）。ユーザーのコードを実行した後に評価する |
-| CSS | `name`、`selector`、`viewport`（画面の幅、省略すると 1280）と、次のどれか 1 つ：`exists: true`・`count`・`text`・`style`（例 `color: navy`）・`layout`（`row`・`column`・`centered-x`・`centered-y`） |
+| CSS | `name`、`selector`、`viewport`（画面の幅、省略すると 1280）、`hidden` と、次のどれか 1 つ：`exists: true`・`count`・`text`・`style`（例 `color: navy`。計算済みの値で比べるので `red` と `#f00` は同じ）・`layout`（`row`・`column`・`centered-x`・`centered-y`）・`size`（例 `{ width: 300, height: 48 }`。padding と border を含む、画面に表示された全体の大きさ。許容誤差 2px） |
 
 - 公開するテストが 1 つ以上必要です。出力をそのまま書くだけで通らないよう、入力を変えた隠しテストも用意しましょう。
+- CSS の `style` は、ブラウザの初期スタイルと同じ値だと何もしなくても通ります（例：`h1` の `font-size: 32px`）。初期値と違う値を選びましょう。
 - `wrongAnswers` には、よくある間違いを書きます（`note` と、書き換えるファイルの内容）。書かなかったファイルは初期コードのままです。
 - `npm run test:content` で、すべての問題について **模範解答はすべてのテストに合格し、初期コードと誤答例は少なくとも 1 つのテストに落ちる** ことを、実際に実行して確かめます。`fix` 形式は、初期コードと模範解答が同じだとビルドが止まります。
 
@@ -144,6 +145,7 @@ hints:                               # 3 つまで。1 つずつ開く
 | `review_mastered` | `count` | 復習で「習得済み」にした問題の数 |
 | `mission_days` | `count` | デイリーミッションをすべて達成した日の数 |
 | `unit_completed` | `unit` | その学習項目のレッスンと問題をすべて終えた（`course.yaml` にある ID） |
+| `level_completed` | `language`、`level` | その言語のレベルにある、すべての学習項目のレッスンと問題を終えた（教材準備中の学習項目があるレベルは指定できない） |
 | `languages` | `count` | レッスンを完了した言語の数 |
 
 ## デイリーミッション（`missions.yaml`）

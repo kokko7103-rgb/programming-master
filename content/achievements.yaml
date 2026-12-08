@@ -12,6 +12,11 @@
   description: レッスンを 5 つ完了した
   icon: book-open
   condition: { type: lessons_completed, count: 5 }
+- id: lessons-20
+  title: 学びの習慣
+  description: レッスンを 20 個完了した
+  icon: sparkles
+  condition: { type: lessons_completed, count: 20 }
 - id: polyglot
   title: 3 つの言語に挑戦
   description: Python・Java・CSS のすべてでレッスンを完了した
@@ -34,6 +39,11 @@
   description: 問題に 10 問正解した
   icon: list-checks
   condition: { type: questions_solved, count: 10 }
+- id: questions-50
+  title: 問題マスター
+  description: 問題に 50 問正解した
+  icon: star
+  condition: { type: questions_solved, count: 50 }
 - id: first-try-5
   title: 一発合格
   description: 1 回目の採点で正解した問題が 5 問になった
@@ -66,6 +76,38 @@
   description: 「CSS の基礎」のレッスンと問題をすべて終えた
   icon: graduation-cap
   condition: { type: unit_completed, unit: css.l1.css-basics }
+
+# ---- レベルの修了（そのレベルのすべてのユニットのレッスンと問題を終えた） ----
+- id: python-level-1
+  title: Python LEVEL 1 修了
+  description: Python の LEVEL 1（入門）のレッスンと問題をすべて終えた
+  icon: medal
+  condition: { type: level_completed, language: python, level: 1 }
+- id: python-level-2
+  title: Python LEVEL 2 修了
+  description: Python の LEVEL 2（基礎）のレッスンと問題をすべて終えた
+  icon: trophy
+  condition: { type: level_completed, language: python, level: 2 }
+- id: java-level-1
+  title: Java LEVEL 1 修了
+  description: Java の LEVEL 1（入門）のレッスンと問題をすべて終えた
+  icon: medal
+  condition: { type: level_completed, language: java, level: 1 }
+- id: java-level-2
+  title: Java LEVEL 2 修了
+  description: Java の LEVEL 2（基礎）のレッスンと問題をすべて終えた
+  icon: trophy
+  condition: { type: level_completed, language: java, level: 2 }
+- id: css-level-1
+  title: CSS LEVEL 1 修了
+  description: CSS の LEVEL 1（入門）のレッスンと問題をすべて終えた
+  icon: medal
+  condition: { type: level_completed, language: css, level: 1 }
+- id: css-level-2
+  title: CSS LEVEL 2 修了
+  description: CSS の LEVEL 2（基礎）のレッスンと問題をすべて終えた
+  icon: trophy
+  condition: { type: level_completed, language: css, level: 2 }
 
 # ---- 続ける ----
 - id: streak-3

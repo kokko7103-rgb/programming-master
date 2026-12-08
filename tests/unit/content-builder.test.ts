@@ -243,6 +243,77 @@ describe('教材の検証', () => {
   })
 })
 
+describe('問題ファイルの検証', () => {
+  /** CSS の問題（index.html は変更できないファイル）。files の部分だけ差し替える */
+  const cssQuestion = (files: string) => `id: css.l1.html.q-sample
+title: サンプル
+type: code
+difficulty: 1
+concepts: [css.sample]
+estimatedMinutes: 2
+prompt: 問題文
+explanation: 解説
+files:
+${files}
+tests:
+  - name: 見出しが赤い
+    selector: h1
+    style:
+      color: red
+`
+  const build = async (files: string) => {
+    const dir = fixture({ 'css/l1/html/q01-sample.yaml': cssQuestion(files) })
+    writeFileSync(
+      join(dir, 'concepts.yaml'),
+      MINIMAL_META['concepts.yaml'] +
+        '- { id: css.sample, label: サンプル, description: テスト用 }\n'
+    )
+    return buildContent(dir)
+  }
+  const html = `  - path: index.html
+    readonly: true
+    starter: '<h1>見出し</h1>'`
+  const css = `  - path: style.css
+    starter: ''
+    solution: 'h1 { color: red; }'`
+
+  it('変更できないファイルは solution を省略でき、starter と同じ内容になる', async () => {
+    const { bundle, issues } = await build(`${html}\n${css}`)
+    expect(issues).toEqual([])
+    const q = bundle!.questions['css.l1.html.q-sample']
+    expect(q?.type).toBe('code')
+    if (q?.type === 'code') {
+      expect(q.files[0]).toMatchObject({ path: 'index.html', solution: '<h1>見出し</h1>' })
+    }
+  })
+
+  it('変更できるファイルで solution を省略すると指摘する', async () => {
+    const { issues } = await build(`${html}\n  - path: style.css\n    starter: ''`)
+    expect(issues.some((i) => i.message.includes('solution（模範解答）が必要です'))).toBe(true)
+  })
+
+  it('変更できないファイルの solution が starter と違うと指摘する', async () => {
+    const { issues } = await build(`${html}\n    solution: '<h1>別の内容</h1>'\n${css}`)
+    expect(issues.some((i) => i.message.includes('index.html は変更できない'))).toBe(true)
+  })
+
+  it('CSS の size の検査は width か height が必要', async () => {
+    const dir = fixture({
+      'css/l1/html/q01-sample.yaml': cssQuestion(`${html}\n${css}`).replace(
+        '    style:\n      color: red\n',
+        '    size: {}\n'
+      )
+    })
+    writeFileSync(
+      join(dir, 'concepts.yaml'),
+      MINIMAL_META['concepts.yaml'] +
+        '- { id: css.sample, label: サンプル, description: テスト用 }\n'
+    )
+    const { issues } = await buildContent(dir)
+    expect(issues.some((i) => i.message.includes('width か height が必要です'))).toBe(true)
+  })
+})
+
 describe('概念・実績・ミッションの検証（Phase 3）', () => {
   /** MINIMAL_META の一部を差し替える */
   function withMeta(meta: Record<string, string>, lessons: Record<string, string> = {}): string {
@@ -301,6 +372,34 @@ describe('概念・実績・ミッションの検証（Phase 3）', () => {
     const { issues } = await buildContent(dir)
     expect(issues.map((i) => i.message)).toContain(
       '実績「unit」のユニット「python.l1.nowhere」が course.yaml にありません'
+    )
+  })
+
+  it('レベルの修了：教材準備中のユニットがあるレベルを指摘する', async () => {
+    const dir = withMeta(
+      {
+        'achievements.yaml':
+          '- { id: py-l1, title: 修了, description: d, icon: medal, condition: { type: level_completed, language: python, level: 1 } }\n'
+      },
+      { 'python/l1/intro/01-sample.md': validLesson() }
+    )
+    const { issues } = await buildContent(dir)
+    // この教材では、LEVEL 1 の「変数・データ型」などのユニットにレッスンがない
+    expect(issues.map((i) => `${i.file}: ${i.message}`)).toContainEqual(
+      expect.stringMatching(
+        /^achievements\.yaml: 実績「py-l1」の python の LEVEL 1 には、教材準備中のユニット（変数・データ型/
+      )
+    )
+  })
+
+  it('レベルの修了：LEVEL は 1〜5', async () => {
+    const dir = withMeta({
+      'achievements.yaml':
+        '- { id: py-l9, title: 修了, description: d, icon: medal, condition: { type: level_completed, language: python, level: 9 } }\n'
+    })
+    const { issues } = await buildContent(dir)
+    expect(issues.map((i) => `${i.file}: ${i.message}`)).toContainEqual(
+      expect.stringMatching(/^achievements\.yaml: 0\.condition\.level/)
     )
   })
 

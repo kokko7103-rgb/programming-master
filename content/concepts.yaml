@@ -135,3 +135,47 @@
   label: 色と文字の指定
   description: color・background-color・font-size などで見た目を整える
   lesson: css.l1.css-basics.first-css
+- id: css.selector-basic
+  label: class・id セレクタ
+  description: 要素セレクタ・class セレクタ（.名前）・id セレクタ（#名前）で要素を選ぶ
+  lesson: css.l1.selectors.class-id
+- id: css.selector-combine
+  label: セレクタの組み合わせ
+  description: 子孫セレクタ（空白）・要素と class の組み合わせ・グループ化（カンマ）
+  lesson: css.l1.selectors.combine
+- id: css.cascade
+  label: 指定の優先順位
+  description: 詳細度・後から書いた指定・継承で、どの指定が使われるかを判断する
+  lesson: css.l1.selectors.cascade
+- id: css.text
+  label: 文字の見た目
+  description: font-size・font-weight・text-align・line-height・text-decoration で文字を整える
+  lesson: css.l2.text-color.text
+- id: css.color
+  label: 色と背景
+  description: 色の書き方（名前・16 進数・rgb）と background-color、疑似クラス :hover
+  lesson: css.l2.text-color.color-background
+- id: css.box-model
+  label: ボックスモデル
+  description: 内容・padding・border・margin と、要素全体の大きさの計算
+  lesson: css.l2.box-model.box
+- id: css.box-sizing
+  label: box-sizing と枠線
+  description: 'box-sizing: border-box で、width に padding と border を含める'
+  lesson: css.l2.box-model.box-sizing
+- id: css.spacing
+  label: margin と padding
+  description: 外側と内側の余白の違いと、上・右・下・左をまとめた書き方
+  lesson: css.l2.spacing.margin-padding
+- id: css.centering
+  label: 余白で配置を整える
+  description: 'margin: 0 auto による中央寄せと、上下の margin の相殺'
+  lesson: css.l2.spacing.layout-margin
+- id: css.display
+  label: ブロックとインライン
+  description: block・inline・inline-block の違いと、display による切り替え
+  lesson: css.l2.display.block-inline
+- id: css.hide
+  label: 要素を隠す
+  description: 'display: none と visibility: hidden の違い'
+  lesson: css.l2.display.hide

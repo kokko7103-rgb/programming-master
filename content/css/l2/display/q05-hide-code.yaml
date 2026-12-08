@@ -1,0 +1,59 @@
+id: css.l2.display.q-hide-code
+title: クイズの答えを隠そう
+type: code
+lesson: css.l2.display.hide
+difficulty: 1
+concepts: [css.hide]
+estimatedMinutes: 3
+prompt: |
+  クイズのページです。`style.css` に CSS を書いて、答え（`class="answer"` の段落）を **場所ごと** 隠してください（`index.html` は変更できません）。
+  問題文（`class="question"` の段落）は表示したままにします。
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>クイズ</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <h1>CSS クイズ</h1>
+        <p class="question">Q1. 文字の色を変えるプロパティは？</p>
+        <p class="answer">A1. color</p>
+        <p class="question">Q2. 内側の余白を指定するプロパティは？</p>
+        <p class="answer">A2. padding</p>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      /* ここに CSS を書こう */
+    solution: |
+      .answer {
+        display: none;
+      }
+tests:
+  - name: 答えが場所ごと隠れている
+    selector: .answer
+    style:
+      display: none
+  - name: 問題文は表示されている
+    selector: .question
+    style:
+      display: block
+wrongAnswers:
+  - note: visibility で隠した（場所が残る）
+    files:
+      style.css: |
+        .answer { visibility: hidden; }
+  - note: すべての段落を隠した
+    files:
+      style.css: |
+        p { display: none; }
+explanation: |
+  場所ごと隠すには `display: none` を使います。`visibility: hidden` では、答えの分の空白が残ります。
+  `.answer` だけを選ぶので、問題文は表示されたままです。
+hints:
+  - 場所ごと消すのは `display` を使う方法です。

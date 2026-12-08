@@ -1,0 +1,66 @@
+id: css.l2.spacing.q-fix-center
+title: 中央に寄らない箱を直そう
+type: fix
+lesson: css.l2.spacing.layout-margin
+difficulty: 2
+concepts: [css.centering, css.css-syntax]
+estimatedMinutes: 5
+prompt: |
+  幅 `400px` の箱を左右の中央に置き、内側の余白を `20px` にしたいのに、どちらもうまくいきません。
+  `style.css` の間違いを 2 か所直してください（`index.html` は変更できません）。
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>ログイン</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <div class="box">
+          <h2>ログイン</h2>
+          <p>ユーザー名とパスワードを入力してください。</p>
+        </div>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      .box {
+        width: 400px;
+        margin: auto 0;
+        padding: 20;
+        border: 1px solid #ccc;
+      }
+    solution: |
+      .box {
+        width: 400px;
+        margin: 0 auto;
+        padding: 20px;
+        border: 1px solid #ccc;
+      }
+tests:
+  - name: 箱が左右の中央にある
+    selector: .box
+    layout: centered-x
+  - name: 内側の余白が 20px
+    selector: .box
+    style:
+      padding: 20px
+wrongAnswers:
+  - note: 中央寄せだけ直した
+    files:
+      style.css: |
+        .box { width: 400px; margin: 0 auto; padding: 20; border: 1px solid #ccc; }
+  - note: 余白だけ直した
+    files:
+      style.css: |
+        .box { width: 400px; margin: auto 0; padding: 20px; border: 1px solid #ccc; }
+explanation: |
+  - `margin: auto 0` は「上下 auto、左右 0」なので、左右の中央になりません。`margin: 0 auto`（上下 0、左右 auto）にします。
+  - `padding: 20` には単位がありません。0 以外の長さには `px` などの単位が必要で、単位がない値は無視されます。`padding: 20px` にします。
+hints:
+  - 2 つの値は「上下」「左右」の順です。左右を auto にしたいときは…？
+  - 長さの値には単位が必要です。

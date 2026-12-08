@@ -1,0 +1,28 @@
+id: css.l2.spacing.q-spacing-fill
+title: 余白の指定の穴埋め
+type: fill
+lesson: css.l2.spacing.margin-padding
+difficulty: 2
+concepts: [css.spacing]
+estimatedMinutes: 3
+prompt: |
+  次の余白にする CSS です。空欄を埋めてください。
+
+  - 内側の余白：上下 `8px`、左右 `16px`（まとめた書き方で）
+  - 外側の余白：下だけ `24px`
+language: css
+code: |
+  .tag {
+    padding: ___1___ ___2___;
+    margin-___3___: 24px;
+  }
+blanks:
+  - answers: [8px]
+  - answers: [16px]
+  - answers: [bottom]
+explanation: |
+  値を 2 つ書くと「上下・左右」の順になるので、`padding: 8px 16px;` です。
+  下だけの余白は `margin-bottom` で指定します（上は top、右は right、左は left）。
+hints:
+  - 2 つの値は「上下」「左右」の順です。
+  - 下は英語で bottom です。

@@ -1,0 +1,69 @@
+id: css.l1.selectors.q-descendant-code
+title: カードの中の段落だけ小さくしよう
+type: code
+lesson: css.l1.selectors.combine
+difficulty: 2
+concepts: [css.selector-combine]
+estimatedMinutes: 5
+prompt: |
+  `style.css` に CSS を書いて、次の見た目にしてください（`index.html` は変更できません）。
+
+  - `.card` の **中にある** 段落（`p`）だけ、文字の大きさを `14px` にする
+  - カードの外にある段落の大きさは変えない
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>おすすめのお店</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <h1>おすすめのお店</h1>
+        <p>駅の近くのお店を紹介します。</p>
+        <div class="card">
+          <h2>パン屋さん</h2>
+          <p>朝 7 時から開いています。</p>
+          <p>メロンパンが人気です。</p>
+        </div>
+        <p>ほかにも見つけたら追加します。</p>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      /* ここに CSS を書こう */
+    solution: |
+      .card p {
+        font-size: 14px;
+      }
+tests:
+  - name: カードの中の段落が 14px
+    selector: .card p
+    style:
+      font-size: 14px
+  - name: カードの外の段落は元の大きさ（16px）のまま
+    selector: body > p
+    style:
+      font-size: 16px
+wrongAnswers:
+  - note: すべての段落を小さくした
+    files:
+      style.css: |
+        p { font-size: 14px; }
+  - note: カンマで区切った（.card と、すべての p になる）
+    files:
+      style.css: |
+        .card, p { font-size: 14px; }
+  - note: 空白を入れずにつなげた（class が card の p になる）
+    files:
+      style.css: |
+        p.card { font-size: 14px; }
+explanation: |
+  `.card p` のように空白で区切ると、「`.card` の中にある `p`」だけを選べます。
+  `.card, p` は「`.card` と、すべての `p`」、`p.card` は「class が card の `p`」という意味になり、どちらも違います。
+hints:
+  - 「〜の中にある」は、セレクタを空白で区切って表します。
+  - '`.card p { font-size: 14px; }` の形です。'

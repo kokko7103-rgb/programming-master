@@ -1,0 +1,24 @@
+id: css.l2.text-color.q-hex-choice
+title: 16 進数の色を読む
+type: choice
+lesson: css.l2.text-color.color-background
+difficulty: 2
+concepts: [css.color]
+estimatedMinutes: 3
+prompt: |
+  `color: #00f;` と指定した文字は、何色になりますか。
+choices:
+  - text: 青
+    correct: true
+  - text: 赤
+    feedback: 16 進数は「赤・緑・青」の順です。`#00f` は赤が `0`、緑が `0`、青が `f`（最大）です。
+  - text: 黒
+    feedback: 黒は、すべてが 0 の `#000` です。`#00f` は青だけが最大です。
+  - text: 3 桁なので、色が指定されない
+    feedback: '`#00f` は `#0000ff` を短く書いたもので、正しい書き方です。'
+explanation: |
+  `#00f` は `#0000ff` を短く書いたものです。16 進数の色は **赤・緑・青** の順に強さを書くので、
+  赤 `00`・緑 `00`・青 `ff`（最大）で、青になります。
+hints:
+  - 3 桁の書き方は、1 桁ずつ 2 回くり返した 6 桁と同じです（`#00f` → `#0000ff`）。
+  - 6 桁は「赤・緑・青」の順に 2 桁ずつです。

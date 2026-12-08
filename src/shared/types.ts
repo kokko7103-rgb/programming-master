@@ -115,6 +115,8 @@ export type AchievementCondition =
   | { type: 'mission_days'; count: number }
   /** ユニットのレッスンをすべて完了し、問題をすべて正解した */
   | { type: 'unit_completed'; unit: string }
+  /** その言語のレベルにある、すべてのユニットのレッスンと問題を終えた */
+  | { type: 'level_completed'; language: Language; level: number }
   /** レッスンを 1 つ以上完了した言語の数 */
   | { type: 'languages'; count: number }
 

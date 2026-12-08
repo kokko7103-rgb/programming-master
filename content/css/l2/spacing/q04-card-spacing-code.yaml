@@ -1,0 +1,79 @@
+id: css.l2.spacing.q-card-spacing-code
+title: カードの余白を整えよう
+type: code
+lesson: css.l2.spacing.margin-padding
+difficulty: 2
+concepts: [css.spacing]
+estimatedMinutes: 5
+prompt: |
+  `style.css` に書き足して、`.card` の余白を次のようにしてください（`index.html` は変更できません）。
+
+  - 内側の余白：上下 `16px`、左右 `24px`
+  - 外側の余白：下だけ `20px`（カードとカードの間を空ける）
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>今週の予定</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <div class="card">月曜日：プログラミングの授業</div>
+        <div class="card">水曜日：図書館で調べもの</div>
+        <div class="card">金曜日：作品の発表</div>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      body {
+        background-color: #eef2f7;
+      }
+
+      .card {
+        background-color: white;
+        /* ここに書き足そう */
+      }
+    solution: |
+      body {
+        background-color: #eef2f7;
+      }
+
+      .card {
+        background-color: white;
+        padding: 16px 24px;
+        margin-bottom: 20px;
+      }
+tests:
+  - name: 内側の余白が上下 16px・左右 24px
+    selector: .card
+    style:
+      padding: 16px 24px
+  - name: 外側の余白が下だけ 20px
+    selector: .card
+    style:
+      margin: 0px 0px 20px
+wrongAnswers:
+  - note: 上下と左右を逆にした
+    files:
+      style.css: |
+        .card { background-color: white; padding: 24px 16px; margin-bottom: 20px; }
+  - note: 外側の余白を上下左右すべてにした
+    files:
+      style.css: |
+        .card { background-color: white; padding: 16px 24px; margin: 20px; }
+  - note: 内側と外側を取り違えた
+    files:
+      style.css: |
+        .card { background-color: white; margin: 16px 24px; padding-bottom: 20px; }
+explanation: |
+  - 内側の余白は、値を 2 つ書くと「上下・左右」の順なので `padding: 16px 24px;`
+  - 下だけの外側の余白は `margin-bottom: 20px;`
+
+  `margin: 20px;` と書くと、上下左右すべてに余白が付いてしまいます。
+hints:
+  - 2 つの値は「上下」「左右」の順です。
+  - 下だけの余白は `-bottom` を付けたプロパティで指定します。

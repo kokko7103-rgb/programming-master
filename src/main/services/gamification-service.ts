@@ -397,6 +397,20 @@ export class GamificationService {
           unit.questions.filter((id) => facts.solved.has(id)).length
         return { current: done, target: total }
       }
+      case 'level_completed': {
+        const level = this.content
+          .courses()
+          .find((course) => course.id === c.language)
+          ?.levels.find((l) => l.number === c.level)
+        const lessons = level?.units.flatMap((u) => u.lessons.map((l) => l.id)) ?? []
+        const questions = level?.units.flatMap((u) => u.questions.map((q) => q.id)) ?? []
+        const total = lessons.length + questions.length
+        if (total === 0) return { current: 0, target: 1 }
+        const done =
+          lessons.filter((id) => facts.completedLessons.has(id)).length +
+          questions.filter((id) => facts.solved.has(id)).length
+        return { current: done, target: total }
+      }
       case 'languages':
         return {
           current: LANGUAGES.filter((lang) =>

@@ -6,6 +6,7 @@
  *  - スキーマ・ID の重複
  *  - 概念：関連レッスンが存在し、同じ言語であること。問題の concepts が存在し、問題と同じ言語であること
  *  - 実績：unit_completed のユニットが course.yaml にあること
+ *  - 実績：level_completed のレベルがあり、教材準備中のユニットがないこと
  *  - ミッション：数を目標にするミッションの title に {target} があること
  */
 import { existsSync } from 'node:fs'
@@ -203,6 +204,25 @@ export function checkMeta(
         file: 'achievements.yaml',
         message: `実績「${a.id}」のユニット「${a.condition.unit}」が course.yaml にありません`
       })
+    }
+    if (a.condition.type === 'level_completed') {
+      const { language, level } = a.condition
+      const found = ctx.courses
+        .find((c) => c.id === language)
+        ?.levels.find((l) => l.number === level)
+      // 「レベル修了」が本当にレベル全体を終えたことを表すよう、教材準備中のユニットがあるレベルは指定できない
+      const empty = found?.units.filter((u) => u.lessons.length === 0) ?? []
+      if (!found) {
+        issues.push({
+          file: 'achievements.yaml',
+          message: `実績「${a.id}」の ${language} の LEVEL ${level} が course.yaml にありません`
+        })
+      } else if (empty.length > 0) {
+        issues.push({
+          file: 'achievements.yaml',
+          message: `実績「${a.id}」の ${language} の LEVEL ${level} には、教材準備中のユニット（${empty.map((u) => u.title).join('・')}）があります`
+        })
+      }
     }
   }
 }

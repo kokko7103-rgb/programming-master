@@ -1,0 +1,116 @@
+id: css.l2.text-color.q-banner-practical
+title: お知らせのバナーを作ろう
+type: practical
+lesson: css.l2.text-color.color-background
+difficulty: 2
+concepts: [css.color, css.text]
+estimatedMinutes: 15
+prompt: |
+  お店のページの上に出す、お知らせのバナーを作りましょう。`index.html` と `style.css` の両方を編集できます。
+
+  採点するのは次の 3 つです。
+
+  - `.banner` の背景色を `#fff3cd`（薄い黄色）にする
+  - `.banner` の中の段落（`p`）を中央にそろえる
+  - `.banner` の中の段落を太字にする
+
+  文字の色・大きさ・お知らせの内容などは自由です。下の自己チェックも参考にしてください。
+files:
+  - path: index.html
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>パン屋さん</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <div class="banner">
+          <p>5 月 3 日はお休みします。</p>
+        </div>
+        <h1>まちのパン屋さん</h1>
+        <p>毎朝焼きたてのパンをお届けしています。</p>
+      </body>
+      </html>
+    solution: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>パン屋さん</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <div class="banner">
+          <p>5 月 3 日はお休みします。<a href="https://example.com">営業日のカレンダー</a></p>
+        </div>
+        <h1>まちのパン屋さん</h1>
+        <p>毎朝焼きたてのパンをお届けしています。</p>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      body {
+        font-family: sans-serif;
+        color: #333;
+      }
+
+      .banner {
+        /* ここにバナーの見た目を書こう */
+      }
+    solution: |
+      body {
+        font-family: sans-serif;
+        color: #333;
+      }
+
+      .banner {
+        background-color: #fff3cd;
+        color: #7a5b00;
+      }
+
+      .banner p {
+        text-align: center;
+        font-weight: bold;
+      }
+
+      .banner a {
+        color: #7a5b00;
+      }
+
+      .banner a:hover {
+        text-decoration: none;
+      }
+tests:
+  - name: バナーの背景が薄い黄色
+    selector: .banner
+    style:
+      background-color: '#fff3cd'
+  - name: バナーの文字が中央にそろっている
+    selector: .banner p
+    style:
+      text-align: center
+  - name: バナーの文字が太字
+    selector: .banner p
+    style:
+      font-weight: bold
+wrongAnswers:
+  - note: 背景色だけ指定した
+    files:
+      style.css: |
+        .banner { background-color: #fff3cd; }
+  - note: 背景色のプロパティを間違えた（background-colour）
+    files:
+      style.css: |
+        .banner { background-colour: #fff3cd; text-align: center; font-weight: bold; }
+checklist:
+  - 文字の色と背景の色の差がはっきりしていて、読みやすい
+  - お知らせの内容を、自分のお店に合わせて書き換えた
+  - バナーの中にリンクを入れて、`:hover` で見た目が変わるようにした
+explanation: |
+  背景色は `background-color`、中央そろえは `text-align: center`、太字は `font-weight: bold` で指定します。
+  `text-align` と `font-weight` は継承されるので、`.banner` に書いても、中の段落に効きます。
+hints:
+  - '`.banner { }` の中に、背景色・そろえ方・太さの 3 つを書けば完成です。'
+  - 背景色のプロパティは `background-color` です（colour ではなく color）。

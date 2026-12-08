@@ -144,7 +144,13 @@ function parseTests(
               ? { type: 'count', equals: d.count }
               : d.layout !== undefined
                 ? { type: 'layout', relation: d.layout }
-                : { type: 'text', equals: d.text ?? '' }
+                : d.size !== undefined
+                  ? {
+                      type: 'size',
+                      ...(d.size.width !== undefined ? { width: d.size.width } : {}),
+                      ...(d.size.height !== undefined ? { height: d.size.height } : {})
+                    }
+                  : { type: 'text', equals: d.text ?? '' }
         tests.push({ ...common, id, name: d.name, assert })
       }
     } else {
@@ -275,6 +281,15 @@ export function buildQuestion(raw: unknown, ctx: QuestionContext): QuestionConte
       const rules = LANGUAGE_RULES[ctx.language]
       const paths = d.files.map((f) => f.path)
       for (const f of d.files) {
+        if (f.readonly && f.solution !== undefined && f.solution !== f.starter) {
+          issues.push({
+            file,
+            message: `${f.path} は変更できない（readonly）ので、solution は starter と同じにするか省略してください`
+          })
+        }
+      }
+      const files = d.files.map((f) => ({ ...f, solution: f.solution ?? f.starter }))
+      for (const f of files) {
         if (!rules.extensions.some((ext) => f.path.endsWith(ext))) {
           issues.push({ file, message: `${ctx.language} の問題では ${f.path} は使えません` })
         }
@@ -287,7 +302,7 @@ export function buildQuestion(raw: unknown, ctx: QuestionContext): QuestionConte
       const entry = d.entry ?? rules.entry
       if (!paths.includes(entry))
         issues.push({ file, message: `実行するファイル ${entry} がありません` })
-      if (d.type === 'fix' && d.files.every((f) => f.starter === f.solution)) {
+      if (d.type === 'fix' && files.every((f) => f.starter === f.solution)) {
         issues.push({ file, message: 'エラー修正の問題なのに、初期コードと模範解答が同じです' })
       }
       for (const [i, w] of d.wrongAnswers.entries()) {
@@ -303,7 +318,7 @@ export function buildQuestion(raw: unknown, ctx: QuestionContext): QuestionConte
       return {
         ...common(d),
         type: d.type,
-        files: d.files.map((f) => ({ ...f })),
+        files,
         entry,
         tests,
         wrongAnswers: d.wrongAnswers,

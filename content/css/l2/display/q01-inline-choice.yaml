@@ -1,0 +1,23 @@
+id: css.l2.display.q-inline-choice
+title: インライン要素はどれ？
+type: choice
+lesson: css.l2.display.block-inline
+difficulty: 1
+concepts: [css.display]
+estimatedMinutes: 2
+prompt: |
+  次のうち、何も指定しなければ **インライン要素**（文章の中で横に並ぶ要素）として表示されるものはどれですか。
+choices:
+  - text: '`span`'
+    correct: true
+  - text: '`div`'
+    feedback: '`div` はブロック要素です。横幅いっぱいに広がり、前後で改行されます。'
+  - text: '`p`'
+    feedback: '`p`（段落）はブロック要素です。段落どうしは縦に積み重なります。'
+  - text: '`h2`'
+    feedback: 見出しはブロック要素です。
+explanation: |
+  `span` はインライン要素で、文章の一部だけに色を付けたいときなどに使います。
+  `div`・`p`・`h2` はブロック要素で、縦に積み重なります。
+hints:
+  - 文章の途中に入れても、改行されない要素を探しましょう。

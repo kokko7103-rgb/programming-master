@@ -201,6 +201,20 @@ export const BUNDLE: ContentBundle = {
       condition: { type: 'unit_completed', unit: 'css.l1.u0' }
     },
     {
+      id: 'level',
+      title: 'レベル修了',
+      description: 'd',
+      icon: 'medal',
+      condition: { type: 'level_completed', language: 'python', level: 1 }
+    },
+    {
+      id: 'empty-level',
+      title: '空のレベル',
+      description: 'd',
+      icon: 'trophy',
+      condition: { type: 'level_completed', language: 'python', level: 2 }
+    },
+    {
       id: 'mission-day',
       title: 'ミッション',
       description: 'd',

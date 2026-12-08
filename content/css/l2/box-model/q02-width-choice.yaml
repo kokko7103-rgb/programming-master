@@ -1,0 +1,34 @@
+id: css.l2.box-model.q-width-choice
+title: 箱全体の幅を計算しよう
+type: choice
+lesson: css.l2.box-model.box
+difficulty: 2
+concepts: [css.box-model]
+estimatedMinutes: 3
+prompt: |
+  次の CSS を指定した `.card` の、画面に表示される **全体の幅** は何 px ですか（`box-sizing` は初期値のままとします）。
+
+  ```css
+  .card {
+    width: 300px;
+    padding: 20px;
+    border: 5px solid gray;
+    margin: 10px;
+  }
+  ```
+choices:
+  - text: 350px
+    correct: true
+  - text: 300px
+    feedback: 初期の設定（content-box）では、width は内容の部分だけの幅です。左右の padding と border が足されます。
+  - text: 325px
+    feedback: padding と border は左右の両側にあるので、それぞれ 2 倍して足します。
+  - text: 370px
+    feedback: margin は箱の外側の余白なので、全体の幅には含めません。
+explanation: |
+  全体の幅 ＝ width ＋ 左右の padding ＋ 左右の border なので、
+
+  300 ＋ 20 × 2 ＋ 5 × 2 ＝ **350px** です。margin（10px）は箱の外側の余白なので含めません。
+hints:
+  - padding と border は、左と右の両方にあります。
+  - margin は、箱の大きさには含めません。

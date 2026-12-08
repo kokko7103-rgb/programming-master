@@ -268,6 +268,22 @@ describe('実績', () => {
     expect(st.achievements.find((a) => a.id === 'first-code')!.unlockedAt).not.toBeNull()
   })
 
+  it('レベルの修了：そのレベルのすべてのレッスンと問題を終えると獲得する', () => {
+    const s = setupPhase3()
+    const level = () => s.gamification.status(s.user).achievements.find((a) => a.id === 'level')!
+    expect(level()).toMatchObject({ unlockedAt: null, progress: { current: 0, target: 5 } })
+    for (const id of PY_LESSONS) s.progress.setCompleted(s.user, id, true)
+    s.answer(Q1, true)
+    s.answer(Q2, true)
+    expect(level()).toMatchObject({ unlockedAt: null, progress: { current: 4, target: 5 } })
+    s.submitCode(true)
+    expect(level().unlockedAt).not.toBeNull()
+    // 教材のないレベルは獲得できない
+    expect(
+      s.gamification.status(s.user).achievements.find((a) => a.id === 'empty-level')
+    ).toMatchObject({ unlockedAt: null, progress: { current: 0, target: 1 } })
+  })
+
   it('教材のないユニットの修了は獲得できない', () => {
     const s = setupPhase3()
     const st = s.gamification.status(s.user)

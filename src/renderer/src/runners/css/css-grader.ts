@@ -39,6 +39,9 @@ function loadFrame(srcdoc: string, width: number): Promise<HTMLIFrameElement> {
 /** 期待値を、同じ文書の中で計算済みの値に変換する（例: red → rgb(255, 0, 0)、1rem → 16px） */
 function computedExpected(doc: Document, property: string, value: string): string {
   const probe = doc.createElement('div')
+  // 線の太さは、線の種類が none のままだと 0px と計算されるので、種類を付けておく
+  const line = /^(border(?:-(?:top|right|bottom|left))?|outline|column-rule)-width$/.exec(property)
+  if (line) probe.style.setProperty(`${line[1]}-style`, 'solid')
   probe.style.setProperty(property, value)
   if (!probe.style.getPropertyValue(property)) return value.trim()
   probe.style.position = 'absolute'
@@ -86,6 +89,25 @@ function check(doc: Document, c: CssCheck): { passed: boolean; actual?: string; 
             message: `${describe(c.selector)} の文字が「${a.equals}」ではありません`
           }
         : { passed: true }
+    }
+    case 'size': {
+      for (const el of elements) {
+        const r = el.getBoundingClientRect()
+        const parts: [string, number | undefined, number][] = [
+          ['幅', a.width, r.width],
+          ['高さ', a.height, r.height]
+        ]
+        for (const [label, want, got] of parts) {
+          if (want !== undefined && Math.abs(got - want) > TOLERANCE) {
+            return {
+              passed: false,
+              actual: `${label} ${Math.round(got)}px`,
+              message: `${describe(c.selector)} の全体の${label}が ${want}px になっていません（現在: ${Math.round(got)}px）`
+            }
+          }
+        }
+      }
+      return { passed: true }
     }
     case 'style': {
       const expected = computedExpected(doc, a.property, a.equals)

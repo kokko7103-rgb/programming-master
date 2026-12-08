@@ -1,0 +1,23 @@
+id: css.l2.spacing.q-padding-choice
+title: 文字と枠線の間を広げたい
+type: choice
+lesson: css.l2.spacing.margin-padding
+difficulty: 1
+concepts: [css.spacing]
+estimatedMinutes: 2
+prompt: |
+  枠線で囲んだボタンの、**文字と枠線の間** をもっと広げたいです。使うプロパティはどれですか。
+choices:
+  - text: padding
+    correct: true
+  - text: margin
+    feedback: margin は枠線の **外側** の余白です。ボタンとほかの要素の間が広がるだけで、文字と枠線の間は変わりません。
+  - text: border
+    feedback: border は枠線そのものです。太くしても、文字と枠線の間の余白は広がりません。
+  - text: width
+    feedback: width で内容の部分を広げると、文字の左右は空きますが、上下は空きません。上下左右の余白は padding で指定します。
+explanation: |
+  内容（文字）と枠線の間の余白は **padding**（内側の余白）です。padding の部分には背景色も塗られるので、ボタンが大きく見えます。
+  ボタンとボタンの間を空けたいときは、外側の余白の **margin** を使います。
+hints:
+  - 枠線の内側の余白か、外側の余白かを考えましょう。

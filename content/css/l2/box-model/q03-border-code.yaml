@@ -1,0 +1,63 @@
+id: css.l2.box-model.q-border-code
+title: 枠線で囲もう
+type: code
+lesson: css.l2.box-model.box
+difficulty: 1
+concepts: [css.box-model]
+estimatedMinutes: 5
+prompt: |
+  `style.css` に CSS を書いて、`.box` を次の見た目にしてください（`index.html` は変更できません）。
+
+  - 太さ `3px`・実線（`solid`）・紺色（`navy`）の枠線を付ける
+  - 内側の余白（`padding`）を、上下左右すべて `16px` にする
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>今日の目標</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <div class="box">今日の目標：CSS のボックスモデルを理解する</div>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      .box {
+        /* ここに書こう */
+      }
+    solution: |
+      .box {
+        border: 3px solid navy;
+        padding: 16px;
+      }
+tests:
+  - name: 枠線が 3px の紺色の実線
+    selector: .box
+    style:
+      border-top-width: 3px
+      border-bottom-style: solid
+      border-left-color: navy
+  - name: 内側の余白が 16px
+    selector: .box
+    style:
+      padding: 16px
+wrongAnswers:
+  - note: 線の種類を書き忘れた（枠線が表示されない）
+    files:
+      style.css: |
+        .box { border: 3px navy; padding: 16px; }
+  - note: 外側の余白（margin）にした
+    files:
+      style.css: |
+        .box { border: 3px solid navy; margin: 16px; }
+explanation: |
+  枠線は `border: 太さ 種類 色;` の形で書きます。種類（`solid`）を省略すると、枠線は表示されません。
+  内側の余白は `padding` です。`margin` は枠線の外側の余白なので違います。
+hints:
+  - '`border: 3px solid navy;` のように、3 つの値を空白で区切ります。'
+  - 枠線の内側の余白は `padding` です。

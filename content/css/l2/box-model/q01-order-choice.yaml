@@ -1,0 +1,23 @@
+id: css.l2.box-model.q-order-choice
+title: 箱の内側から順番に
+type: choice
+lesson: css.l2.box-model.box
+difficulty: 1
+concepts: [css.box-model]
+estimatedMinutes: 2
+prompt: |
+  ボックスモデルの 4 つの部分を、**内側から外側** の順に正しく並べたものはどれですか。
+choices:
+  - text: 内容 → padding → border → margin
+    correct: true
+  - text: 内容 → margin → border → padding
+    feedback: margin は「枠線の外側」の余白なので、いちばん外側です。内容と枠線の間にあるのは padding です。
+  - text: 内容 → border → padding → margin
+    feedback: padding は「内側の余白」で、内容と枠線（border）の間にあります。
+  - text: padding → 内容 → border → margin
+    feedback: いちばん内側にあるのは、文字や画像が入る内容の部分です。
+explanation: |
+  内側から順に、**内容 → padding（内側の余白） → border（枠線） → margin（外側の余白）** です。
+  「枠線の内側の余白が padding、外側の余白が margin」と覚えましょう。
+hints:
+  - 枠線（border）を境にして、内側の余白と外側の余白があります。

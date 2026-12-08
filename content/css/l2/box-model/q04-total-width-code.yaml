@@ -1,0 +1,80 @@
+id: css.l2.box-model.q-total-width-code
+title: 全体の幅を 300px にしよう
+type: code
+lesson: css.l2.box-model.box-sizing
+difficulty: 2
+concepts: [css.box-sizing, css.box-model]
+estimatedMinutes: 8
+prompt: |
+  `.card` には、内側の余白 `20px` と、太さ `5px` の枠線が付いています。
+  余白と枠線はそのままで、**画面に表示される `.card` 全体の幅が `300px`** になるようにしてください（`index.html` は変更できません）。
+
+  `width` の値を計算して書く方法と、`box-sizing` を使う方法のどちらでもかまいません。
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>会員カード</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <div class="card">
+          <h2>会員カード</h2>
+          <p>会員番号：0012</p>
+        </div>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      .card {
+        padding: 20px;
+        border: 5px solid #2e5bd8;
+        /* ここに書き足そう */
+      }
+    solution: |
+      .card {
+        padding: 20px;
+        border: 5px solid #2e5bd8;
+        box-sizing: border-box;
+        width: 300px;
+      }
+tests:
+  - name: カード全体の幅が 300px
+    selector: .card
+    size:
+      width: 300
+  - name: 内側の余白は 20px のまま
+    selector: .card
+    style:
+      padding: 20px
+  - name: 枠線は 5px のまま
+    selector: .card
+    style:
+      border-top-width: 5px
+wrongAnswers:
+  - note: width を 300px にしただけ（全体は 350px になる）
+    files:
+      style.css: |
+        .card { padding: 20px; border: 5px solid #2e5bd8; width: 300px; }
+  - note: 引き算で padding を片側分しか引かなかった
+    files:
+      style.css: |
+        .card { padding: 20px; border: 5px solid #2e5bd8; width: 275px; }
+  - note: 余白を消して幅を合わせた
+    files:
+      style.css: |
+        .card { padding: 0; border: 5px solid #2e5bd8; width: 290px; }
+explanation: |
+  方法は 2 つあります。
+
+  - **width を計算する**：300 − 20 × 2 − 5 × 2 ＝ 250 なので、`width: 250px;`
+  - **box-sizing を使う**：`box-sizing: border-box;` と `width: 300px;`
+
+  `box-sizing: border-box` なら、後で余白や枠線の太さを変えても、全体の幅は 300px のままです。
+hints:
+  - '初期の設定では、全体の幅 ＝ width ＋ 左右の padding ＋ 左右の border です。'
+  - '`box-sizing: border-box;` を指定すると、width が全体の幅になります。'

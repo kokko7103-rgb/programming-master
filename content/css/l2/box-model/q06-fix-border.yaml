@@ -1,0 +1,65 @@
+id: css.l2.box-model.q-fix-border
+title: 枠線が出ない・幅が変わらない
+type: fix
+lesson: css.l2.box-model.box
+difficulty: 2
+concepts: [css.box-model, css.css-syntax]
+estimatedMinutes: 5
+prompt: |
+  お知らせの箱に、幅 `240px` と、太さ `2px`・実線・濃い灰色（`#333`）の枠線を付けたいのに、どちらも反映されません。
+  `style.css` の間違いを 2 か所直してください（`index.html` は変更できません）。
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>お知らせ</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <div class="notice">明日は 9 時から始まります。</div>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      .notice {
+        widht: 240px;
+        padding: 12px;
+        border: 2px #333;
+      }
+    solution: |
+      .notice {
+        width: 240px;
+        padding: 12px;
+        border: 2px solid #333;
+      }
+tests:
+  - name: 幅が 240px
+    selector: .notice
+    style:
+      width: 240px
+  - name: 枠線が 2px の実線
+    selector: .notice
+    style:
+      border-top-style: solid
+      border-top-width: 2px
+wrongAnswers:
+  - note: 幅だけ直した
+    files:
+      style.css: |
+        .notice { width: 240px; padding: 12px; border: 2px #333; }
+  - note: 枠線だけ直した
+    files:
+      style.css: |
+        .notice { widht: 240px; padding: 12px; border: 2px solid #333; }
+explanation: |
+  - `widht` はつづりの間違いです。正しくは `width` です。
+  - `border` に線の種類がないと、種類が「なし」になり、枠線は表示されません。`border: 2px solid #333;` のように種類（`solid`）を書きます。
+
+  どちらも CSS はエラーを表示しないので、「効かないときはつづりと書き方を確認する」習慣を付けましょう。
+hints:
+  - プロパティの名前のつづりをよく見てみましょう。
+  - '`border` には「太さ・種類・色」の 3 つが必要です。'

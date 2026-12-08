@@ -1,0 +1,33 @@
+id: css.l1.selectors.q-symbol-fill
+title: class と id の記号
+type: fill
+lesson: css.l1.selectors.class-id
+difficulty: 1
+concepts: [css.selector-basic]
+estimatedMinutes: 3
+prompt: |
+  次の HTML の見出しを紺色に、ボタンを白い文字にする CSS です。空欄に入る記号を書いてください。
+
+  ```html
+  <h1 id="top-title">ようこそ</h1>
+  <button class="primary">はじめる</button>
+  ```
+language: css
+code: |
+  ___1___top-title {
+    color: navy;
+  }
+
+  ___2___primary {
+    color: white;
+  }
+blanks:
+  - answers: ['#']
+    width: 2
+  - answers: ['.']
+    width: 2
+explanation: |
+  `id="top-title"` の要素は `#top-title`、`class="primary"` の要素は `.primary` で選びます。
+  「id は #、class は .」と覚えましょう。
+hints:
+  - 見出しには id、ボタンには class が付いています。

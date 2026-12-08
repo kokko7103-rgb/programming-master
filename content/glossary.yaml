@@ -104,3 +104,20 @@
   reading: はいれつ
   description: 同じ型の値をまとめて、1 つの名前で扱えるようにしたもの。要素は 0 から始まる番号（添字）で取り出す。
 
+- term: 詳細度
+  reading: しょうさいど
+  description: CSS で、セレクタの強さ。id ＞ class ＞ 要素の順に強く、同じ要素に指定がぶつかったときは強いほうが使われる。
+- term: 継承
+  reading: けいしょう
+  description: CSS で、親要素に指定した値が中の要素（子要素）に引き継がれること。color や font-size など、文字に関するプロパティの多くが継承される。
+- term: 疑似クラス
+  reading: ぎじクラス
+  description: CSS で、要素の状態で選ぶセレクタ。:hover（マウスが乗っているとき）など、「:」で始まる。
+- term: ボックスモデル
+  description: CSS で、すべての要素を「内容・padding（内側の余白）・border（枠線）・margin（外側の余白）」が重なった箱として考える仕組み。
+- term: ブロック要素
+  reading: ブロックようそ
+  description: 横幅いっぱいに広がり、縦に積み重なる要素。div・p・h1 など。width・height で大きさを指定できる。
+- term: インライン要素
+  reading: インラインようそ
+  description: 文章の中に並んで表示される要素。span・a・strong など。width・height は効かない。

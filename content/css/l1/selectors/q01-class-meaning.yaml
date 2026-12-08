@@ -1,0 +1,29 @@
+id: css.l1.selectors.q-class-meaning
+title: .note が選ぶ要素
+type: choice
+lesson: css.l1.selectors.class-id
+difficulty: 1
+concepts: [css.selector-basic]
+estimatedMinutes: 2
+prompt: |
+  次の CSS の `.note` は、どの要素を選びますか。
+
+  ```css
+  .note {
+    color: gray;
+  }
+  ```
+choices:
+  - text: '`class="note"` が付いた要素'
+    correct: true
+  - text: '`id="note"` が付いた要素'
+    feedback: id で選ぶときは `#note` と書きます。`.` は class を表します。
+  - text: '`<note>` という名前の要素'
+    feedback: 要素の名前で選ぶときは、`note` のように記号を付けずに書きます。
+  - text: 'ページの中のすべての要素'
+    feedback: すべての要素を選ぶのは `*` です。
+explanation: |
+  `.`（ピリオド）で始まるセレクタは **class セレクタ** で、`class="note"` が付いた要素を選びます。
+  同じ class はいくつの要素にも付けられるので、`.note` は当てはまる要素をすべて選びます。
+hints:
+  - '`.` は class、`#` は id を表す記号です。'

@@ -1,0 +1,36 @@
+id: css.l1.selectors.q-combine-choice
+title: セレクタの組み合わせの意味
+type: choice
+lesson: css.l1.selectors.combine
+difficulty: 2
+concepts: [css.selector-combine]
+estimatedMinutes: 3
+prompt: |
+  次の HTML で、セレクタ `p.note` に当てはまる要素はどれですか。
+
+  ```html
+  <div class="note">
+    <p>A：メモの本文</p>
+  </div>
+  <p class="note">B：注意書き</p>
+  <h2 class="note">C：小見出し</h2>
+  ```
+choices:
+  - text: B だけ
+    correct: true
+  - text: A だけ
+    feedback: A は「class が note の要素の中にある p」です。これを選ぶのは、空白で区切った `.note p` です。
+  - text: B と C
+    feedback: '`p.note` は「p で、しかも class が note」です。C は h2 なので当てはまりません。class が note の要素すべてを選ぶのは `.note` です。'
+  - text: A と B と C
+    feedback: '`p.note` は「p で、しかも class が note」という、条件を絞り込むセレクタです。'
+explanation: |
+  `p.note` のように空白を入れずにつなげると、「`p` 要素で、しかも class が `note`」という意味になります。当てはまるのは B だけです。
+
+  | セレクタ | 当てはまる要素 |
+  |---|---|
+  | `p.note` | B |
+  | `.note p` | A |
+  | `.note` | `div`・B・C |
+hints:
+  - 空白があるかないかで、意味が変わります。

@@ -1,0 +1,133 @@
+id: css.l2.display.q-nav-practical
+title: ナビゲーションバーを作ろう
+type: practical
+lesson: css.l2.display.block-inline
+difficulty: 3
+concepts: [css.display, css.spacing, css.color]
+estimatedMinutes: 20
+prompt: |
+  Web サイトの上に表示する、ナビゲーションバー（メニューの帯）を作りましょう。`index.html` と `style.css` の両方を編集できます。
+
+  採点するのは次の 3 つです。
+
+  - `.nav` の背景色を `#1f2937`（濃い紺色）にする
+  - `.nav` の中の項目（`li`）を横一列に並べる
+  - `.nav` の中のリンク（`a`）の下線を消す
+
+  文字の色・余白・項目の名前などは自由です。下の自己チェックも参考にしてください。
+files:
+  - path: index.html
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>マイサイト</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <div class="nav">
+          <ul>
+            <li><a href="https://example.com">ホーム</a></li>
+            <li><a href="https://example.com">作品</a></li>
+            <li><a href="https://example.com">プロフィール</a></li>
+          </ul>
+        </div>
+        <h1>ようこそ</h1>
+      </body>
+      </html>
+    solution: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>マイサイト</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <div class="nav">
+          <ul>
+            <li><a href="https://example.com">ホーム</a></li>
+            <li><a href="https://example.com">作品</a></li>
+            <li><a href="https://example.com">プロフィール</a></li>
+            <li><a href="https://example.com">お問い合わせ</a></li>
+          </ul>
+        </div>
+        <h1>ようこそ</h1>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      body {
+        margin: 0;
+        font-family: sans-serif;
+      }
+
+      .nav {
+        /* ここにナビゲーションバーの見た目を書こう */
+      }
+    solution: |
+      body {
+        margin: 0;
+        font-family: sans-serif;
+      }
+
+      .nav {
+        background-color: #1f2937;
+      }
+
+      .nav ul {
+        margin: 0;
+        padding: 0 16px;
+      }
+
+      .nav li {
+        display: inline-block;
+      }
+
+      .nav a {
+        display: block;
+        padding: 16px;
+        color: white;
+        text-decoration: none;
+      }
+
+      .nav a:hover {
+        background-color: #374151;
+      }
+tests:
+  - name: バーの背景が濃い紺色
+    selector: .nav
+    style:
+      background-color: '#1f2937'
+  - name: 項目が横一列に並んでいる
+    selector: .nav li
+    layout: row
+  - name: リンクの下線がない
+    selector: .nav a
+    style:
+      text-decoration-line: none
+wrongAnswers:
+  - note: 背景色だけ指定した
+    files:
+      style.css: |
+        .nav { background-color: #1f2937; }
+  - note: 項目を横に並べたが、下線を消していない
+    files:
+      style.css: |
+        .nav { background-color: #1f2937; }
+        .nav li { display: inline-block; }
+checklist:
+  - リンクの文字の色と、バーの背景の色の差がはっきりしている
+  - リンクに padding を付けて、押しやすい大きさにした
+  - '`:hover` で、マウスを乗せた項目の見た目が変わるようにした'
+  - 項目を自分のサイトに合わせて書き換えた・増やした
+explanation: |
+  - 背景色は `.nav { background-color: #1f2937; }`
+  - 横に並べるのは `.nav li { display: inline-block; }`
+  - 下線を消すのは `.nav a { text-decoration: none; }`
+
+  リンクを `display: block` にして padding を付けると、押せる範囲が広がり、使いやすいメニューになります。
+hints:
+  - '3 つのセレクタ（`.nav`・`.nav li`・`.nav a`）に分けて書くとわかりやすいです。'
+  - '横に並べるのは `display: inline-block;` でした。'

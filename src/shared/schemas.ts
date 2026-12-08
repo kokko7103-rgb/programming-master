@@ -262,6 +262,13 @@ export const AchievementConditionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('mission_days'), count: Count }).strict(),
   z.object({ type: z.literal('unit_completed'), unit: UnitIdSchema }).strict(),
   z
+    .object({
+      type: z.literal('level_completed'),
+      language: LanguageSchema,
+      level: z.number().int().min(1).max(5)
+    })
+    .strict(),
+  z
     .object({ type: z.literal('languages'), count: z.number().int().min(1).max(LANGUAGES.length) })
     .strict()
 ])
@@ -373,10 +380,15 @@ export const CodeQuestionFileSchema = z
           .object({
             path: CodeFileNameSchema,
             starter: z.string(),
-            solution: z.string(),
+            /** 変更できないファイル（readonly）では省略でき、starter と同じ内容になる */
+            solution: z.string().optional(),
             readonly: z.boolean().default(false)
           })
           .strict()
+          .refine((f) => f.readonly || f.solution !== undefined, {
+            message: 'solution（模範解答）が必要です（省略できるのは readonly のファイルだけ）',
+            path: ['solution']
+          })
       )
       .min(1)
       .max(4),
@@ -419,11 +431,20 @@ export const CssTestFileSchema = z
     count: z.number().int().min(0).optional(),
     style: z.record(z.string(), z.string()).optional(),
     layout: z.enum(['row', 'column', 'centered-x', 'centered-y']).optional(),
-    text: z.string().optional()
+    text: z.string().optional(),
+    size: z
+      .object({
+        width: z.number().positive().optional(),
+        height: z.number().positive().optional()
+      })
+      .strict()
+      .refine((s) => s.width !== undefined || s.height !== undefined, 'width か height が必要です')
+      .optional()
   })
   .strict()
   .refine(
     (t) =>
-      [t.exists, t.count, t.style, t.layout, t.text].filter((v) => v !== undefined).length === 1,
-    '検査の種類（exists・count・style・layout・text）を 1 つだけ指定してください'
+      [t.exists, t.count, t.style, t.layout, t.text, t.size].filter((v) => v !== undefined)
+        .length === 1,
+    '検査の種類（exists・count・style・layout・text・size）を 1 つだけ指定してください'
   )

@@ -1,0 +1,83 @@
+id: css.l2.spacing.q-center-code
+title: ページの内容を中央に置こう
+type: code
+lesson: css.l2.spacing.layout-margin
+difficulty: 2
+concepts: [css.centering]
+estimatedMinutes: 5
+prompt: |
+  `style.css` に書き足して、`.container` を次のようにしてください（`index.html` は変更できません）。
+
+  - `width` を `600px` にする
+  - 箱そのものを、画面の左右の中央に置く
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>日記</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <div class="container">
+          <h1>今日の日記</h1>
+          <p>今日は CSS で余白の使い方を学びました。</p>
+        </div>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      .container {
+        background-color: #f5f7fa;
+        /* ここに書き足そう */
+      }
+    solution: |
+      .container {
+        background-color: #f5f7fa;
+        width: 600px;
+        margin: 0 auto;
+      }
+tests:
+  - name: width が 600px
+    selector: .container
+    style:
+      width: 600px
+  - name: 箱が左右の中央にある
+    selector: .container
+    layout: centered-x
+  - name: 画面の幅が 800px でも中央にある
+    selector: .container
+    layout: centered-x
+    viewport: 800
+    hidden: true
+wrongAnswers:
+  - note: text-align で中央にしようとした（中の文字だけが中央になる）
+    files:
+      style.css: |
+        .container { background-color: #f5f7fa; width: 600px; text-align: center; }
+  - note: 左の余白を計算して指定した（画面の幅が変わるとずれる）
+    files:
+      style.css: |
+        .container { background-color: #f5f7fa; width: 600px; margin-left: 332px; }
+  - note: width を指定していない
+    files:
+      style.css: |
+        .container { background-color: #f5f7fa; margin: 0 auto; }
+explanation: |
+  `width` を決めた箱は、左右の margin を `auto` にすると中央に置けます。
+
+  ```css
+  .container {
+    width: 600px;
+    margin: 0 auto;
+  }
+  ```
+
+  `text-align: center` は箱の中の文字を中央にそろえるだけで、箱の位置は変わりません。
+  また、左の余白を計算して書くと、画面の幅が変わったときにずれてしまいます。
+hints:
+  - 左右の margin を `auto` にすると、残りの幅が左右に半分ずつ分けられます。
+  - '`margin: 0 auto;` は「上下 0、左右 auto」です。'

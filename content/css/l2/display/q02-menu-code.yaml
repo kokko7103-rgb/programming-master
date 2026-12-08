@@ -1,0 +1,59 @@
+id: css.l2.display.q-menu-code
+title: メニューを横に並べよう
+type: code
+lesson: css.l2.display.block-inline
+difficulty: 2
+concepts: [css.display]
+estimatedMinutes: 5
+prompt: |
+  `.menu` の中の項目（`li`）は、今は縦に並んでいます。`style.css` に書き足して、**項目を横一列に並べて** ください（`index.html` は変更できません）。
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>カフェ</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <ul class="menu">
+          <li><a href="https://example.com">ホーム</a></li>
+          <li><a href="https://example.com">メニュー</a></li>
+          <li><a href="https://example.com">アクセス</a></li>
+        </ul>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      .menu li {
+        margin-right: 16px;
+        /* ここに書き足そう */
+      }
+    solution: |
+      .menu li {
+        margin-right: 16px;
+        display: inline-block;
+      }
+tests:
+  - name: 項目が横一列に並んでいる
+    selector: .menu li
+    layout: row
+wrongAnswers:
+  - note: display を block にした（縦に並んだまま）
+    files:
+      style.css: |
+        .menu li { margin-right: 16px; display: block; }
+  - note: ul のほうを inline-block にした（li は縦に並んだまま）
+    files:
+      style.css: |
+        .menu { display: inline-block; }
+        .menu li { margin-right: 16px; }
+explanation: |
+  `li` はブロック要素なので、縦に積み重なります。`display: inline-block;`（または `inline`）にすると、横に並びます。
+  並べたいのは中の項目なので、`.menu` ではなく `.menu li` に指定します。
+hints:
+  - ブロック要素を横に並べるには、`display` を変えます。
+  - '`display: inline-block;` を書き足します。'

@@ -1,0 +1,75 @@
+id: css.l1.selectors.q-fix-selectors
+title: 効かない CSS を直そう
+type: fix
+lesson: css.l1.selectors.class-id
+difficulty: 2
+concepts: [css.selector-basic, css.css-syntax]
+estimatedMinutes: 5
+prompt: |
+  値段を赤く、ページのタイトルを 40px にしたいのに、CSS がまったく効きません。
+  `index.html` はそのままで、`style.css` の間違いを 2 か所直してください。
+
+  - `class="price"` の要素の文字を `red` にする
+  - `class="main-title"` の要素の文字を `40px` にする
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>メニュー</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <h1 class="main-title">カフェのメニュー</h1>
+        <p>コーヒー <span class="price">400 円</span></p>
+        <p>紅茶 <span class="price">350 円</span></p>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      price {
+        color: red;
+      }
+
+      #main-title {
+        font-size: 40px;
+      }
+    solution: |
+      .price {
+        color: red;
+      }
+
+      .main-title {
+        font-size: 40px;
+      }
+tests:
+  - name: 値段が赤い
+    selector: .price
+    style:
+      color: red
+  - name: タイトルが 40px
+    selector: .main-title
+    style:
+      font-size: 40px
+wrongAnswers:
+  - note: 値段だけ直した
+    files:
+      style.css: |
+        .price { color: red; }
+        #main-title { font-size: 40px; }
+  - note: タイトルだけ直した
+    files:
+      style.css: |
+        price { color: red; }
+        .main-title { font-size: 40px; }
+explanation: |
+  - `price` には `.` がないので、「price という名前の要素」を探してしまいます。class で選ぶには `.price` と書きます。
+  - HTML のタイトルには `id` ではなく `class="main-title"` が付いているので、`#main-title` では選べません。`.main-title` と書きます。
+
+  CSS はエラーを表示しないので、効かないときは「HTML の class・id と、CSS の記号が合っているか」を確かめましょう。
+hints:
+  - HTML で使っているのが class か id かを確かめましょう。
+  - class で選ぶときは `.`、id で選ぶときは `#` を付けます。

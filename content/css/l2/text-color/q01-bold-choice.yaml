@@ -1,0 +1,23 @@
+id: css.l2.text-color.q-bold-choice
+title: 文字を太字にするプロパティ
+type: choice
+lesson: css.l2.text-color.text
+difficulty: 1
+concepts: [css.text]
+estimatedMinutes: 2
+prompt: |
+  段落の文字を太字にしたいです。正しい CSS はどれですか。
+choices:
+  - text: '`p { font-weight: bold; }`'
+    correct: true
+  - text: '`p { font-bold: true; }`'
+    feedback: '`font-bold` というプロパティはありません。太さは `font-weight` で指定します。'
+  - text: '`p { font-style: bold; }`'
+    feedback: '`font-style` は斜体（`italic`）にするかどうかを指定するプロパティです。'
+  - text: '`p { text-weight: bold; }`'
+    feedback: '`text-weight` というプロパティはありません。文字の太さは `font-` で始まる `font-weight` です。'
+explanation: |
+  文字の太さは `font-weight` で指定します。`bold`（太字）のほか、`700` のような数値でも書けます。
+  存在しないプロパティを書いてもエラーは出ず、何も変わらないだけなので注意しましょう。
+hints:
+  - 文字の大きさは `font-size` でした。太さ（weight）も `font-` で始まります。

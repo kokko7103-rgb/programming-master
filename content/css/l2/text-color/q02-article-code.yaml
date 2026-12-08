@@ -1,0 +1,70 @@
+id: css.l2.text-color.q-article-code
+title: 記事の文字を整えよう
+type: code
+lesson: css.l2.text-color.text
+difficulty: 1
+concepts: [css.text]
+estimatedMinutes: 5
+prompt: |
+  `style.css` に CSS を書いて、次の見た目にしてください（`index.html` は変更できません）。
+
+  - 見出し（`h1`）の文字を `32px` にして、中央にそろえる
+  - 段落（`p`）の行の高さを、文字の大きさの `1.8` 倍にする
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>読書の記録</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <h1>読書の記録</h1>
+        <p>今月は 3 冊の本を読みました。いちばん面白かったのは、宇宙の歴史をわかりやすく説明した本です。</p>
+        <p>来月は、プログラミングの本に挑戦するつもりです。</p>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      /* ここに CSS を書こう */
+    solution: |
+      h1 {
+        font-size: 32px;
+        text-align: center;
+      }
+
+      p {
+        line-height: 1.8;
+      }
+tests:
+  - name: 見出しが 32px
+    selector: h1
+    style:
+      font-size: 32px
+  - name: 見出しが中央にそろっている
+    selector: h1
+    style:
+      text-align: center
+  - name: 段落の行の高さが 1.8 倍
+    selector: p
+    style:
+      line-height: '1.8'
+wrongAnswers:
+  - note: 行の高さを指定していない
+    files:
+      style.css: |
+        h1 { font-size: 32px; text-align: center; }
+  - note: そろえ方のプロパティを間違えた（align）
+    files:
+      style.css: |
+        h1 { font-size: 32px; align: center; }
+        p { line-height: 1.8; }
+explanation: |
+  文字の大きさは `font-size`、横方向のそろえ方は `text-align`、行の高さは `line-height` で指定します。
+  `line-height: 1.8` のように単位を付けない数値は、文字の大きさの何倍かを表します。
+hints:
+  - '中央にそろえるのは `text-align: center;` です。'
+  - 行の高さは `line-height` です。単位は付けずに `1.8` と書きます。

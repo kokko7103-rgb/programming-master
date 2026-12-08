@@ -1,0 +1,41 @@
+id: css.l1.selectors.q-cascade-choice
+title: 段落は何色になる？
+type: choice
+lesson: css.l1.selectors.cascade
+difficulty: 2
+concepts: [css.cascade]
+estimatedMinutes: 3
+prompt: |
+  次の HTML と CSS で、段落の文字は何色になりますか。
+
+  ```html
+  <p class="lead">こんにちは</p>
+  ```
+
+  ```css
+  .lead {
+    color: green;
+  }
+
+  p {
+    color: blue;
+  }
+
+  p {
+    color: red;
+  }
+  ```
+choices:
+  - text: 緑（green）
+    correct: true
+  - text: 赤（red）
+    feedback: 「後から書いた指定が使われる」のは、詳細度が同じときだけです。class セレクタの `.lead` は、要素セレクタの `p` より強いので、先に書いてあっても使われます。
+  - text: 青（blue）
+    feedback: '`p` の指定は 2 つあり、そのうちでは後から書いた red のほうが強くなります。でも、どちらの `p` よりも `.lead` のほうが強いです。'
+  - text: 色は指定どおりにならず、黒になる
+    feedback: 指定がぶつかってもエラーにはならず、どれか 1 つが使われます。
+explanation: |
+  まず [[詳細度]] を比べます。class セレクタの `.lead` は、要素セレクタの `p` より強いので、書いた順番に関係なく `green` が使われます。
+  「後から書いた指定が使われる」のは、詳細度が同じとき（ここでは 2 つの `p` どうし）だけです。
+hints:
+  - 書いた順番より先に、セレクタの強さ（詳細度）を比べます。

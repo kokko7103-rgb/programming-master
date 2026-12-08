@@ -1,0 +1,33 @@
+id: css.l2.text-color.q-text-fill
+title: 文字の指定の穴埋め
+type: fill
+lesson: css.l2.text-color.text
+difficulty: 1
+concepts: [css.text]
+estimatedMinutes: 3
+prompt: |
+  次の見た目にする CSS です。空欄に入る値を書いてください。
+
+  - 見出しの文字を **右** にそろえる
+  - 見出しの文字を **太字** にする
+  - リンクの **下線を消す**
+language: css
+code: |
+  h2 {
+    text-align: ___1___;
+    font-weight: ___2___;
+  }
+
+  a {
+    text-decoration: ___3___;
+  }
+blanks:
+  - answers: [right]
+  - answers: [bold, '700']
+  - answers: [none]
+explanation: |
+  - 右にそろえるのは `text-align: right`（左は `left`、中央は `center`）
+  - 太字は `font-weight: bold`（数値の `700` でも同じ）
+  - 下線を消すのは `text-decoration: none`
+hints:
+  - 「なし」を表す値は、英語の none です。

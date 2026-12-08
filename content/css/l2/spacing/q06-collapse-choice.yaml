@@ -1,0 +1,38 @@
+id: css.l2.spacing.q-collapse-choice
+title: 2 つの段落の間隔
+type: choice
+lesson: css.l2.spacing.layout-margin
+difficulty: 3
+concepts: [css.centering, css.spacing]
+estimatedMinutes: 3
+prompt: |
+  上下に並んだ 2 つの段落に、次の CSS を指定しました。2 つの段落の間隔は何 px になりますか。
+
+  ```html
+  <p class="first">1 つ目の段落</p>
+  <p class="second">2 つ目の段落</p>
+  ```
+
+  ```css
+  .first {
+    margin-bottom: 20px;
+  }
+
+  .second {
+    margin-top: 30px;
+  }
+  ```
+choices:
+  - text: 30px
+    correct: true
+  - text: 50px
+    feedback: 上下に並んだ margin は足されません。重なって、大きいほうだけが使われます。
+  - text: 20px
+    feedback: 重なったときは、小さいほうではなく大きいほうが使われます。
+  - text: 10px
+    feedback: 差ではなく、大きいほうの値がそのまま使われます。
+explanation: |
+  上の要素の `margin-bottom` と、下の要素の `margin-top` は、**足されずに重なり、大きいほう** が使われます（margin の相殺）。
+  20px と 30px の大きいほうなので、間隔は **30px** です。左右の margin は重なりません。
+hints:
+  - 上下に並んだ margin には、特別な決まりがありました。

@@ -1,0 +1,73 @@
+id: css.l2.text-color.q-link-code
+title: リンクの見た目を変えよう
+type: code
+lesson: css.l2.text-color.color-background
+difficulty: 2
+concepts: [css.color, css.text]
+estimatedMinutes: 5
+prompt: |
+  `style.css` に CSS を書いて、リンク（`a`）を次の見た目にしてください（`index.html` は変更できません）。
+
+  - 文字の色を `#e85d04`（オレンジ色）にする
+  - 下線を消す
+
+  余裕があれば、マウスを乗せたときに下線が出るようにもしてみましょう（採点はしません）。
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>リンク集</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <h1>リンク集</h1>
+        <ul>
+          <li><a href="https://example.com">サンプルサイト</a></li>
+          <li><a href="https://example.org">練習用のサイト</a></li>
+        </ul>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      /* ここに CSS を書こう */
+    solution: |
+      a {
+        color: #e85d04;
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+tests:
+  - name: リンクの文字がオレンジ色
+    selector: a
+    style:
+      color: '#e85d04'
+  - name: リンクの下線がない
+    selector: a
+    style:
+      text-decoration-line: none
+wrongAnswers:
+  - note: 下線を消していない
+    files:
+      style.css: |
+        a { color: #e85d04; }
+  - note: '「#」を付け忘れた'
+    files:
+      style.css: |
+        a { color: e85d04; text-decoration: none; }
+  - note: マウスを乗せたときだけの指定にした
+    files:
+      style.css: |
+        a:hover { color: #e85d04; text-decoration: none; }
+explanation: |
+  リンクの文字の色は `color`、下線は `text-decoration` で指定します。16 進数の色は `#` を忘れると無視されます。
+  `a:hover` に書いた指定は、マウスが乗っている間だけ使われます。いつもの見た目は `a` に書きましょう。
+hints:
+  - '`a { }` の中に 2 つのプロパティを書きます。'
+  - '下線を消すのは `text-decoration: none;` です。'

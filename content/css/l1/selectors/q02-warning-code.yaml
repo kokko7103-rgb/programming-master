@@ -1,0 +1,65 @@
+id: css.l1.selectors.q-warning-code
+title: 注意書きだけ赤くしよう
+type: code
+lesson: css.l1.selectors.class-id
+difficulty: 1
+concepts: [css.selector-basic]
+estimatedMinutes: 5
+prompt: |
+  `index.html` には 4 つの段落があり、そのうち 2 つに `class="warning"` が付いています。
+
+  `style.css` に CSS を書いて、**`class="warning"` の段落だけ** 文字の色を `red` にしてください（`index.html` は変更できません）。ほかの段落の色は変えないでください。
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>遠足のお知らせ</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <h1>遠足のお知らせ</h1>
+        <p>5 月 10 日に動物園へ行きます。</p>
+        <p class="warning">お弁当と水筒を忘れずに持ってきてください。</p>
+        <p>集合は 8 時 30 分、校庭です。</p>
+        <p class="warning">雨の場合は 5 月 12 日に延期します。</p>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      /* ここに CSS を書こう */
+    solution: |
+      .warning {
+        color: red;
+      }
+tests:
+  - name: warning の段落が赤い
+    selector: .warning
+    style:
+      color: red
+  - name: ほかの段落の色は変えない
+    selector: p:not(.warning)
+    style:
+      color: black
+wrongAnswers:
+  - note: すべての段落を赤くした
+    files:
+      style.css: |
+        p { color: red; }
+  - note: '「.」を付け忘れた'
+    files:
+      style.css: |
+        warning { color: red; }
+  - note: id セレクタで書いた
+    files:
+      style.css: |
+        #warning { color: red; }
+explanation: |
+  `class="warning"` の要素は、`.warning` で選びます。
+  `p` と書くとすべての段落が、`#warning` と書くと `id="warning"` の要素が選ばれるので、どちらも違います。
+hints:
+  - class で選ぶときは、名前の前に `.` を付けます。
+  - '`.warning { color: red; }` の形です。'

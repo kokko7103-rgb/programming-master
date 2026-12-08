@@ -1,0 +1,28 @@
+id: css.l2.spacing.q-shorthand-choice
+title: 4 つの値の margin
+type: choice
+lesson: css.l2.spacing.margin-padding
+difficulty: 2
+concepts: [css.spacing]
+estimatedMinutes: 2
+prompt: |
+  次の指定で、要素の **左** の外側の余白は何 px になりますか。
+
+  ```css
+  .box {
+    margin: 10px 20px 30px 40px;
+  }
+  ```
+choices:
+  - text: 40px
+    correct: true
+  - text: 10px
+    feedback: 10px は 1 つ目の値で、**上** の余白です。
+  - text: 20px
+    feedback: 20px は 2 つ目の値で、**右** の余白です。値は「上 → 右 → 下 → 左」の順です。
+  - text: 30px
+    feedback: 30px は 3 つ目の値で、**下** の余白です。
+explanation: |
+  値を 4 つ書くと、**上 → 右 → 下 → 左**（上から時計回り）の順になります。左は 4 つ目の **40px** です。
+hints:
+  - 4 つの値は、上から時計回りの順です。

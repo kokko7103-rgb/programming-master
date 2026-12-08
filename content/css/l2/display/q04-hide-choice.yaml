@@ -1,0 +1,23 @@
+id: css.l2.display.q-hide-choice
+title: 場所を残して隠したい
+type: choice
+lesson: css.l2.display.hide
+difficulty: 1
+concepts: [css.hide]
+estimatedMinutes: 2
+prompt: |
+  周りのレイアウトを動かさないように、**場所を残したまま** 要素を見えなくしたいです。正しい指定はどれですか。
+choices:
+  - text: '`visibility: hidden;`'
+    correct: true
+  - text: '`display: none;`'
+    feedback: '`display: none` は場所ごと消すので、後ろの要素が詰めて表示され、レイアウトが動きます。'
+  - text: '`display: hidden;`'
+    feedback: '`display` に `hidden` という値はありません。`display` で隠すときは `none` です。'
+  - text: '`visibility: none;`'
+    feedback: '`visibility` に `none` という値はありません。`visibility` で隠すときは `hidden` です。'
+explanation: |
+  `visibility: hidden` は、場所を残したまま見えなくします。`display: none` は場所ごと消します。
+  「display なら none、visibility なら hidden」と、組み合わせで覚えましょう。
+hints:
+  - 2 つの隠し方のうち、場所が残るのはどちらでしたか。

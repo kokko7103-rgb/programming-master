@@ -1,0 +1,34 @@
+id: css.l2.box-model.q-border-box-choice
+title: border-box の内容の幅
+type: choice
+lesson: css.l2.box-model.box-sizing
+difficulty: 2
+concepts: [css.box-sizing]
+estimatedMinutes: 3
+prompt: |
+  次の CSS を指定した `.box` の、**内容の部分の幅**（文字が入る部分の幅）は何 px ですか。
+
+  ```css
+  .box {
+    box-sizing: border-box;
+    width: 200px;
+    padding: 20px;
+    border: 2px solid black;
+  }
+  ```
+choices:
+  - text: 156px
+    correct: true
+  - text: 200px
+    feedback: '`border-box` では、200px は箱 **全体** の幅です。内容の部分は、padding と border の分だけ狭くなります。'
+  - text: 244px
+    feedback: 244px は、`box-sizing` が初期値（content-box）のときの全体の幅です。
+  - text: 178px
+    feedback: padding と border は左右の両側にあるので、それぞれ 2 倍して引きます。
+explanation: |
+  `box-sizing: border-box` では、`width` は padding と border を含む **全体** の幅です。内容の幅は、
+
+  200 − 20 × 2 − 2 × 2 ＝ **156px** になります。
+hints:
+  - border-box の width は、箱全体の幅です。
+  - 全体の幅から、左右の padding と左右の border を引きます。
