@@ -3,6 +3,7 @@ title: print の穴埋め
 type: fill
 lesson: python.l1.intro.hello
 difficulty: 1
+concepts: [python.print]
 estimatedMinutes: 2
 prompt: |
   2 行を表示するプログラムです。空欄に入るコードを書いてください。

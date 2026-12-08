@@ -122,12 +122,15 @@ test('エディタ：日本語入力（IME）で文字が重複しない', async
   await page.keyboard.press('ArrowLeft')
   await page.keyboard.press('ArrowLeft')
   const cdp = await page.context().newCDPSession(page)
+  // 実際の入力と同じく、変換の各段階がエディタに反映されてから次の操作をする
   await cdp.send('Input.imeSetComposition', {
     text: 'にほんご',
     selectionStart: 4,
     selectionEnd: 4
   })
+  await expect.poll(editorText).toContain('にほんご')
   await cdp.send('Input.imeSetComposition', { text: '日本語', selectionStart: 3, selectionEnd: 3 })
+  await expect.poll(editorText).toContain('日本語')
   await cdp.send('Input.insertText', { text: '日本語' })
   await expect.poll(editorText).toContain('print("日本語")')
   expect((await editorText()).match(/日本語/g)?.length).toBe(1)
@@ -165,8 +168,14 @@ test('CSS：ライブプレビュー', async () => {
   await page.getByRole('tab', { name: 'style.css' }).click()
   await setEditor('h1 { color: rgb(200, 0, 0); }')
   const frame = page.frameLocator('[data-testid=css-preview]')
+  // プレビューの iframe は書き換えのたびに作り直されるので、読めなかったときはもう一度読む
   await expect
-    .poll(() => frame.locator('h1').evaluate((e) => getComputedStyle(e).color))
+    .poll(() =>
+      frame
+        .locator('h1')
+        .evaluate((e) => getComputedStyle(e).color, undefined, { timeout: 2000 })
+        .catch(() => '')
+    )
     .toBe('rgb(200, 0, 0)')
   // プレビューではスクリプトを動かさない
   await page.getByRole('tab', { name: 'index.html' }).click()
@@ -197,7 +206,8 @@ test('問題：選択式（不正解 → 復習 → 正解）', async () => {
   // 間違えた問題は復習に入る
   await page.getByRole('link', { name: '問題演習' }).first().click()
   await page.getByRole('tab', { name: /復習/ }).click()
-  await expect(page.getByText('文字を表示する書き方')).toBeVisible()
+  // 報酬の通知にも問題名が出るので、本文の中で探す
+  await expect(page.locator('#main').getByText('文字を表示する書き方')).toBeVisible()
 })
 
 test('問題：穴埋めと並び替え', async () => {

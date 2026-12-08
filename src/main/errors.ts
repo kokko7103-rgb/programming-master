@@ -6,7 +6,9 @@ export class AppError extends Error {
       | 'NO_ACTIVE_PROFILE'
       | 'INVALID_STATE'
       | 'CONTENT_UNAVAILABLE'
-      | 'JAVA_UNAVAILABLE',
+      | 'JAVA_UNAVAILABLE'
+      | 'INVALID_BACKUP'
+      | 'BACKUP_FAILED',
     message: string
   ) {
     super(message)

@@ -3,6 +3,7 @@ title: 好きな食べ物リスト
 type: code
 lesson: css.l1.html.elements
 difficulty: 1
+concepts: [css.html-elements]
 estimatedMinutes: 5
 prompt: |
   `index.html` の `<body>` に、次の内容を書いてください。

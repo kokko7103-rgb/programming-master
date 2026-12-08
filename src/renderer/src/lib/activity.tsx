@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
-import { keys } from './queries'
+import { invalidateLearningStats, keys } from './queries'
+import { pullRewards } from './rewards'
 import type { Language } from '@shared/types'
 
 /**
@@ -35,7 +36,12 @@ export function ActivityTracker({ enabled, children }: { enabled: boolean; child
     if (!enabled || seconds < 1) return
     api
       .recordActivity({ seconds, language: languageRef.current })
-      .then((summary) => qc.setQueryData(keys.activity, summary))
+      .then((summary) => {
+        qc.setQueryData(keys.activity, summary)
+        // 学習時間のミッションや、連続学習の実績が進むことがある
+        invalidateLearningStats(qc)
+        void pullRewards()
+      })
       .catch((e: unknown) => console.warn('学習時間を記録できませんでした', e))
   }, [enabled, qc])
 

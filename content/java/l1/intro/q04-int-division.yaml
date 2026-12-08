@@ -3,6 +3,7 @@ title: 整数どうしの割り算
 type: choice
 lesson: java.l1.intro.calc
 difficulty: 1
+concepts: [java.arithmetic]
 estimatedMinutes: 2
 prompt: |
   次のプログラムを実行すると、何が表示されますか。

@@ -3,6 +3,7 @@ title: HTML の骨組みを並べよう
 type: order
 lesson: css.l1.html.structure
 difficulty: 1
+concepts: [css.html-structure]
 estimatedMinutes: 3
 prompt: |
   HTML ファイルの基本の骨組みになるように、行を正しい順番に並べ替えてください。

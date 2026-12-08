@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { cx } from '../components/ui'
-import { useActivitySummary } from '../lib/queries'
+import { useActivitySummary, useGamification } from '../lib/queries'
 import { FEATURES, type FeatureKey } from '@shared/feature-flags'
 import { formatDuration } from '@shared/learning-date'
 import type { UserProfile } from '@shared/types'
@@ -30,6 +30,7 @@ const NAV: { to: string; label: string; icon: LucideIcon; feature?: FeatureKey; 
 
 export function Sidebar({ profile }: { profile: UserProfile }) {
   const activity = useActivitySummary()
+  const gamification = useGamification()
   const todayMin = Math.floor((activity.data?.todayActiveSeconds ?? 0) / 60)
   const goal = profile.settings.dailyGoalMinutes
 
@@ -86,7 +87,17 @@ export function Sidebar({ profile }: { profile: UserProfile }) {
             {profile.username.slice(0, 1)}
           </span>
           <div className="min-w-0">
-            <div className="truncate text-[14px] font-bold text-text">{profile.username}</div>
+            <div className="flex items-center gap-1.5">
+              <span className="truncate text-[14px] font-bold text-text">{profile.username}</span>
+              {gamification.data && (
+                <span
+                  className="shrink-0 rounded-md bg-accent-soft px-1.5 text-[11.5px] font-bold text-accent tabular-nums"
+                  data-testid="sidebar-level"
+                >
+                  Lv {gamification.data.level.level}
+                </span>
+              )}
+            </div>
             <div className="text-[12.5px] text-muted tabular-nums">
               今日 {formatDuration(activity.data?.todayActiveSeconds ?? 0)} / {goal} 分
             </div>

@@ -49,13 +49,13 @@ export const FEATURES = {
     ]
   },
   progressAnalytics: {
-    available: false,
+    available: true,
     phase: 3,
     title: '学習進捗の分析',
     plannedSummary: ['日別の学習時間グラフ', '概念ごとの正答率と苦手分野', '経験値（XP）とレベル']
   },
   achievements: {
-    available: false,
+    available: true,
     phase: 3,
     title: '実績・バッジ',
     plannedSummary: ['学習の節目で獲得できるバッジ', 'デイリーミッション', '連続学習の記録']
@@ -67,7 +67,7 @@ export const FEATURES = {
     plannedSummary: ['段階的なヒント', 'エラーの原因の説明', 'コードの解説']
   },
   backup: {
-    available: false,
+    available: true,
     phase: 3,
     title: 'データのバックアップ',
     plannedSummary: ['学習データの書き出しと読み込み']

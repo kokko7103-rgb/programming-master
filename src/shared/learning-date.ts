@@ -41,6 +41,20 @@ export function computeStreak(studiedDates: Iterable<string>, today: string): nu
   return streak
 }
 
+/** これまでで最も長い連続学習日数 */
+export function computeBestStreak(studiedDates: Iterable<string>): number {
+  const sorted = [...new Set(studiedDates)].sort()
+  let best = 0
+  let run = 0
+  let prev: string | null = null
+  for (const d of sorted) {
+    run = prev !== null && addDays(prev, 1) === d ? run + 1 : 1
+    best = Math.max(best, run)
+    prev = d
+  }
+  return best
+}
+
 /** 秒 → 「1 時間 5 分」「12 分」「0 分」 */
 export function formatDuration(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60)

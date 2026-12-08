@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { api } from './api'
+import { pullRewards } from './rewards'
 import type { IpcInput } from '@shared/ipc-contract'
 
 export const keys = {
@@ -10,7 +11,11 @@ export const keys = {
   profiles: ['profiles'] as const,
   overview: ['overview'] as const,
   activity: ['activity'] as const,
-  lessonProgress: (id: string) => ['lessonProgress', id] as const
+  lessonProgress: (id: string) => ['lessonProgress', id] as const,
+  // Phase 3
+  gamification: ['gamification'] as const,
+  progressReport: ['progressReport'] as const,
+  history: ['history'] as const
 }
 
 // 教材は実行中に変わらないので、取得し直さない
@@ -29,6 +34,19 @@ export const useActivitySummary = () =>
   useQuery({ queryKey: keys.activity, queryFn: api.getActivitySummary })
 export const useLessonProgress = (id: string) =>
   useQuery({ queryKey: keys.lessonProgress(id), queryFn: () => api.getLessonProgress(id) })
+
+export const useGamification = () =>
+  useQuery({ queryKey: keys.gamification, queryFn: api.getGamificationStatus })
+export const useProgressReport = () =>
+  useQuery({ queryKey: keys.progressReport, queryFn: api.getProgressReport })
+export const useHistory = () => useQuery({ queryKey: keys.history, queryFn: api.getHistory })
+
+/** 学習の記録が増えたときに取り直す、学習管理（Phase 3）のデータ */
+export function invalidateLearningStats(qc: QueryClient): void {
+  void qc.invalidateQueries({ queryKey: keys.gamification })
+  void qc.invalidateQueries({ queryKey: keys.progressReport })
+  void qc.invalidateQueries({ queryKey: keys.history })
+}
 
 /** プロフィールが変わったら、ユーザーごとのデータをすべて取り直す */
 function useResetUserData() {
@@ -85,6 +103,8 @@ export function useSetLessonCompleted() {
       qc.setQueryData(keys.lessonProgress(record.lessonId), record)
       void qc.invalidateQueries({ queryKey: keys.overview })
       void qc.invalidateQueries({ queryKey: keys.activity })
+      invalidateLearningStats(qc)
+      void pullRewards()
     }
   })
 }
@@ -132,5 +152,26 @@ export function useInvalidateAfterSubmit() {
     void qc.invalidateQueries({ queryKey: exerciseKeys.reviewQueue })
     void qc.invalidateQueries({ queryKey: keys.overview })
     void qc.invalidateQueries({ queryKey: keys.activity })
+    invalidateLearningStats(qc)
+    void pullRewards()
   }
+}
+
+// ---- データのバックアップ（Phase 3） ----
+
+export function useExportBackup() {
+  return useMutation({ mutationFn: api.exportBackup })
+}
+
+export function usePickImport() {
+  return useMutation({ mutationFn: api.pickImport })
+}
+
+/** 読み込んだプロフィールに切り替わるので、ユーザーごとのデータをすべて取り直す */
+export function useApplyImport() {
+  const reset = useResetUserData()
+  return useMutation({
+    mutationFn: (input: IpcInput<'backup:applyImport'>) => api.applyImport(input),
+    onSuccess: reset
+  })
 }

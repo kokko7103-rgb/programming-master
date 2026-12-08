@@ -1,0 +1,57 @@
+# 概念（学習内容の小さなまとまり）。問題ごとに concepts で 1〜3 個を指定する。
+# 概念ごとの正答率から「苦手分野」を出し、lesson のレッスンを読み直すよう勧める（docs/design.md §7-7）。
+# id は <言語>.<スラッグ>。公開後は変えない。
+
+# ---- Python ----
+- id: python.print
+  label: print() で表示
+  description: print() で文字や計算結果を画面に表示する
+  lesson: python.l1.intro.hello
+- id: python.string
+  label: 文字列
+  description: 文字を " や ' で囲んで、文字列として扱う
+  lesson: python.l1.intro.hello
+- id: python.arithmetic
+  label: 計算と演算子
+  description: + - * / // % で計算する。/ と // の違い
+  lesson: python.l1.intro.calc
+- id: python.errors
+  label: エラーの読み方
+  description: エラーメッセージから原因の行と種類を読み取って直す
+  lesson: python.l1.intro.errors
+
+# ---- Java ----
+- id: java.println
+  label: println で表示
+  description: IO.println で文字や計算結果を画面に表示する
+  lesson: java.l1.intro.hello
+- id: java.syntax
+  label: プログラムの形
+  description: void main() { } の中に書く。文の終わりには ; を付ける
+  lesson: java.l1.intro.hello
+- id: java.arithmetic
+  label: 計算と演算子
+  description: 整数どうしの割り算、文字列と数の連結
+  lesson: java.l1.intro.calc
+- id: java.compile-errors
+  label: コンパイルエラー
+  description: コンパイルエラーのメッセージから原因の行を見つけて直す
+  lesson: java.l1.intro.errors
+
+# ---- HTML / CSS ----
+- id: css.html-structure
+  label: HTML の骨組み
+  description: html・head・body の役割と、正しい入れ子
+  lesson: css.l1.html.structure
+- id: css.html-elements
+  label: 要素と属性
+  description: 見出し・段落・リスト・リンク・画像と、その属性
+  lesson: css.l1.html.elements
+- id: css.css-syntax
+  label: CSS の書き方
+  description: セレクタ・プロパティ・値の書き方と、効かないときの原因
+  lesson: css.l1.css-basics.first-css
+- id: css.css-styling
+  label: 色と文字の指定
+  description: color・background-color・font-size などで見た目を整える
+  lesson: css.l1.css-basics.first-css

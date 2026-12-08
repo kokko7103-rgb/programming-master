@@ -57,7 +57,7 @@ test('初回起動 → レッスン完了 → 再起動しても進捗が残る'
   // ---- ホーム ----
   await expect(page.getByRole('heading', { name: 'こんにちは、テストさん' })).toBeVisible()
   await expect(page.getByText('0 / 9 レッスン')).toBeVisible()
-  await expect(page.getByText('Phase 3 で実装予定')).toBeVisible() // 未実装機能は準備中と表示
+  await expect(page.getByText('レベルとミッション')).toBeVisible() // Phase 3：レベルと今日のミッション
   await shot(page, '02-home-empty')
 
   // ---- コース → レベル → レッスン ----

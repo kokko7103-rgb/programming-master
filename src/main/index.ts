@@ -8,7 +8,10 @@ import { createHandlers } from './ipc/handlers'
 import { registerAppProtocol, registerAppScheme } from './protocol'
 import { hardenSession } from './security'
 import { ActivityService } from './services/activity-service'
+import { AnalyticsService } from './services/analytics-service'
+import { BackupService } from './services/backup-service'
 import { ExerciseService } from './services/exercise-service'
+import { GamificationService } from './services/gamification-service'
 import { ProfileService } from './services/profile-service'
 import { ProgressService } from './services/progress-service'
 import { createMainWindow, isAppUrl } from './window'
@@ -74,10 +77,16 @@ async function start(): Promise<void> {
 
   const content = await ContentService.load(contentPath)
   db = openDatabase(dbPath)
+  const clock = () => new Date()
   const profiles = new ProfileService(db)
   const activity = new ActivityService(db)
-  const progress = new ProgressService(db, content, activity)
-  const exercises = new ExerciseService(db, content, activity)
+  const gamification = new GamificationService(db, content, activity)
+  const progress = new ProgressService(db, content, activity, clock, gamification)
+  const exercises = new ExerciseService(db, content, activity, clock, gamification)
+  const analytics = new AnalyticsService(db, content, activity)
+  const backup = new BackupService(db)
+  // Phase 2 までの学習記録に XP を付ける（一度付いたものは二重に付かない）
+  for (const p of profiles.list()) gamification.backfill(p)
   java = new JavaRunner(javaPaths(), {
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
   })
@@ -88,6 +97,33 @@ async function start(): Promise<void> {
     progress,
     activity,
     exercises,
+    gamification,
+    analytics,
+    backup,
+    dialogs: {
+      chooseSavePath: async (defaultName) => {
+        const options = {
+          title: '学習データを書き出す',
+          defaultPath: join(app.getPath('documents'), defaultName),
+          filters: [{ name: 'CODE QUEST のバックアップ', extensions: ['json'] }]
+        }
+        const r = mainWindow
+          ? await dialog.showSaveDialog(mainWindow, options)
+          : await dialog.showSaveDialog(options)
+        return r.canceled || !r.filePath ? null : r.filePath
+      },
+      chooseOpenPath: async () => {
+        const options = {
+          title: '学習データを読み込む',
+          properties: ['openFile' as const],
+          filters: [{ name: 'CODE QUEST のバックアップ', extensions: ['json'] }]
+        }
+        const r = mainWindow
+          ? await dialog.showOpenDialog(mainWindow, options)
+          : await dialog.showOpenDialog(options)
+        return r.canceled ? null : (r.filePaths[0] ?? null)
+      }
+    },
     java,
     appInfo: () => ({
       version: app.getVersion(),

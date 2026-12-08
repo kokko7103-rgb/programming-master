@@ -10,6 +10,7 @@ import { ExerciseService } from '../../src/main/services/exercise-service'
 import { ProfileService } from '../../src/main/services/profile-service'
 import { ProgressService } from '../../src/main/services/progress-service'
 import type { ContentBundle, CourseSummary, Language, LessonContent } from '../../src/shared/types'
+import { phase3Deps } from './handler-deps'
 
 // ---------- テスト用の小さな教材 ----------
 
@@ -58,6 +59,9 @@ const bundle: ContentBundle = {
   courses: [course('python', [P.slice(0, 2), P.slice(2)]), course('java', [J]), course('css', [])],
   lessons: Object.fromEntries([...P, ...J].map((id) => [id, lesson(id)])),
   glossary: [],
+  concepts: [],
+  achievements: [],
+  missions: [],
   questions: {}
 }
 
@@ -242,6 +246,7 @@ describe('dispatchIpc', () => {
         progress: s.progress,
         activity: s.activity,
         exercises: new ExerciseService(s.db, s.content, s.activity),
+        ...phase3Deps(s.db, s.content, s.activity),
         java: new JavaRunner(null),
         appInfo: () => ({
           version: '0',

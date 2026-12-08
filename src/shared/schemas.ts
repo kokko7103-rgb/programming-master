@@ -1,6 +1,12 @@
 import { z } from 'zod'
 import { RUN_STATUSES } from './runner-types'
-import { LANGUAGES } from './types'
+import {
+  ACHIEVEMENT_ICONS,
+  LANGUAGES,
+  MISSION_CONDITIONS,
+  MISSION_METRICS,
+  QUESTION_TYPES
+} from './types'
 import type { UserSettings } from './types'
 
 // ---------- 識別子 ----------
@@ -30,6 +36,19 @@ export const LessonIdSchema = z
     /^(python|java|css)\.l[1-5]\.[a-z0-9-]+\.[a-z0-9-]+$/,
     'レッスン ID の形式が正しくありません'
   )
+
+/** 例: python.print（言語 + スラッグ） */
+export const ConceptIdSchema = z
+  .string()
+  .regex(
+    /^(python|java|css)\.[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    '概念 ID の形式が正しくありません（例: python.print）'
+  )
+
+/** 例: python.l1.intro */
+export const UnitIdSchema = z
+  .string()
+  .regex(/^(python|java|css)\.l[1-5]\.[a-z0-9-]+$/, 'ユニット ID の形式が正しくありません')
 
 // ---------- 設定 ----------
 
@@ -134,6 +153,12 @@ export const DraftSaveInputSchema = z.object({
   files: CodeFilesInputSchema
 })
 
+export const ApplyImportInputSchema = z.object({
+  token: z.string().uuid(),
+  /** overwrite：同じプロフィールとして上書き、copy：別のプロフィールとして読み込む */
+  mode: z.enum(['overwrite', 'copy'])
+})
+
 export const RecordActivityInputSchema = z.object({
   /** 前回の送信からのアクティブ秒数。1 回の送信で 5 分を超えることはない */
   seconds: z.number().int().min(1).max(300),
@@ -196,6 +221,80 @@ export const GlossaryFileSchema = z.array(
     .strict()
 )
 
+// ---------- 概念・実績・ミッション（content/concepts.yaml・achievements.yaml・missions.yaml） ----------
+
+export const ConceptsFileSchema = z
+  .array(
+    z
+      .object({
+        id: ConceptIdSchema,
+        label: z.string().min(1).max(24),
+        description: z.string().min(1).max(80),
+        lesson: LessonIdSchema.optional()
+      })
+      .strict()
+  )
+  .min(1)
+
+const Count = z.number().int().min(1).max(10_000)
+
+export const AchievementConditionSchema = z.discriminatedUnion('type', [
+  z
+    .object({
+      type: z.literal('lessons_completed'),
+      count: Count,
+      language: LanguageSchema.optional()
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('questions_solved'),
+      count: Count,
+      language: LanguageSchema.optional(),
+      questionTypes: z.array(z.enum(QUESTION_TYPES)).min(1).optional()
+    })
+    .strict(),
+  z.object({ type: z.literal('first_try'), count: Count }).strict(),
+  z.object({ type: z.literal('streak'), days: Count }).strict(),
+  z.object({ type: z.literal('study_minutes'), minutes: Count }).strict(),
+  z.object({ type: z.literal('level'), level: z.number().int().min(2).max(99) }).strict(),
+  z.object({ type: z.literal('review_mastered'), count: Count }).strict(),
+  z.object({ type: z.literal('mission_days'), count: Count }).strict(),
+  z.object({ type: z.literal('unit_completed'), unit: UnitIdSchema }).strict(),
+  z
+    .object({ type: z.literal('languages'), count: z.number().int().min(1).max(LANGUAGES.length) })
+    .strict()
+])
+
+export const AchievementsFileSchema = z
+  .array(
+    z
+      .object({
+        id: SlugSchema,
+        title: z.string().min(1).max(20),
+        description: z.string().min(1).max(60),
+        icon: z.enum(ACHIEVEMENT_ICONS),
+        condition: AchievementConditionSchema
+      })
+      .strict()
+  )
+  .min(1)
+
+export const MissionsFileSchema = z
+  .array(
+    z
+      .object({
+        id: SlugSchema,
+        title: z.string().min(1).max(40),
+        metric: z.enum(MISSION_METRICS),
+        target: z.union([z.number().int().min(1).max(100), z.literal('goal')]),
+        when: z.enum(MISSION_CONDITIONS).optional(),
+        pick: z.enum(['always', 'priority', 'random']).default('random')
+      })
+      .strict()
+  )
+  .min(1)
+
 // ---------- 問題ファイル（content/<言語>/l<N>/<ユニット>/qNN-slug.yaml） ----------
 
 const Markdown = z.string().trim().min(1)
@@ -206,6 +305,7 @@ const QuestionBaseShape = {
   title: z.string().min(1).max(40),
   lesson: LessonIdSchema.optional(),
   difficulty: z.number().int().min(1).max(3).default(1),
+  concepts: z.array(ConceptIdSchema).min(1, '概念（concepts）を 1 つ以上指定してください').max(3),
   estimatedMinutes: z.number().int().min(1).max(60).default(5),
   prompt: Markdown,
   explanation: Markdown,

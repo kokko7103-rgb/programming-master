@@ -22,12 +22,14 @@ import type {
   QuestionSummary,
   QuestionView
 } from '../../src/shared/types'
+import { phase3Deps } from './handler-deps'
 
 // ---------- テスト用の教材 ----------
 
 const base = {
   language: 'python' as const,
   difficulty: 1,
+  concepts: ['python.basic'],
   estimatedMinutes: 3,
   lessonId: 'python.l1.u0.a',
   promptHtml: '<p>問題</p>',
@@ -200,6 +202,9 @@ const bundle: ContentBundle = {
     }
   },
   glossary: [],
+  concepts: [],
+  achievements: [],
+  missions: [],
   questions: Object.fromEntries(QUESTIONS.map((q) => [q.id, q]))
 }
 
@@ -449,6 +454,7 @@ describe('exercise IPC', () => {
       progress: new ProgressService(s.db, s.content, s.activity),
       activity: s.activity,
       exercises: s.exercises,
+      ...phase3Deps(s.db, s.content, s.activity),
       java: new JavaRunner(null),
       appInfo: () => ({
         version: '0',

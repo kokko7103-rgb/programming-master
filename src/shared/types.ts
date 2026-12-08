@@ -63,6 +63,98 @@ export interface LessonContent extends LessonSummary {
   terms: string[]
 }
 
+/** 概念（学習内容の小さなまとまり）。問題に付け、苦手分野の分析に使う */
+export interface ConceptContent {
+  id: string
+  label: string
+  language: Language
+  description: string
+  /** 読み直すとよいレッスン */
+  lessonId: string | null
+}
+
+// ---------- 実績・デイリーミッション（教材と同じく content/ に定義する） ----------
+
+/** 実績のアイコン（画面側で lucide のアイコンに対応させる） */
+export const ACHIEVEMENT_ICONS = [
+  'footprints',
+  'book-open',
+  'languages',
+  'code',
+  'bug',
+  'list-checks',
+  'target',
+  'rotate-ccw',
+  'graduation-cap',
+  'flame',
+  'medal',
+  'clock',
+  'calendar-check',
+  'star',
+  'trophy',
+  'sparkles'
+] as const
+export type AchievementIcon = (typeof ACHIEVEMENT_ICONS)[number]
+
+export type AchievementCondition =
+  | { type: 'lessons_completed'; count: number; language: Language | null }
+  | {
+      type: 'questions_solved'
+      count: number
+      language: Language | null
+      questionTypes: QuestionType[] | null
+    }
+  /** 1 回目の採点で正解した問題の数 */
+  | { type: 'first_try'; count: number }
+  /** 連続学習日数（これまでの最長） */
+  | { type: 'streak'; days: number }
+  | { type: 'study_minutes'; minutes: number }
+  | { type: 'level'; level: number }
+  | { type: 'review_mastered'; count: number }
+  /** デイリーミッションをすべて達成した日の数 */
+  | { type: 'mission_days'; count: number }
+  /** ユニットのレッスンをすべて完了し、問題をすべて正解した */
+  | { type: 'unit_completed'; unit: string }
+  /** レッスンを 1 つ以上完了した言語の数 */
+  | { type: 'languages'; count: number }
+
+export interface AchievementDef {
+  id: string
+  title: string
+  description: string
+  icon: AchievementIcon
+  condition: AchievementCondition
+}
+
+export const MISSION_METRICS = [
+  'study_minutes',
+  'lessons_completed',
+  'new_questions_solved',
+  'questions_correct',
+  'reviews_correct',
+  'code_submissions'
+] as const
+export type MissionMetric = (typeof MISSION_METRICS)[number]
+
+export const MISSION_CONDITIONS = [
+  'lessons_remaining',
+  'questions_remaining',
+  'reviews_due',
+  'code_questions_remaining'
+] as const
+export type MissionCondition = (typeof MISSION_CONDITIONS)[number]
+
+export interface MissionTemplate {
+  id: string
+  /** {target} を目標の数に置き換えて表示する */
+  title: string
+  metric: MissionMetric
+  /** goal は設定の「1 日の学習目標（分）」 */
+  target: number | 'goal'
+  when: MissionCondition | null
+  pick: 'always' | 'priority' | 'random'
+}
+
 /** content.json の形 */
 export interface ContentBundle {
   version: string
@@ -71,6 +163,9 @@ export interface ContentBundle {
   lessons: Record<string, LessonContent>
   questions: Record<string, QuestionContent>
   glossary: GlossaryEntry[]
+  concepts: ConceptContent[]
+  achievements: AchievementDef[]
+  missions: MissionTemplate[]
 }
 
 export interface Catalog {
@@ -167,6 +262,10 @@ export interface ActivitySummary {
   totalActiveSeconds: number
   todayActiveSeconds: number
   streakDays: number
+  /** これまでの最長の連続学習日数 */
+  bestStreakDays: number
+  /** 学習した日（1 分以上の学習・レッスン完了・問題の正解）の一覧（古い順） */
+  studiedDates: string[]
   today: string
   /** 直近 7 日分（古い順） */
   lastSevenDays: { date: string; activeSeconds: number }[]
@@ -214,6 +313,8 @@ export interface QuestionSummary {
 }
 
 interface QuestionContentBase extends QuestionSummary {
+  /** 概念 ID（苦手分野の分析に使う） */
+  concepts: string[]
   promptHtml: string
   explanationHtml: string
   hintsHtml: string[]
@@ -371,4 +472,161 @@ export interface ReviewItem {
   review: ReviewState
   wrongCount: number
   due: boolean
+}
+
+// ---------- 学習管理（Phase 3）：XP・レベル・ミッション・実績 ----------
+
+export interface LevelStatus {
+  level: number
+  totalXp: number
+  xpIntoLevel: number
+  /** 次のレベルまでの区間の長さ（最大レベルなら 0） */
+  xpForNext: number
+  todayXp: number
+}
+
+export interface DailyMission {
+  id: string
+  title: string
+  metric: MissionMetric
+  target: number
+  progress: number
+  completed: boolean
+  xp: number
+}
+
+export interface AchievementStatus {
+  id: string
+  title: string
+  description: string
+  icon: AchievementIcon
+  unlockedAt: string | null
+  /** 獲得していない実績の進み具合（current / target） */
+  progress: { current: number; target: number }
+}
+
+export interface GamificationStatus {
+  today: string
+  level: LevelStatus
+  missions: DailyMission[]
+  achievements: AchievementStatus[]
+}
+
+/** 画面に通知する出来事（XP の獲得・レベルアップ・実績・ミッション達成） */
+export type RewardEvent =
+  | { kind: 'xp'; amount: number; reason: string }
+  | { kind: 'level'; level: number }
+  | {
+      kind: 'achievement'
+      id: string
+      title: string
+      description: string
+      icon: AchievementIcon
+    }
+  | { kind: 'mission'; title: string; xp: number }
+
+// ---------- 学習管理（Phase 3）：学習進捗の分析 ----------
+
+export interface ConceptStat {
+  id: string
+  label: string
+  language: Language
+  description: string
+  questionsTotal: number
+  questionsSolved: number
+  /** 採点した回数と、そのうち正解した回数 */
+  attempts: number
+  correct: number
+  /** 0〜100。採点していなければ null */
+  accuracyPercent: number | null
+  /** 直近 14 日に間違えた回数 */
+  recentWrong: number
+  /** untried：未挑戦、weak：苦手、good：得意、learning：その間 */
+  status: 'untried' | 'learning' | 'weak' | 'good'
+  lesson: (LessonSummary & { courseId: Language }) | null
+}
+
+export interface LanguageReport {
+  language: Language
+  title: string
+  lessonsCompleted: number
+  lessonsAvailable: number
+  questionsSolved: number
+  questionsTotal: number
+  attempts: number
+  correct: number
+  activeSeconds: number
+}
+
+export interface DailyReport {
+  date: string
+  activeSeconds: number
+  lessonsCompleted: number
+  questionsSolved: number
+  xp: number
+}
+
+export interface ProgressReport {
+  today: string
+  totals: {
+    lessonsCompleted: number
+    lessonsAvailable: number
+    questionsSolved: number
+    questionsTotal: number
+    attempts: number
+    correct: number
+    accuracyPercent: number | null
+    firstTry: number
+    activeSeconds: number
+    studyDays: number
+    streakDays: number
+    bestStreakDays: number
+    achievementsUnlocked: number
+    achievementsTotal: number
+  }
+  /** 直近 84 日（12 週）分。古い順 */
+  daily: DailyReport[]
+  languages: LanguageReport[]
+  concepts: ConceptStat[]
+  /** 苦手分野（苦手な順に最大 3 つ） */
+  weak: ConceptStat[]
+}
+
+export type HistoryItem =
+  | { kind: 'lesson'; at: string; lessonId: string; title: string; courseId: Language }
+  | {
+      kind: 'question'
+      at: string
+      questionId: string
+      title: string
+      courseId: Language
+      attempts: number
+      /** その日に正解したか */
+      solved: boolean
+      /** その日に初めて正解したか */
+      firstSolve: boolean
+    }
+  | { kind: 'achievement'; at: string; id: string; title: string; icon: AchievementIcon }
+
+export interface HistoryDay {
+  date: string
+  activeSeconds: number
+  xp: number
+  missionsCompleted: number
+  missionsTotal: number
+  /** 新しい順 */
+  items: HistoryItem[]
+}
+
+// ---------- データのバックアップ（Phase 3） ----------
+
+export interface BackupPreview {
+  /** 読み込みを確定するときに渡す */
+  token: string
+  username: string
+  exportedAt: string
+  appVersion: string
+  counts: { lessons: number; submissions: number; studyDays: number; achievements: number }
+  /** 同じプロフィールがこの PC にある（上書きするか、別のプロフィールとして読み込むかを選ぶ） */
+  sameProfileExists: boolean
 }

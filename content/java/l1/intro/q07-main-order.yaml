@@ -3,6 +3,7 @@ title: プログラムの形
 type: order
 lesson: java.l1.intro.hello
 difficulty: 1
+concepts: [java.syntax]
 estimatedMinutes: 2
 prompt: |
   次の結果が表示されるように、行を正しい順番に並べ替えてください。

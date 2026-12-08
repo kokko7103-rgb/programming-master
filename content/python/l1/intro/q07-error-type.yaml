@@ -3,6 +3,7 @@ title: エラーの種類
 type: choice
 lesson: python.l1.intro.errors
 difficulty: 1
+concepts: [python.errors]
 estimatedMinutes: 2
 prompt: |
   次のプログラムを実行すると、どのエラーになりますか。

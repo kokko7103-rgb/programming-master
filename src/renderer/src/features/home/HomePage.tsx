@@ -1,4 +1,15 @@
-import { ArrowRight, CalendarDays, Clock, Flame, ListChecks, RotateCcw, Target } from 'lucide-react'
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  CircleCheck,
+  Clock,
+  Flame,
+  ListChecks,
+  RotateCcw,
+  Target,
+  TriangleAlert
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Page } from '../../app/Page'
@@ -9,14 +20,20 @@ import {
   ErrorState,
   LanguageMark,
   LoadingState,
-  PlannedNotice,
   ProgressBar,
   ProgressRing,
   StatusIcon
 } from '../../components/ui'
 import { errorMessage } from '../../lib/api'
 import { formatRelative, formatToday, LANGUAGE_META } from '../../lib/format'
-import { useActivitySummary, useExerciseOverview, useOverview } from '../../lib/queries'
+import {
+  useActivitySummary,
+  useExerciseOverview,
+  useGamification,
+  useOverview,
+  useProgressReport
+} from '../../lib/queries'
+import { weakReason } from '../progress/ProgressPage'
 import { formatDuration } from '@shared/learning-date'
 import type { ActivitySummary, ProgressOverview, UserProfile } from '@shared/types'
 
@@ -180,16 +197,9 @@ function Dashboard({
           )}
         </Card>
         <div className="space-y-5">
+          <LevelAndMissions />
+          <WeakAreaCard />
           <ExerciseCard />
-          <PlannedNotice
-            phase={3}
-            title="レベル・経験値・デイリーミッション"
-            items={[
-              '問題を解くと経験値がたまり、レベルが上がる',
-              '毎日のミッションと実績バッジ',
-              '苦手分野に合わせたおすすめ'
-            ]}
-          />
         </div>
       </div>
     </div>
@@ -378,6 +388,118 @@ function ExerciseCard() {
         </ButtonLink>
       ) : (
         <p className="mt-3 text-[13px] text-muted">今日復習する問題はありません。</p>
+      )}
+    </Card>
+  )
+}
+
+/** レベルと今日のミッション（詳しくは「実績・バッジ」） */
+function LevelAndMissions() {
+  const g = useGamification()
+  if (!g.data) return null
+  const { level, missions } = g.data
+  const maxed = level.xpForNext === 0
+  const done = missions.filter((m) => m.completed).length
+  return (
+    <Card className="p-5" as="section">
+      <CardTitle
+        action={
+          <Link to="/achievements" className="text-[13px] text-accent hover:underline">
+            実績・バッジ
+          </Link>
+        }
+      >
+        レベルとミッション
+      </CardTitle>
+      <div className="mt-3 flex items-center gap-4">
+        <div className="text-center">
+          <div className="text-[12px] text-muted">レベル</div>
+          <div className="text-[30px] leading-none font-bold text-text" data-testid="home-level">
+            {level.level}
+          </div>
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="mb-1 flex justify-between gap-2 text-[12.5px] text-muted">
+            <span>
+              {maxed
+                ? '最大レベル'
+                : `次のレベルまで あと ${level.xpForNext - level.xpIntoLevel} XP`}
+            </span>
+            <span>今日 +{level.todayXp} XP</span>
+          </div>
+          <ProgressBar
+            value={maxed ? 1 : level.xpIntoLevel}
+            max={maxed ? 1 : level.xpForNext}
+            label="次のレベルまでの経験値"
+          />
+        </div>
+      </div>
+      {missions.length > 0 && (
+        <div className="mt-4 border-t border-line pt-3">
+          <div className="mb-1.5 flex justify-between text-[12.5px] text-muted">
+            <span className="font-bold text-body">今日のミッション</span>
+            <span className="tabular-nums">
+              {done} / {missions.length} 達成
+            </span>
+          </div>
+          <ul className="space-y-1.5">
+            {missions.map((m) => (
+              <li key={m.id} className="flex items-center gap-2 text-[13.5px]">
+                {m.completed ? (
+                  <CircleCheck size={16} className="shrink-0 text-success" aria-hidden />
+                ) : (
+                  <span className="grid size-4 shrink-0 place-items-center" aria-hidden>
+                    <span className="size-3 rounded-full border-2 border-line-strong" />
+                  </span>
+                )}
+                <span className={m.completed ? 'flex-1 text-muted' : 'flex-1 text-text'}>
+                  {m.title}
+                  {m.completed && <span className="sr-only">（達成）</span>}
+                </span>
+                <span className="text-[12px] text-muted tabular-nums">
+                  {m.completed ? `+${m.xp} XP` : `${m.progress} / ${m.target}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Card>
+  )
+}
+
+/** 苦手分野があれば、復習するレッスンをすすめる */
+function WeakAreaCard() {
+  const report = useProgressReport()
+  const weak = report.data?.weak[0]
+  if (!weak) return null
+  return (
+    <Card className="p-5" as="section">
+      <CardTitle
+        action={
+          <Link to="/progress" className="text-[13px] text-accent hover:underline">
+            学習進捗
+          </Link>
+        }
+      >
+        苦手分野の復習
+      </CardTitle>
+      <div className="mt-3 flex items-start gap-2">
+        <TriangleAlert size={16} className="mt-0.5 shrink-0 text-warning" aria-hidden />
+        <div className="min-w-0">
+          <div className="font-bold text-text">
+            {weak.label}
+            <span className="ml-2 text-[12px] font-normal text-muted">
+              {LANGUAGE_META[weak.language].label}
+            </span>
+          </div>
+          <p className="text-[12.5px] text-muted">{weakReason(weak)}</p>
+        </div>
+      </div>
+      {weak.lesson && (
+        <ButtonLink to={`/lessons/${weak.lesson.id}`} variant="secondary" className="mt-3 w-full">
+          <BookOpen size={16} aria-hidden /> レッスン「{weak.lesson.title}」を復習
+        </ButtonLink>
       )}
     </Card>
   )

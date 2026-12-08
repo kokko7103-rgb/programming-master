@@ -1,19 +1,21 @@
-import { Check, Monitor, Moon, Plus, Sun, X } from 'lucide-react'
+import { Check, Download, Monitor, Moon, Plus, Sun, TriangleAlert, Upload, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Page } from '../../app/Page'
-import { Button, Card, cx, PageHeader, PlannedNotice, Tag } from '../../components/ui'
+import { Button, Card, cx, PageHeader, Tag } from '../../components/ui'
 import { errorMessage } from '../../lib/api'
 import { LANGUAGE_META } from '../../lib/format'
 import {
   useAppInfo,
+  useApplyImport,
+  useExportBackup,
   useJavaStatus,
+  usePickImport,
   useProfiles,
   useSwitchProfile,
   useUpdateProfile
 } from '../../lib/queries'
 import { ProfileForm } from '../onboarding/ProfileForm'
-import { FEATURES } from '@shared/feature-flags'
-import type { ThemePreference, UserProfile, UserSettings } from '@shared/types'
+import type { BackupPreview, ThemePreference, UserProfile, UserSettings } from '@shared/types'
 
 export function SettingsPage({ profile }: { profile: UserProfile }) {
   const update = useUpdateProfile()
@@ -108,13 +110,7 @@ export function SettingsPage({ profile }: { profile: UserProfile }) {
 
         <Section title="データ">
           <DataInfo />
-          <div className="mt-4">
-            <PlannedNotice
-              phase={FEATURES.backup.phase}
-              title={FEATURES.backup.title}
-              items={FEATURES.backup.plannedSummary}
-            />
-          </div>
+          <Backup profile={profile} />
         </Section>
       </div>
     </Page>
@@ -346,5 +342,191 @@ function RuntimeInfo() {
         </dd>
       </div>
     </dl>
+  )
+}
+
+/** 学習データの書き出しと読み込み（バックアップ・別の PC への移行） */
+function Backup({ profile }: { profile: UserProfile }) {
+  const exporter = useExportBackup()
+  const picker = usePickImport()
+  const applier = useApplyImport()
+  const [preview, setPreview] = useState<BackupPreview | null>(null)
+  const [imported, setImported] = useState<string | null>(null)
+
+  const pick = () => {
+    setImported(null)
+    applier.reset()
+    picker.mutate(undefined, { onSuccess: (p) => setPreview(p) })
+  }
+  const apply = (mode: 'overwrite' | 'copy') => {
+    if (!preview) return
+    applier.mutate(
+      { token: preview.token, mode },
+      {
+        onSuccess: (p) => {
+          setPreview(null)
+          setImported(p.username)
+        }
+      }
+    )
+  }
+
+  return (
+    <div className="space-y-4 border-t border-line pt-5" data-testid="backup">
+      <Row
+        label="学習データを書き出す"
+        help={`「${profile.username}」の進捗・解答・実績などを 1 つのファイルに保存します。別の PC への移行やバックアップに使えます。`}
+      >
+        <Button variant="secondary" onClick={() => exporter.mutate()} disabled={exporter.isPending}>
+          <Download size={16} aria-hidden /> 書き出す
+        </Button>
+      </Row>
+      {exporter.data && (
+        <p role="status" className="text-[13px] text-success">
+          <Check size={14} className="mr-1 inline" aria-hidden />
+          保存しました：<span className="font-mono break-all">{exporter.data.path}</span>
+        </p>
+      )}
+      {exporter.isError && (
+        <p role="alert" className="text-[13px] text-danger">
+          {errorMessage(exporter.error)}
+        </p>
+      )}
+
+      <Row
+        label="学習データを読み込む"
+        help="書き出したファイルから学習データを読み込みます。読み込む前に内容を確認できます。"
+      >
+        <Button variant="secondary" onClick={pick} disabled={picker.isPending || applier.isPending}>
+          <Upload size={16} aria-hidden /> ファイルを選ぶ
+        </Button>
+      </Row>
+      {picker.isError && (
+        <p role="alert" className="text-[13px] text-danger">
+          {errorMessage(picker.error)}
+        </p>
+      )}
+      {imported && (
+        <p role="status" className="text-[13px] text-success">
+          <Check size={14} className="mr-1 inline" aria-hidden />
+          読み込みました。プロフィール「{imported}」に切り替えました。
+        </p>
+      )}
+      {preview && (
+        <ImportPreview
+          preview={preview}
+          busy={applier.isPending}
+          error={applier.isError ? errorMessage(applier.error) : null}
+          onApply={apply}
+          onCancel={() => {
+            setPreview(null)
+            applier.reset()
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+function ImportPreview({
+  preview,
+  busy,
+  error,
+  onApply,
+  onCancel
+}: {
+  preview: BackupPreview
+  busy: boolean
+  error: string | null
+  onApply: (mode: 'overwrite' | 'copy') => void
+  onCancel: () => void
+}) {
+  const [mode, setMode] = useState<'overwrite' | 'copy'>('copy')
+  const c = preview.counts
+  const exported = new Date(preview.exportedAt)
+  return (
+    <div className="rounded-xl border border-line-strong p-4" data-testid="import-preview">
+      <h3 className="font-bold text-text">読み込む内容の確認</h3>
+      <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1 text-[13.5px]">
+        <dt className="text-muted">プロフィール</dt>
+        <dd className="font-bold text-text">{preview.username}</dd>
+        <dt className="text-muted">書き出した日時</dt>
+        <dd className="text-text">
+          {Number.isNaN(exported.getTime())
+            ? preview.exportedAt
+            : exported.toLocaleString('ja-JP', { dateStyle: 'medium', timeStyle: 'short' })}
+          <span className="ml-2 text-muted">（アプリ {preview.appVersion}）</span>
+        </dd>
+        <dt className="text-muted">内容</dt>
+        <dd className="text-text tabular-nums">
+          完了したレッスン {c.lessons}・解答 {c.submissions} 回・学習した日 {c.studyDays} 日・実績{' '}
+          {c.achievements}
+        </dd>
+      </dl>
+
+      {preview.sameProfileExists ? (
+        <fieldset className="mt-3 space-y-2">
+          <legend className="mb-1 text-[13.5px] text-body">
+            この PC にも「{preview.username}」のプロフィールがあります。どちらにしますか？
+          </legend>
+          <label className="flex cursor-pointer items-start gap-2 text-[13.5px]">
+            <input
+              type="radio"
+              name="import-mode"
+              checked={mode === 'copy'}
+              onChange={() => setMode('copy')}
+              className="mt-1"
+            />
+            <span>
+              <span className="font-bold text-text">別のプロフィールとして読み込む</span>
+              <span className="block text-muted">今のデータはそのまま残ります。</span>
+            </span>
+          </label>
+          <label className="flex cursor-pointer items-start gap-2 text-[13.5px]">
+            <input
+              type="radio"
+              name="import-mode"
+              checked={mode === 'overwrite'}
+              onChange={() => setMode('overwrite')}
+              className="mt-1"
+            />
+            <span>
+              <span className="font-bold text-text">上書きする</span>
+              <span className="block text-muted">
+                この PC の「{preview.username}」の学習データが、ファイルの内容に置き換わります。
+              </span>
+            </span>
+          </label>
+          {mode === 'overwrite' && (
+            <p className="flex items-start gap-1.5 rounded-lg bg-warning-soft px-3 py-2 text-[13px] text-warning">
+              <TriangleAlert size={15} className="mt-0.5 shrink-0" aria-hidden />
+              上書きすると元に戻せません。心配なときは、先に今のデータを書き出しておきましょう。
+            </p>
+          )}
+        </fieldset>
+      ) : (
+        <p className="mt-3 text-[13px] text-muted">
+          新しいプロフィール「{preview.username}
+          」として読み込み、切り替えます。今のプロフィールはそのまま残ります。
+        </p>
+      )}
+
+      {error && (
+        <p role="alert" className="mt-3 text-[13px] text-danger">
+          {error}
+        </p>
+      )}
+      <div className="mt-4 flex gap-2">
+        <Button
+          onClick={() => onApply(preview.sameProfileExists ? mode : 'overwrite')}
+          disabled={busy}
+        >
+          {preview.sameProfileExists && mode === 'overwrite' ? '上書きして読み込む' : '読み込む'}
+        </Button>
+        <Button variant="ghost" onClick={onCancel} disabled={busy}>
+          やめる
+        </Button>
+      </div>
+    </div>
   )
 }

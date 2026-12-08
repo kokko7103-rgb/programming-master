@@ -1,7 +1,7 @@
 {
   "name": "code-quest",
   "productName": "CODE QUEST",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Python・Java・CSS を書いて学ぶデスクトップ学習アプリ",
   "author": "CODE QUEST",

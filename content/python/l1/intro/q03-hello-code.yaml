@@ -3,6 +3,7 @@ title: 自己紹介を表示しよう
 type: code
 lesson: python.l1.intro.hello
 difficulty: 1
+concepts: [python.print, python.string]
 estimatedMinutes: 4
 prompt: |
   次のように 3 行を表示するプログラムを書いてください。

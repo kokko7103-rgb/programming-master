@@ -8,6 +8,7 @@
  *  - 用語 [[用語]] が glossary.yaml にあること
  *  - 生の HTML・画像・https 以外のリンクを使っていないこと
  *  - 問題ファイル（qNN-slug.yaml）：question-builder.ts を参照
+ *  - 概念・実績・デイリーミッション：meta-builder.ts を参照
  */
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
@@ -16,6 +17,7 @@ import { join, relative } from 'node:path'
 import { Marked, type Tokens, type TokenizerAndRendererExtension } from 'marked'
 import { createHighlighter, type Highlighter } from 'shiki'
 import YAML from 'yaml'
+import { checkMeta, readMeta } from './meta-builder'
 import { buildQuestion } from './question-builder'
 import {
   CourseFileSchema,
@@ -257,6 +259,9 @@ export async function buildContent(contentDir: string): Promise<BuildResult> {
     glossary.set(g.term, g)
   }
 
+  // ---- 概念・実績・ミッション ----
+  const meta = await readMeta(contentDir, issues)
+
   let ctx: RenderContext = { file: '', glossary, usedTerms: new Set(), issues }
   const marked = createMarkdown(highlighter, () => ctx)
 
@@ -489,9 +494,11 @@ export async function buildContent(contentDir: string): Promise<BuildResult> {
     }
   }
 
+  checkMeta(meta, { courses, lessons, questions, questionFiles }, issues)
+
   if (issues.length > 0) return { bundle: null, issues }
 
-  const payload = { courses, lessons, questions, glossary: glossaryList }
+  const payload = { courses, lessons, questions, glossary: glossaryList, ...meta }
   const version = createHash('sha256').update(JSON.stringify(payload)).digest('hex').slice(0, 12)
   return {
     bundle: { version, generatedAt: new Date().toISOString(), ...payload },

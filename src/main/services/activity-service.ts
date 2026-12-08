@@ -1,7 +1,7 @@
 import type { Db } from '../db/database'
 import { transaction } from '../db/database'
-import { ActivityRepository } from '../db/repositories/activity-repository'
-import { addDays, computeStreak, learningDate } from '@shared/learning-date'
+import { ActivityRepository, type DailyRow } from '../db/repositories/activity-repository'
+import { addDays, computeBestStreak, computeStreak, learningDate } from '@shared/learning-date'
 import type { ActivitySummary, Language, UserProfile } from '@shared/types'
 
 /** 同じセッションとみなす、前回の記録からの最大間隔 */
@@ -77,6 +77,15 @@ export class ActivityService {
     })
   }
 
+  /** 日別の集計（古い順） */
+  daily(user: UserProfile): DailyRow[] {
+    return this.repo.listDaily(user.id)
+  }
+
+  today(user: UserProfile): string {
+    return learningDate(this.now(), user.settings.dayStartHour)
+  }
+
   summary(user: UserProfile): ActivitySummary {
     const today = learningDate(this.now(), user.settings.dayStartHour)
     const daily = this.repo.listDaily(user.id)
@@ -99,6 +108,8 @@ export class ActivityService {
       totalActiveSeconds: this.repo.totalActiveSeconds(user.id),
       todayActiveSeconds: byDate.get(today)?.active_seconds ?? 0,
       streakDays: computeStreak(studied, today),
+      bestStreakDays: computeBestStreak(studied),
+      studiedDates: studied,
       today,
       lastSevenDays
     }

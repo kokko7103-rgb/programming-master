@@ -1,0 +1,117 @@
+# 実績（バッジ）の定義（docs/design.md §7-7）。条件を満たすと自動で獲得し、一度獲得したら消えない。
+# icon に使える名前は src/shared/types.ts の ACHIEVEMENT_ICONS。条件の種類は content/README.md を参照。
+
+# ---- レッスン ----
+- id: first-lesson
+  title: はじめの一歩
+  description: レッスンを 1 つ完了した
+  icon: footprints
+  condition: { type: lessons_completed, count: 1 }
+- id: lessons-5
+  title: こつこつ読書家
+  description: レッスンを 5 つ完了した
+  icon: book-open
+  condition: { type: lessons_completed, count: 5 }
+- id: polyglot
+  title: 3 つの言語に挑戦
+  description: Python・Java・CSS のすべてでレッスンを完了した
+  icon: languages
+  condition: { type: languages, count: 3 }
+
+# ---- 問題 ----
+- id: first-program
+  title: はじめてのプログラム
+  description: コードを書く問題に初めて正解した
+  icon: code
+  condition: { type: questions_solved, count: 1, questionTypes: [code, fix, practical] }
+- id: bug-hunter
+  title: エラーハンター
+  description: エラー修正の問題に正解した
+  icon: bug
+  condition: { type: questions_solved, count: 1, questionTypes: [fix] }
+- id: questions-10
+  title: 問題に挑む人
+  description: 問題に 10 問正解した
+  icon: list-checks
+  condition: { type: questions_solved, count: 10 }
+- id: first-try-5
+  title: 一発合格
+  description: 1 回目の採点で正解した問題が 5 問になった
+  icon: target
+  condition: { type: first_try, count: 5 }
+- id: review-mastered
+  title: 苦手を克服
+  description: 間違えた問題を、復習で習得済みにした
+  icon: rotate-ccw
+  condition: { type: review_mastered, count: 1 }
+
+# ---- ユニットの修了 ----
+- id: python-intro
+  title: Python 入門 修了
+  description: 「Python をはじめよう」のレッスンと問題をすべて終えた
+  icon: graduation-cap
+  condition: { type: unit_completed, unit: python.l1.intro }
+- id: java-intro
+  title: Java 入門 修了
+  description: 「Java をはじめよう」のレッスンと問題をすべて終えた
+  icon: graduation-cap
+  condition: { type: unit_completed, unit: java.l1.intro }
+- id: html-basics
+  title: HTML の基礎 修了
+  description: 「HTML の基礎」のレッスンと問題をすべて終えた
+  icon: graduation-cap
+  condition: { type: unit_completed, unit: css.l1.html }
+- id: css-basics
+  title: CSS の基礎 修了
+  description: 「CSS の基礎」のレッスンと問題をすべて終えた
+  icon: graduation-cap
+  condition: { type: unit_completed, unit: css.l1.css-basics }
+
+# ---- 続ける ----
+- id: streak-3
+  title: 3 日坊主を卒業
+  description: 3 日続けて学習した
+  icon: flame
+  condition: { type: streak, days: 3 }
+- id: streak-7
+  title: 1 週間の習慣
+  description: 7 日続けて学習した
+  icon: flame
+  condition: { type: streak, days: 7 }
+- id: streak-30
+  title: 30 日の積み重ね
+  description: 30 日続けて学習した
+  icon: medal
+  condition: { type: streak, days: 30 }
+- id: study-1h
+  title: 1 時間の学習
+  description: 学習時間が合計 1 時間になった
+  icon: clock
+  condition: { type: study_minutes, minutes: 60 }
+- id: study-10h
+  title: 10 時間の学習
+  description: 学習時間が合計 10 時間になった
+  icon: clock
+  condition: { type: study_minutes, minutes: 600 }
+- id: missions-1
+  title: ミッション達成
+  description: 1 日のデイリーミッションをすべて達成した
+  icon: calendar-check
+  condition: { type: mission_days, count: 1 }
+- id: missions-7
+  title: ミッションの達人
+  description: デイリーミッションをすべて達成した日が 7 日になった
+  icon: calendar-check
+  condition: { type: mission_days, count: 7 }
+
+# ---- レベル ----
+- id: level-5
+  title: レベル 5
+  description: レベル 5 になった
+  icon: star
+  condition: { type: level, level: 5 }
+- id: level-10
+  title: レベル 10
+  description: レベル 10 になった
+  icon: trophy
+  condition: { type: level, level: 10 }

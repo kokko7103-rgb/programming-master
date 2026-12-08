@@ -3,6 +3,7 @@ title: 文字列と数をつなぐ
 type: fill
 lesson: java.l1.intro.calc
 difficulty: 2
+concepts: [java.arithmetic]
 estimatedMinutes: 3
 prompt: |
   `合計: 123` と表示したいのに、次の空欄に何も書かないと `合計: 1203` と表示されてしまいます。

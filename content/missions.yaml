@@ -1,0 +1,38 @@
+# デイリーミッションのテンプレート（docs/design.md §7-7）。毎日、学習日の最初に 3 つを選んで固定する。
+#   pick: always   … 毎日必ず出す
+#   pick: priority … when を満たせば、ほかより先に出す
+#   pick: random   … 残りの枠を、ユーザーと日付から決まる順番で選ぶ（同じ日は何度開いても同じ）
+#   when          … 出す条件。満たさない日は出さない（例：復習する問題がない日は復習のミッションを出さない）
+#   target        … 目標の数。goal は設定の「1 日の学習目標（分）」。残りの数が少ないときは自動で減らす
+# title の {target} は目標の数に置き換わる。
+
+- id: study-goal
+  title: 目標の {target} 分間、学習する
+  metric: study_minutes
+  target: goal
+  pick: always
+- id: review
+  title: 復習の問題に {target} 問正解する
+  metric: reviews_correct
+  target: 2
+  when: reviews_due
+  pick: priority
+- id: lesson
+  title: レッスンを {target} つ完了する
+  metric: lessons_completed
+  target: 1
+  when: lessons_remaining
+- id: new-questions
+  title: まだ解いていない問題に {target} 問正解する
+  metric: new_questions_solved
+  target: 2
+  when: questions_remaining
+- id: code
+  title: コードを書く問題を {target} 回採点する
+  metric: code_submissions
+  target: 1
+  when: code_questions_remaining
+- id: correct-answers
+  title: 問題に {target} 問正解する（解き直しも数える）
+  metric: questions_correct
+  target: 3

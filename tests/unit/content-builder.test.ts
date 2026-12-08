@@ -11,11 +11,21 @@ afterEach(() => {
   for (const t of temps.splice(0)) rmSync(t, { recursive: true, force: true })
 })
 
+/** 概念・実績・ミッションの最小の定義（本物はレッスンを参照するので、レッスンを差し替えるテストでは使えない） */
+const MINIMAL_META: Record<string, string> = {
+  'concepts.yaml': '- { id: python.print, label: 表示, description: テスト用 }\n',
+  'achievements.yaml':
+    '- { id: first-lesson, title: はじめ, description: テスト用, icon: star, condition: { type: lessons_completed, count: 1 } }\n',
+  'missions.yaml':
+    "- { id: study-goal, title: '{target} 分学習する', metric: study_minutes, target: goal, pick: always }\n"
+}
+
 /** 本物の course.yaml と glossary.yaml を使い、レッスンだけ差し替えた教材フォルダを作る */
 function fixture(lessons: Record<string, string>): string {
   const dir = mkdtempSync(join(tmpdir(), 'cq-content-'))
   temps.push(dir)
   cpSync(join(CONTENT_DIR, 'glossary.yaml'), join(dir, 'glossary.yaml'))
+  for (const [name, text] of Object.entries(MINIMAL_META)) writeFileSync(join(dir, name), text)
   for (const lang of ['python', 'java', 'css']) {
     mkdirSync(join(dir, lang), { recursive: true })
     cpSync(join(CONTENT_DIR, lang, 'course.yaml'), join(dir, lang, 'course.yaml'))
@@ -177,6 +187,108 @@ describe('教材の検証', () => {
     })
     const { issues } = await buildContent(dir)
     expect(issues.some((i) => i.message.startsWith('estimatedMinutes'))).toBe(true)
+  })
+})
+
+describe('概念・実績・ミッションの検証（Phase 3）', () => {
+  /** MINIMAL_META の一部を差し替える */
+  function withMeta(meta: Record<string, string>, lessons: Record<string, string> = {}): string {
+    const dir = fixture(lessons)
+    for (const [name, text] of Object.entries(meta)) writeFileSync(join(dir, name), text)
+    return dir
+  }
+
+  it('最小の定義はすべての検証に通る', async () => {
+    const { bundle, issues } = await buildContent(fixture({}))
+    expect(issues).toEqual([])
+    expect(bundle?.concepts.map((c) => c.id)).toEqual(['python.print'])
+    expect(bundle?.achievements).toHaveLength(1)
+    expect(bundle?.missions).toHaveLength(1)
+  })
+
+  it('ないレッスンを参照する概念を指摘する', async () => {
+    const dir = withMeta({
+      'concepts.yaml':
+        '- { id: python.print, label: 表示, description: d, lesson: python.l1.intro.missing }\n'
+    })
+    const { issues } = await buildContent(dir)
+    expect(issues.map((i) => i.message)).toContain(
+      '概念「python.print」のレッスン「python.l1.intro.missing」がありません'
+    )
+  })
+
+  it('別の言語のレッスンを参照する概念を指摘する', async () => {
+    const dir = withMeta(
+      {
+        'concepts.yaml':
+          '- { id: java.println, label: 表示, description: d, lesson: python.l1.intro.sample }\n'
+      },
+      { 'python/l1/intro/01-sample.md': validLesson() }
+    )
+    const { issues } = await buildContent(dir)
+    expect(issues.map((i) => i.message)).toContain(
+      '概念「java.println」のレッスンは同じ言語のレッスンにしてください'
+    )
+  })
+
+  it('概念の ID の重複を指摘する', async () => {
+    const dir = withMeta({
+      'concepts.yaml':
+        '- { id: python.print, label: 表示, description: d }\n- { id: python.print, label: 表示2, description: d }\n'
+    })
+    const { issues } = await buildContent(dir)
+    expect(issues.map((i) => i.message)).toContain('概念「python.print」が重複しています')
+  })
+
+  it('course.yaml にないユニットの修了を条件にした実績を指摘する', async () => {
+    const dir = withMeta({
+      'achievements.yaml':
+        '- { id: unit, title: 修了, description: d, icon: graduation-cap, condition: { type: unit_completed, unit: python.l1.nowhere } }\n'
+    })
+    const { issues } = await buildContent(dir)
+    expect(issues.map((i) => i.message)).toContain(
+      '実績「unit」のユニット「python.l1.nowhere」が course.yaml にありません'
+    )
+  })
+
+  it('使えないアイコンの実績を拒否する', async () => {
+    const dir = withMeta({
+      'achievements.yaml':
+        '- { id: a, title: t, description: d, icon: rocket, condition: { type: level, level: 2 } }\n'
+    })
+    const { bundle, issues } = await buildContent(dir)
+    expect(bundle).toBeNull()
+    expect(issues.some((i) => i.file === 'achievements.yaml')).toBe(true)
+  })
+
+  it('title に {target} がないミッションを指摘する', async () => {
+    const dir = withMeta({
+      'missions.yaml':
+        '- { id: m, title: たくさん学習する, metric: study_minutes, target: 30, pick: always }\n'
+    })
+    const { issues } = await buildContent(dir)
+    expect(issues.map((i) => i.message)).toContain(
+      'ミッション「m」の title に {target}（目標の数）を入れてください'
+    )
+  })
+
+  it('target: goal を学習時間以外のミッションに使うと指摘する', async () => {
+    const dir = withMeta({
+      'missions.yaml':
+        "- { id: m, title: '{target} 問解く', metric: questions_correct, target: goal, pick: random }\n"
+    })
+    const { issues } = await buildContent(dir)
+    expect(issues.map((i) => i.message)).toContain(
+      'ミッション「m」：target: goal は study_minutes でだけ使えます'
+    )
+  })
+
+  it('定義ファイルがなければ指摘する', async () => {
+    const dir = fixture({})
+    rmSync(join(dir, 'missions.yaml'))
+    const { bundle, issues } = await buildContent(dir)
+    expect(bundle).toBeNull()
+    expect(issues).toContainEqual({ file: 'missions.yaml', message: 'ファイルがありません' })
   })
 })
 

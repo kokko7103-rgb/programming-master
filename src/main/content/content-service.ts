@@ -2,7 +2,9 @@ import { readFile } from 'node:fs/promises'
 import { AppError } from '../errors'
 import type { TestCase } from '@shared/runner-types'
 import type {
+  AchievementDef,
   Catalog,
+  ConceptContent,
   ContentBundle,
   CourseSummary,
   GlossaryEntry,
@@ -10,6 +12,7 @@ import type {
   LessonDetail,
   LessonLocation,
   LessonSummary,
+  MissionTemplate,
   QuestionContent,
   QuestionLocation,
   QuestionSummary,
@@ -29,14 +32,25 @@ export class ContentService {
   private readonly questionPlaces = new Map<string, QuestionPlace>()
   private readonly questionOrder = new Map<Language, QuestionSummary[]>()
   private readonly lessonQuestions = new Map<string, QuestionSummary[]>()
+  private readonly units = new Map<
+    string,
+    { title: string; lessons: string[]; questions: string[] }
+  >()
+  private readonly conceptMap = new Map<string, ConceptContent>()
 
   constructor(private readonly bundle: ContentBundle) {
     for (const g of bundle.glossary) this.glossary.set(g.term, g)
+    for (const c of bundle.concepts ?? []) this.conceptMap.set(c.id, c)
     for (const course of bundle.courses) {
       const ordered: LessonSummary[] = []
       const orderedQuestions: QuestionSummary[] = []
       for (const level of course.levels) {
         for (const unit of level.units) {
+          this.units.set(unit.id, {
+            title: unit.title,
+            lessons: unit.lessons.map((l) => l.id),
+            questions: (unit.questions ?? []).map((q) => q.id)
+          })
           for (const q of unit.questions ?? []) {
             orderedQuestions.push(q)
             this.questionPlaces.set(q.id, {
@@ -145,6 +159,29 @@ export class ContentService {
         .filter((g): g is GlossaryEntry => !!g),
       questions: this.lessonQuestions.get(id) ?? []
     }
+  }
+
+  // ---------- 概念・実績・ミッション ----------
+
+  concepts(): ConceptContent[] {
+    return [...this.conceptMap.values()]
+  }
+
+  concept(id: string): ConceptContent | null {
+    return this.conceptMap.get(id) ?? null
+  }
+
+  achievements(): AchievementDef[] {
+    return this.bundle.achievements ?? []
+  }
+
+  missionTemplates(): MissionTemplate[] {
+    return this.bundle.missions ?? []
+  }
+
+  /** ユニットのレッスン ID と問題 ID */
+  unit(id: string): { title: string; lessons: string[]; questions: string[] } | null {
+    return this.units.get(id) ?? null
   }
 
   // ---------- 問題 ----------

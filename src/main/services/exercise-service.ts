@@ -18,6 +18,7 @@ import {
 } from '../db/repositories/exercise-repository'
 import { AppError } from '../errors'
 import type { ActivityService } from './activity-service'
+import type { GamificationService } from './gamification-service'
 import { gradeChoice, gradeFill, gradeOrder, type GradeResult } from '@shared/grading'
 import { addDays, learningDate } from '@shared/learning-date'
 import type { CodeFile, RunResult, RunStatus } from '@shared/runner-types'
@@ -53,7 +54,9 @@ export class ExerciseService {
     private readonly db: Db,
     private readonly content: ContentService,
     private readonly activity: ActivityService,
-    private readonly now: () => Date = () => new Date()
+    private readonly now: () => Date = () => new Date(),
+    /** XP・ミッション・実績（Phase 3）。null なら付与しない */
+    private readonly gamification: GamificationService | null = null
   ) {
     this.repo = new ExerciseRepository(db)
   }
@@ -270,7 +273,15 @@ export class ExerciseService {
       this.repo.recordAttempt(user.id, q.id, r.correct, at)
       const first = r.correct && !before?.first_correct_at
       if (first) this.activity.addQuestionSolved(user, now)
-      this.updateReview(user.id, q.id, r.correct, today, at)
+      const reviewAdvanced = this.updateReview(user.id, q.id, r.correct, today, at)
+      this.gamification?.onSubmission(user, q, {
+        correct: r.correct,
+        firstSolve: first,
+        // 2 回採点すると正解・解説が表示される。解答例を開いた場合も「答えを見た」とする
+        answerShownBefore:
+          !!before && (before.attempts >= SOLUTION_UNLOCK_ATTEMPTS || !!before.solution_viewed_at),
+        reviewAdvanced
+      })
       return first
     })
     const progress = this.progress(user, q.id)
@@ -285,13 +296,14 @@ export class ExerciseService {
     }
   }
 
+  /** 復習の段を更新する。正解で段が上がった（習得済みを含む）ときは true */
   private updateReview(
     userId: string,
     questionId: string,
     correct: boolean,
     today: string,
     at: string
-  ): void {
+  ): boolean {
     const current = this.repo.getReview(userId, questionId)
     if (!correct) {
       this.repo.upsertReview(
@@ -305,13 +317,13 @@ export class ExerciseService {
         },
         at
       )
-      return
+      return false
     }
     // 復習に入っていない問題、習得済み、予定日より前の正解（同じ日に何度も解き直す）は段を上げない
-    if (!current || current.status === 'mastered' || current.next_review_on > today) return
+    if (!current || current.status === 'mastered' || current.next_review_on > today) return false
     if (current.box >= 5) {
       this.repo.upsertReview(userId, { ...current, status: 'mastered', next_review_on: today }, at)
-      return
+      return true
     }
     this.repo.upsertReview(
       userId,
@@ -322,6 +334,7 @@ export class ExerciseService {
       },
       at
     )
+    return true
   }
 
   // ---------- 解答例 ----------

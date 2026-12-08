@@ -30,9 +30,10 @@
   --warning: #e0af68;
   --warning-soft: rgb(224 175 104 / 0.14);
   --danger: #f7768e;
-  --python: #6cb2eb;
-  --java: #f2a65a;
-  --css: #b392f0;
+  /* 言語の色はグラフでも使うため、暗い背景向けの明度帯（OKLCH L 0.68）にそろえている */
+  --python: #599fd7;
+  --java: #cf8537;
+  --css: #a584e0;
   --code-bg: #16161e;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
 }

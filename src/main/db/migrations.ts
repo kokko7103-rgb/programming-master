@@ -112,6 +112,50 @@ export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
       ALTER TABLE daily_activity
         ADD COLUMN questions_solved INTEGER NOT NULL DEFAULT 0 CHECK (questions_solved >= 0);
     `
+  },
+  {
+    version: 3,
+    name: 'phase3_gamification',
+    sql: `
+      -- XP の台帳。合計は保存せず、ここから計算する。
+      -- 同じ出どころ（source_type, source_id）には 1 回しか付与しない（二重付与の防止）
+      CREATE TABLE xp_events (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        source_type TEXT NOT NULL CHECK (source_type IN ('lesson', 'question', 'review', 'mission', 'project')),
+        source_id   TEXT NOT NULL,
+        amount      INTEGER NOT NULL CHECK (amount > 0),
+        created_at  TEXT NOT NULL,
+        local_date  TEXT NOT NULL,
+        UNIQUE (user_id, source_type, source_id)
+      );
+      CREATE INDEX idx_xp_events_date ON xp_events (user_id, local_date);
+
+      -- 獲得した実績（定義は content/achievements.yaml）
+      CREATE TABLE user_achievements (
+        user_id        TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        achievement_id TEXT NOT NULL,
+        unlocked_at    TEXT NOT NULL,
+        PRIMARY KEY (user_id, achievement_id)
+      );
+
+      -- その日のデイリーミッション（テンプレートは content/missions.yaml）。
+      -- 学習日の最初に選んで固定し、表示用の文と目標の数もここに残す
+      CREATE TABLE daily_missions (
+        user_id      TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        local_date   TEXT NOT NULL,
+        mission_id   TEXT NOT NULL,
+        position     INTEGER NOT NULL,
+        title        TEXT NOT NULL,
+        metric       TEXT NOT NULL,
+        target       INTEGER NOT NULL CHECK (target > 0),
+        progress     INTEGER NOT NULL DEFAULT 0 CHECK (progress >= 0),
+        completed_at TEXT,
+        PRIMARY KEY (user_id, local_date, mission_id)
+      );
+
+      CREATE INDEX idx_submissions_date ON submissions (user_id, local_date);
+    `
   }
 ]
 

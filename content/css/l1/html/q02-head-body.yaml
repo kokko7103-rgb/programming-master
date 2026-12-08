@@ -3,6 +3,7 @@ title: head に書くもの
 type: choice
 lesson: css.l1.html.structure
 difficulty: 1
+concepts: [css.html-structure]
 estimatedMinutes: 2
 prompt: |
   次のうち、`<head>` の中に書くものはどれですか。

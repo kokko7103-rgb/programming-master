@@ -17,5 +17,6 @@
     "scripts/**/*",
     "tests/unit/**/*",
     "tests/content/**/*"
-  ]
+  ],
+  "exclude": ["tests/unit/renderer/**/*"]
 }

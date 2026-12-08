@@ -3,6 +3,7 @@ title: 効かない CSS を直そう
 type: fix
 lesson: css.l1.css-basics.first-css
 difficulty: 1
+concepts: [css.css-syntax]
 estimatedMinutes: 5
 prompt: |
   ボタンの背景を `orange`、文字の色を `white` にしたいのに、どちらも反映されません。

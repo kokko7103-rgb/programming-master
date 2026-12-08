@@ -3,6 +3,7 @@ title: println の穴埋め
 type: fill
 lesson: java.l1.intro.hello
 difficulty: 1
+concepts: [java.println]
 estimatedMinutes: 2
 prompt: |
   `Java` と表示して改行するプログラムです。空欄に入るコードを書いてください。

@@ -3,6 +3,7 @@ title: 計算結果を順番に表示する
 type: order
 lesson: python.l1.intro.calc
 difficulty: 1
+concepts: [python.arithmetic]
 estimatedMinutes: 3
 prompt: |
   次の結果が表示されるように、行を正しい順番に並べ替えてください。

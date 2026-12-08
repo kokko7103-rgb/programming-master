@@ -3,6 +3,7 @@ title: 割り算の結果
 type: choice
 lesson: python.l1.intro.calc
 difficulty: 1
+concepts: [python.arithmetic]
 estimatedMinutes: 2
 prompt: |
   次のプログラムを実行すると、何が表示されますか。

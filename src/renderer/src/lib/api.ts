@@ -56,7 +56,18 @@ export const api = {
   /** 自由に試す実行（採点しない）。テストは送らない */
   runJava: (req: RunRequest): Promise<RunResult> =>
     call('java:run', { files: req.files, entry: req.entry, stdin: req.stdin }),
-  stopJava: () => call('java:stop')
+  stopJava: () => call('java:stop'),
+  // ---- 学習管理（Phase 3） ----
+  getGamificationStatus: () => call('gamification:getStatus'),
+  /** まだ画面に出していない報酬（XP・レベルアップ・実績・ミッション達成）を受け取る */
+  takeRewards: () => call('gamification:takeRewards'),
+  getProgressReport: () => call('analytics:getProgress'),
+  getHistory: () => call('analytics:getHistory'),
+  /** 保存先を選んで書き出す。キャンセルしたら null */
+  exportBackup: () => call('backup:export'),
+  /** 読み込むファイルを選び、内容を確認する。キャンセルしたら null */
+  pickImport: () => call('backup:pickImport'),
+  applyImport: (input: IpcInput<'backup:applyImport'>) => call('backup:applyImport', input)
 }
 
 export function errorMessage(e: unknown): string {

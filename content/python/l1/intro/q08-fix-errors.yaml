@@ -3,6 +3,7 @@ title: エラーを直そう
 type: fix
 lesson: python.l1.intro.errors
 difficulty: 1
+concepts: [python.errors]
 estimatedMinutes: 5
 prompt: |
   次のプログラムには間違いが 2 つあります。実行してエラーメッセージを読み、

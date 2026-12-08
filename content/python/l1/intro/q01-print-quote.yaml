@@ -3,6 +3,7 @@ title: 文字を表示する書き方
 type: choice
 lesson: python.l1.intro.hello
 difficulty: 1
+concepts: [python.print, python.string]
 estimatedMinutes: 2
 prompt: |
   画面に `こんにちは` と表示するプログラムとして、正しいものはどれですか。

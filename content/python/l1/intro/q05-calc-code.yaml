@@ -3,6 +3,7 @@ title: おつりを計算しよう
 type: code
 lesson: python.l1.intro.calc
 difficulty: 1
+concepts: [python.arithmetic, python.print]
 estimatedMinutes: 5
 prompt: |
   1 個 150 円のパンを 4 個と、1 本 120 円の牛乳を 2 本買いました。

@@ -5,6 +5,7 @@ import { ActivityTracker } from '../lib/activity'
 import { errorMessage } from '../lib/api'
 import { useActiveProfile } from '../lib/queries'
 import { useApplyTheme } from '../lib/theme'
+import { AchievementsPage } from '../features/achievements/AchievementsPage'
 import { ComingSoonPage } from '../features/coming-soon/ComingSoonPage'
 import { CourseDetailPage } from '../features/courses/CourseDetailPage'
 import { CoursesPage } from '../features/courses/CoursesPage'
@@ -13,8 +14,10 @@ import { LessonPage } from '../features/lesson/LessonPage'
 import { ExercisePage } from '../features/exercises/ExercisePage'
 import { ExercisesPage } from '../features/exercises/ExercisesPage'
 import { OnboardingPage } from '../features/onboarding/OnboardingPage'
+import { ProgressPage } from '../features/progress/ProgressPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { NotFoundPage } from './NotFoundPage'
+import { RewardToasts } from './RewardToasts'
 import { Sidebar } from './Sidebar'
 
 // コードエディタ（Monaco）は大きいので、使う画面を開いたときに読み込む
@@ -53,14 +56,15 @@ export function App() {
                 <Route path="/exercises" element={<ExercisesPage />} />
                 <Route path="/exercises/:questionId" element={<ExercisePage />} />
                 <Route path="/projects" element={<ComingSoonPage feature="projects" />} />
-                <Route path="/progress" element={<ComingSoonPage feature="progressAnalytics" />} />
-                <Route path="/achievements" element={<ComingSoonPage feature="achievements" />} />
+                <Route path="/progress" element={<ProgressPage profile={profile.data} />} />
+                <Route path="/achievements" element={<AchievementsPage profile={profile.data} />} />
                 <Route path="/settings" element={<SettingsPage profile={profile.data} />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>
           </main>
         </div>
+        <RewardToasts />
       </ActivityTracker>
     </HashRouter>
   )

@@ -34,7 +34,14 @@ const ALLOWED: Record<IpcChannel, true> = {
   'drafts:clear': true,
   'java:getStatus': true,
   'java:run': true,
-  'java:stop': true
+  'java:stop': true,
+  'gamification:getStatus': true,
+  'gamification:takeRewards': true,
+  'analytics:getProgress': true,
+  'analytics:getHistory': true,
+  'backup:export': true,
+  'backup:pickImport': true,
+  'backup:applyImport': true
 }
 
 const bridge: CodeQuestBridge = {

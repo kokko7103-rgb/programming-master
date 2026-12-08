@@ -3,6 +3,7 @@ title: 見出しと段落に色を付けよう
 type: code
 lesson: css.l1.css-basics.first-css
 difficulty: 1
+concepts: [css.css-styling, css.css-syntax]
 estimatedMinutes: 5
 prompt: |
   `style.css` に CSS を書いて、次の見た目にしてください（`index.html` は変更できません）。

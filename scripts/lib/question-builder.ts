@@ -185,6 +185,7 @@ export function buildQuestion(raw: unknown, ctx: QuestionContext): QuestionConte
     title: string
     lesson?: string | undefined
     difficulty: number
+    concepts: string[]
     estimatedMinutes: number
     prompt: string
     explanation: string
@@ -193,6 +194,9 @@ export function buildQuestion(raw: unknown, ctx: QuestionContext): QuestionConte
     if (!d.id.startsWith(`${ctx.unitId}.q-`)) {
       issues.push({ file, message: `id は「${ctx.unitId}.q-」で始めてください（現在: ${d.id}）` })
     }
+    if (new Set(d.concepts).size !== d.concepts.length) {
+      issues.push({ file, message: 'concepts に同じ概念が重複しています' })
+    }
     return {
       id: d.id,
       title: d.title,
@@ -200,6 +204,7 @@ export function buildQuestion(raw: unknown, ctx: QuestionContext): QuestionConte
       difficulty: d.difficulty,
       estimatedMinutes: d.estimatedMinutes,
       lessonId: d.lesson ?? null,
+      concepts: d.concepts,
       promptHtml: ctx.block(d.prompt),
       explanationHtml: ctx.block(d.explanation),
       hintsHtml: d.hints.map((h) => ctx.block(h))

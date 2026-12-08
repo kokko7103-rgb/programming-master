@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { CodeFile, JavaStatus, RunResult } from './runner-types'
 import {
+  ApplyImportInputSchema,
   CreateProfileInputSchema,
   DraftRefInputSchema,
   DraftSaveInputSchema,
@@ -19,15 +20,20 @@ import {
 import type {
   ActivitySummary,
   AppInfo,
+  BackupPreview,
   Catalog,
   ExerciseOverview,
+  GamificationStatus,
+  HistoryDay,
   LessonDetail,
   LessonProgressRecord,
   ProgressOverview,
+  ProgressReport,
   QuestionProgress,
   QuestionReveal,
   QuestionView,
   ReviewItem,
+  RewardEvent,
   SubmissionOutcome,
   UserProfile
 } from './types'
@@ -64,7 +70,14 @@ export const ipcInputSchemas = {
   'drafts:clear': DraftRefInputSchema,
   'java:getStatus': null,
   'java:run': RunJavaInputSchema,
-  'java:stop': null
+  'java:stop': null,
+  'gamification:getStatus': null,
+  'gamification:takeRewards': null,
+  'analytics:getProgress': null,
+  'analytics:getHistory': null,
+  'backup:export': null,
+  'backup:pickImport': null,
+  'backup:applyImport': ApplyImportInputSchema
 } as const
 
 export type IpcChannel = keyof typeof ipcInputSchemas
@@ -98,6 +111,15 @@ export interface IpcOutputs {
   'java:getStatus': JavaStatus
   'java:run': RunResult
   'java:stop': null
+  'gamification:getStatus': GamificationStatus
+  'gamification:takeRewards': RewardEvent[]
+  'analytics:getProgress': ProgressReport
+  'analytics:getHistory': HistoryDay[]
+  /** 書き出したファイルの場所。保存を取り消したら null */
+  'backup:export': { path: string } | null
+  /** 読み込むファイルの内容の確認。ファイルの選択を取り消したら null */
+  'backup:pickImport': BackupPreview | null
+  'backup:applyImport': UserProfile
 }
 
 type InputOf<S> = S extends z.ZodType ? z.input<S> : undefined

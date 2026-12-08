@@ -3,6 +3,7 @@ title: 文の終わり
 type: choice
 lesson: java.l1.intro.hello
 difficulty: 1
+concepts: [java.syntax]
 estimatedMinutes: 2
 prompt: |
   `main` の中に書く文として、正しいものはどれですか。

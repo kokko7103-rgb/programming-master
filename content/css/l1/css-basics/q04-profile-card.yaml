@@ -3,6 +3,7 @@ title: プロフィールカードを作ろう
 type: practical
 lesson: css.l1.css-basics.first-css
 difficulty: 2
+concepts: [css.css-styling]
 estimatedMinutes: 15
 prompt: |
   自分のプロフィールカードを作りましょう。`index.html` と `style.css` の両方を編集できます。

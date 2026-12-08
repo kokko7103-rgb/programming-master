@@ -3,6 +3,7 @@ title: CSS の各部分の名前
 type: choice
 lesson: css.l1.css-basics.first-css
 difficulty: 1
+concepts: [css.css-syntax]
 estimatedMinutes: 2
 prompt: |
   次の CSS で、`color` の部分を何といいますか。

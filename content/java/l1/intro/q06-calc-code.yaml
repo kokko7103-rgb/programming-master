@@ -3,6 +3,7 @@ title: 平均を計算しよう
 type: code
 lesson: java.l1.intro.calc
 difficulty: 2
+concepts: [java.arithmetic, java.println]
 estimatedMinutes: 6
 prompt: |
   3 回のテストの点数が 72 点・85 点・90 点でした。次の 3 行を表示してください。

@@ -7,6 +7,9 @@
 ```
 content/
 ├─ glossary.yaml                 用語集
+├─ concepts.yaml                 概念（苦手分野の判定に使う。問題の concepts から参照）
+├─ achievements.yaml             実績（バッジ）
+├─ missions.yaml                 デイリーミッションのテンプレート
 └─ <言語>/                       python・java・css
    ├─ course.yaml                コースの説明と、5 レベル分の学習項目（ユニット）
    └─ l<レベル>/<ユニット>/
@@ -65,7 +68,8 @@ id: python.l1.intro.q-print-quote   # <ユニットの ID>.q-<slug>。公開後�
 title: 文字を表示する書き方            # 40 文字以内
 type: choice                         # choice・fill・order・code・fix・practical
 lesson: python.l1.intro.hello        # 関連するレッスン（省略可）。レッスン画面に表示される
-difficulty: 1                        # 1〜3
+difficulty: 1                        # 1〜3。初めて正解したときの XP が 5・10・20 になる
+concepts: [python.print, python.string]  # 1〜3 個。concepts.yaml にある、同じ言語の概念
 estimatedMinutes: 2
 prompt: |
   問題文
@@ -95,3 +99,65 @@ hints:                               # 3 つまで。1 つずつ開く
 - 公開するテストが 1 つ以上必要です。出力をそのまま書くだけで通らないよう、入力を変えた隠しテストも用意しましょう。
 - `wrongAnswers` には、よくある間違いを書きます（`note` と、書き換えるファイルの内容）。書かなかったファイルは初期コードのままです。
 - `npm run test:content` で、すべての問題について **模範解答はすべてのテストに合格し、初期コードと誤答例は少なくとも 1 つのテストに落ちる** ことを、実際に実行して確かめます。`fix` 形式は、初期コードと模範解答が同じだとビルドが止まります。
+
+## 概念（`concepts.yaml`）
+
+問題がどの学習内容を確かめるかを表します。概念ごとの正答率から「学習進捗」画面の正答率と苦手分野を出し、`lesson` のレッスンを読み直すよう勧めます。
+
+```yaml
+- id: python.print              # <言語>.<スラッグ>。公開後は変えない
+  label: print() で表示          # 画面に出す名前
+  description: print() で文字や計算結果を画面に表示する
+  lesson: python.l1.intro.hello  # 苦手なときに勧めるレッスン（省略可）。同じ言語のレッスンにする
+```
+
+- 問題の `concepts` には 1〜3 個を書きます。どの問題からも使われない概念があってもかまいません（未挑戦と表示）。
+- ないレッスン・別の言語のレッスンを指定するとビルドが止まります。
+
+## 実績（`achievements.yaml`）
+
+条件を満たすと自動で獲得し、一度獲得したら消えません。`icon` に使える名前は `src/shared/types.ts` の `ACHIEVEMENT_ICONS` です。
+
+```yaml
+- id: first-lesson
+  title: はじめの一歩
+  description: レッスンを 1 つ完了した
+  icon: footprints
+  condition: { type: lessons_completed, count: 1 }
+```
+
+| `type` | 項目 | 意味 |
+|---|---|---|
+| `lessons_completed` | `count`、`language`（省略可） | レッスンを完了した数 |
+| `questions_solved` | `count`、`language`・`questionTypes`（省略可） | 正解した問題の数（`questionTypes` で形式を絞る） |
+| `first_try` | `count` | 1 回目の採点で正解した問題の数（解答例を見てからの正解は数えない） |
+| `streak` | `days` | 連続して学習した日数（これまでの最長記録で判定） |
+| `study_minutes` | `minutes` | 累計の学習時間（分） |
+| `level` | `level` | レベル（2〜99） |
+| `review_mastered` | `count` | 復習で「習得済み」にした問題の数 |
+| `mission_days` | `count` | デイリーミッションをすべて達成した日の数 |
+| `unit_completed` | `unit` | その学習項目のレッスンと問題をすべて終えた（`course.yaml` にある ID） |
+| `languages` | `count` | レッスンを完了した言語の数 |
+
+## デイリーミッション（`missions.yaml`）
+
+毎日、学習日の最初に 3 つを選んで固定します（同じ日は何度開いても同じ）。
+
+```yaml
+- id: review
+  title: 復習の問題に {target} 問正解する   # {target} は目標の数に置き換わる（必須）
+  metric: reviews_correct
+  target: 2                                # goal は設定の「1 日の学習目標（分）」（study_minutes だけ）
+  when: reviews_due                        # 出す条件（省略可）
+  pick: priority                           # always・priority・random（省略すると random）
+```
+
+| 項目 | 値 |
+|---|---|
+| `metric` | `study_minutes`（学習時間・分）、`lessons_completed`、`new_questions_solved`（その日に初めて正解した問題）、`questions_correct`（その日に正解した問題。解き直しも数える）、`reviews_correct`（復習で正解）、`code_submissions`（コードの問題の採点） |
+| `when` | `lessons_remaining`（未完了のレッスンがある）、`questions_remaining`（未正解の問題がある）、`reviews_due`（今日復習する問題がある）、`code_questions_remaining`（未正解のコードの問題がある） |
+| `pick` | `always`：毎日出す。`priority`：`when` を満たせばほかより先に出す。`random`：残りの枠をユーザーと日付から決まる順番で選ぶ |
+
+- 目標の数は、残りの数（未完了のレッスンの数など）が少ないときは自動で減らします。
+- ミッションを 1 つ達成するごとに 15 XP。数値は `src/shared/gamification.ts` で調整します。
+

@@ -7,6 +7,7 @@ import {
 } from '../db/repositories/lesson-progress-repository'
 import { AppError } from '../errors'
 import type { ActivityService } from './activity-service'
+import type { GamificationService } from './gamification-service'
 import type {
   LanguageProgress,
   LessonProgressRecord,
@@ -26,7 +27,9 @@ export class ProgressService {
     private readonly db: Db,
     private readonly content: ContentService,
     private readonly activity: ActivityService,
-    private readonly now: () => Date = () => new Date()
+    private readonly now: () => Date = () => new Date(),
+    /** XP・ミッション・実績（Phase 3）。null なら付与しない */
+    private readonly gamification: GamificationService | null = null
   ) {
     this.repo = new LessonProgressRepository(db)
   }
@@ -57,10 +60,12 @@ export class ProgressService {
       if (completed && !wasCompleted) {
         this.repo.setStatus(user.id, lessonId, 'completed', nowIso, nowIso)
         this.activity.addLessonCompletion(user, now, 1)
+        this.gamification?.onLessonCompleted(user, lessonId)
       } else if (!completed && wasCompleted) {
         this.repo.setStatus(user.id, lessonId, 'in_progress', null, nowIso)
-        // 完了した日の集計から取り消す
+        // 完了した日の集計から取り消す（XP は取り消さないが、付け直しても二重には付与しない）
         this.activity.addLessonCompletion(user, new Date(current!.completedAt ?? nowIso), -1)
+        this.gamification?.evaluate(user)
       } else if (!current) {
         this.repo.touch(user.id, lessonId, nowIso)
       }

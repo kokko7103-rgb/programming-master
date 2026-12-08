@@ -3,6 +3,7 @@ title: 3 行を表示しよう
 type: code
 lesson: java.l1.intro.hello
 difficulty: 1
+concepts: [java.println]
 estimatedMinutes: 4
 prompt: |
   次のように 3 行を表示するプログラムを書いてください。

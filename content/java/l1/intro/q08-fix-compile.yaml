@@ -3,6 +3,7 @@ title: コンパイルエラーを直そう
 type: fix
 lesson: java.l1.intro.errors
 difficulty: 1
+concepts: [java.compile-errors, java.syntax]
 estimatedMinutes: 5
 prompt: |
   次のプログラムはコンパイルできません。「実行」してコンパイルエラーを読み、
