@@ -59,6 +59,13 @@ describe.skipIf(!prepared)('Java の実行', () => {
     expect(r.stdout).toBe('3\n')
   }, 30_000)
 
+  it('改行は OS によらず LF にそろえる（Windows の Java は CRLF を出力する）', async () => {
+    const r = await runner.run(
+      req('void main() {\n    System.out.print("a\\r\\nb" + System.lineSeparator());\n}')
+    )
+    expect(r.stdout).toBe('a\nb\n')
+  }, 30_000)
+
   it('コンパイルエラーは日本語のメッセージ・行番号・補足を返す', async () => {
     const r = await runner.run(req('void main() {\n    int x = 1\n    IO.println(x);\n}'))
     expect(r.status).toBe('compile_error')

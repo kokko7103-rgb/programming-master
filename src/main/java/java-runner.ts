@@ -14,7 +14,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { javaCompileHint, javaRuntimeHint, statusHint } from '@shared/error-hints'
-import { outputsMatch } from '@shared/output-compare'
+import { normalizeNewlines, outputsMatch } from '@shared/output-compare'
 import {
   DEFAULT_LIMITS,
   emptyResult,
@@ -234,7 +234,7 @@ export class JavaRunner {
           maxOutputBytes: limits.maxOutputBytes,
           maxOutputLines: limits.maxOutputLines,
           signal
-        })
+        }).then(withLf)
       }
 
       const tests = (req.tests ?? []).filter((t): t is OutputTest => t.kind === 'output')
@@ -274,6 +274,14 @@ export class JavaRunner {
       await rm(workDir, { recursive: true, force: true }).catch(() => undefined)
     }
   }
+}
+
+/**
+ * 改行を LF にそろえる。Windows の Java は println などで CRLF を出力するため、
+ * どの OS でも同じ出力・同じエラーの表示になるようにする
+ */
+function withLf(r: ProcessResult): ProcessResult {
+  return { ...r, stdout: normalizeNewlines(r.stdout), stderr: normalizeNewlines(r.stderr) }
 }
 
 function finish(r: RunResult, started: number): RunResult {
@@ -319,7 +327,7 @@ function compileFailure(out: CompileOutput): RunResult {
     .sort((a, b) => a.line - b.line || (a.column ?? 0) - (b.column ?? 0))
   const first = errors[0]
   return emptyResult('compile_error', {
-    stderr: out.text,
+    stderr: normalizeNewlines(out.text),
     diagnostics: out.diagnostics.map(({ code: _code, ...d }) => d),
     hint: first ? javaCompileHint(first.code ?? '', first.message) : null
   })
