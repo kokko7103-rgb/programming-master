@@ -99,7 +99,7 @@ describe('Python の問題', () => {
 // ---------- Java ----------
 
 const javaHome = resolve(ROOT, 'resources/jdk')
-const hasJava = existsSync(resolve(javaHome, 'bin/java'))
+const hasJava = ['java', 'java.exe'].some((f) => existsSync(resolve(javaHome, 'bin', f)))
 
 describe.skipIf(!hasJava)('Java の問題', () => {
   const runner = new JavaRunner({ javaHome, toolsDir: resolve(ROOT, 'resources/java-tools') })

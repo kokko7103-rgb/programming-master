@@ -4,7 +4,18 @@ Python・Java・CSS を、読んで・書いて・動かして身につけるた
 
 > **現在の状態：Phase 3（学習管理）完了。** レッスンを読み、Python・Java・HTML/CSS のコードを書いて実行し、問題を解いて自動採点できます。経験値とレベル、デイリーミッション、実績・バッジ、学習時間のグラフ、概念ごとの正答率と苦手分野、学習データのバックアップにも対応しています。プロジェクト制作（Phase 4）と AI 講師（Phase 5）は準備中です。詳しくは [docs/design.md](docs/design.md) と [変更履歴](docs/CHANGELOG.md) を参照してください。
 
-## 必要なもの
+## Windows にインストールする
+
+1. [Releases](https://github.com/kokko7103-rgb/programming-master/releases/latest) の **Assets** から `CODE-QUEST-Setup-….exe`（約 170MB）をダウンロードします。
+2. ダウンロードしたファイルをダブルクリックします。管理者の権限は不要です（ユーザーのフォルダにインストールします）。
+3. 「Windows によって PC が保護されました」と表示されたら、**詳細情報** → **実行** を押します（このアプリはコード署名をしていないため表示されます）。
+4. インストールが終わると CODE QUEST が起動します。デスクトップとスタートメニューにショートカットができます。
+
+学習データは `%APPDATA%\CODE QUEST` に保存され、アンインストールしても消えません。Windows では Java のコードを OS の仕組みで隔離できないため、API の検査と時間・メモリの制限だけで実行します（設定画面の「隔離のレベル」に表示されます）。
+
+インストーラは、`v` で始まるタグ（例：`v0.3.0`）を push すると GitHub Actions（`.github/workflows/release.yml`）が Windows でテストしてから作り、Releases に公開します。Actions の画面から手動で実行すると、公開せずに成果物としてダウンロードできます。
+
+## 開発に必要なもの
 
 - Node.js 22.13 以上
 - Windows / macOS / Linux
@@ -59,6 +70,7 @@ src/shared/       main と画面で共有する型・スキーマ・採点・機
 tests/unit/       単体テスト（Vitest）
 tests/content/    教材の問題の検証（Pyodide・JDK・Chromium で実際に実行）
 tests/e2e/        E2E テスト（Playwright）
+tests/packaged/   インストーラに入るアプリそのものの確認（CODE_QUEST_EXECUTABLE で実行ファイルを指定）
 ```
 
 画面は DB やファイルに直接触れず、必ず `window.codeQuest.invoke` → IPC → サービス → リポジトリの順に通ります。IPC の入力は `src/shared/ipc-contract.ts` のスキーマで検証します。

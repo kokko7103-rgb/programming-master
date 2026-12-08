@@ -1,4 +1,4 @@
-# CODE QUEST 設計書 v0.4
+# CODE QUEST 設計書 v0.4.1
 
 > 本書は「開発企画書・基本仕様書 v0.1」に対する設計です。v0.1 の確認事項（§10）は依頼者から判断を一任されたため、§0-3 のとおり確定し、**Phase 1〜3 を実装しました**。実装で設計から変えた点は §0-4（Phase 1）・§0-5（Phase 2）・§0-6（Phase 3）にまとめています。
 > 「要検証」は Phase 0 の技術検証で実測・確認する項目です。実装の変更履歴は [CHANGELOG.md](CHANGELOG.md)、技術選定の理由は [decisions/](decisions/) にあります。
@@ -533,6 +533,7 @@ erDiagram
 
 - Eclipse Temurin（GPLv2 + Classpath Exception で再配布可能）を `jlink` で `java.base` と `jdk.compiler` を中心に縮小する。約 50〜80MB（OS・構成によるため要実測）
 - OS・CPU アーキテクチャごとに用意する必要がある（Windows x64、macOS arm64/x64、Linux x64）→ CI で生成
+- **実装済み（v0.3.0）**：Windows x64 のみ。`.github/workflows/release.yml` が windows-latest で `npm run java:prepare`（jlink）→ テスト → electron-builder の NSIS インストーラ（ユーザー単位・管理者の権限不要）→ パッケージ版の起動確認（`tests/packaged/`）を行い、`v*` のタグで Releases に公開する。インストーラは約 170MB（同梱の JDK と Pyodide を含む）。コード署名はしていない。macOS・Linux の配布用ビルドは未着手
 
 #### 6-2-5. 代替案（Phase 0 で比較）
 
@@ -792,3 +793,4 @@ AI プロバイダの抽象化、段階的ヒント、コード解説、エラ�
 | v0.2 | 2026-12-07 | §10 の確認事項を確定（§0-3）。Phase 1 の実装に合わせて SQLite ドライバ・状態管理・フォント・DB テーブルを更新（§0-4）。javac の文字コードの注意を追記 |
 | v0.3 | 2026-12-08 | Phase 2 を実装。設計から変えた点と未実装の点を §0-5 に記録。Phase 0 の検証結果を §8 に記録 |
 | v0.4 | 2026-12-08 | Phase 3 を実装。設計から変えた点と未実装の点を §0-6 に記録。§5-3 の `daily_activity`・`daily_missions` の列、§7-7 の規則を実装に合わせて確定 |
+| v0.4.1 | 2026-12-08 | §6-2-4 に Windows のインストーラの作り方（GitHub Actions）を追記 |
