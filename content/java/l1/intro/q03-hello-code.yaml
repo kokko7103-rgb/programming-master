@@ -1,0 +1,46 @@
+id: java.l1.intro.q-hello-code
+title: 3 行を表示しよう
+type: code
+lesson: java.l1.intro.hello
+difficulty: 1
+estimatedMinutes: 4
+prompt: |
+  次のように 3 行を表示するプログラムを書いてください。
+
+  ```output
+  Java をはじめました
+  コンパイルしてから実行します
+  2026
+  ```
+
+  `2026` は数として（`"` で囲まずに）表示してみましょう。
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          IO.println("Java をはじめました");
+      }
+    solution: |
+      void main() {
+          IO.println("Java をはじめました");
+          IO.println("コンパイルしてから実行します");
+          IO.println(2026);
+      }
+tests:
+  - name: 3 行を順番に表示する
+    expected: |
+      Java をはじめました
+      コンパイルしてから実行します
+      2026
+wrongAnswers:
+  - note: 初期コードのまま
+    files:
+      Main.java: |
+        void main() {
+            IO.println("Java をはじめました");
+        }
+explanation: |
+  `IO.println()` を 3 回書くと、上から順番に表示されます。数の `2026` は `"` で囲まなくても表示できます。
+hints:
+  - 1 行目と同じ形で、2 行目・3 行目を書き足しましょう。
+  - 文の終わりの `;` を忘れていませんか？

@@ -4,3 +4,5 @@ release
 node_modules
 resources/content.json
 content/**/*.md
+src/renderer/public/pyodide
+java

@@ -23,9 +23,13 @@ await mkdir(dirname(outFile), { recursive: true })
 await writeFile(outFile, JSON.stringify(bundle))
 
 const lessonCount = Object.keys(bundle.lessons).length
+const questionCount = Object.keys(bundle.questions).length
 const perCourse = bundle.courses
-  .map((c) => `${c.title} ${c.levels.flatMap((l) => l.units).flatMap((u) => u.lessons).length}`)
+  .map((c) => {
+    const units = c.levels.flatMap((l) => l.units)
+    return `${c.title} ${units.flatMap((u) => u.lessons).length}/${units.flatMap((u) => u.questions).length}`
+  })
   .join(' / ')
 console.log(
-  `教材をビルドしました: ${lessonCount} レッスン（${perCourse}） version=${bundle.version}`
+  `教材をビルドしました: ${lessonCount} レッスン・${questionCount} 問（レッスン/問題: ${perCourse}） version=${bundle.version}`
 )

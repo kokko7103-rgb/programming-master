@@ -20,7 +20,21 @@ const ALLOWED: Record<IpcChannel, true> = {
   'progress:markViewed': true,
   'progress:setCompleted': true,
   'activity:record': true,
-  'activity:getSummary': true
+  'activity:getSummary': true,
+  'content:getQuestion': true,
+  'exercises:getOverview': true,
+  'exercises:getProgress': true,
+  'exercises:getReviewQueue': true,
+  'exercises:submitAnswer': true,
+  'exercises:submitCode': true,
+  'exercises:gradeJava': true,
+  'exercises:getSolution': true,
+  'drafts:get': true,
+  'drafts:save': true,
+  'drafts:clear': true,
+  'java:getStatus': true,
+  'java:run': true,
+  'java:stop': true
 }
 
 const bridge: CodeQuestBridge = {

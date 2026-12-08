@@ -1,0 +1,66 @@
+id: css.l1.html.q-list-code
+title: 好きな食べ物リスト
+type: code
+lesson: css.l1.html.elements
+difficulty: 1
+estimatedMinutes: 5
+prompt: |
+  `index.html` の `<body>` に、次の内容を書いてください。
+
+  - 見出し（`h1`）：`好きな食べ物`
+  - 順番のないリスト（`ul`）に、項目（`li`）を 3 つ
+
+  リストの項目の文字は自由です。
+files:
+  - path: index.html
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>好きな食べ物</title>
+      </head>
+      <body>
+
+      </body>
+      </html>
+    solution: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>好きな食べ物</title>
+      </head>
+      <body>
+        <h1>好きな食べ物</h1>
+        <ul>
+          <li>カレー</li>
+          <li>おにぎり</li>
+          <li>いちご</li>
+        </ul>
+      </body>
+      </html>
+tests:
+  - name: h1 の見出しがある
+    selector: h1
+    text: 好きな食べ物
+  - name: ul の中に li が 3 つある
+    selector: ul > li
+    count: 3
+wrongAnswers:
+  - note: 番号付きリスト（ol）にしてしまった
+    files:
+      index.html: |
+        <!DOCTYPE html>
+        <html lang="ja">
+        <head><meta charset="UTF-8"><title>x</title></head>
+        <body>
+          <h1>好きな食べ物</h1>
+          <ol><li>a</li><li>b</li><li>c</li></ol>
+        </body>
+        </html>
+explanation: |
+  順番のないリストは `<ul>` で囲み、項目を 1 つずつ `<li>` で囲みます。
+  番号付きのリストにしたいときは `<ol>` を使います。
+hints:
+  - '`<ul>` の中に `<li>〜</li>` を 3 つ書きます。'

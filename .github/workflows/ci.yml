@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # Java の実行環境（jlink で縮小して同梱する JDK）を作るため
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      # bubblewrap：Java を OS レベルで隔離する。xvfb：E2E テストの画面
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap xvfb
+
+      # Ubuntu 24.04 は既定で非特権のユーザー名前空間を制限しているため、bubblewrap と Electron のサンドボックスが動かない
+      - name: Allow unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - run: npm ci
+
+      - name: Install Chromium for content tests
+        run: npx playwright install --with-deps chromium
+
+      - run: npm run assets
+      - run: npm run java:prepare
+      - run: npm run content
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Unit and content tests
+        run: npm test
+      - run: npm run build
+      - name: E2E tests
+        run: xvfb-run -a npx playwright test --trace off

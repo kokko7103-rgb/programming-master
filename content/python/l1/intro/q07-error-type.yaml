@@ -1,0 +1,23 @@
+id: python.l1.intro.q-error-type
+title: エラーの種類
+type: choice
+lesson: python.l1.intro.errors
+difficulty: 1
+estimatedMinutes: 2
+prompt: |
+  次のプログラムを実行すると、どのエラーになりますか。
+
+  ```python
+  print("スタート")
+  prnt("ゴール")
+  ```
+choices:
+  - text: '`NameError`'
+    correct: true
+  - text: '`SyntaxError`'
+    feedback: 文法（書き方の形）は正しいので、SyntaxError にはなりません。実行してみて、名前が見つからないときに起きるエラーです。
+  - text: エラーにならず、2 行とも表示される
+    feedback: '`prnt` という関数はないので、2 行目でエラーになります。'
+explanation: |
+  `prnt` は `print` のつづり間違いです。Python は `prnt` という名前を探しますが見つからないので、
+  **NameError** になります。1 行目の `スタート` は表示されてから、2 行目でエラーになります。

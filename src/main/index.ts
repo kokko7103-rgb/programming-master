@@ -2,10 +2,13 @@ import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, session } from 'electron'
 import { ContentService } from './content/content-service'
 import { openDatabase, type Db } from './db/database'
+import { JavaRunner } from './java/java-runner'
 import { dispatchIpc } from './ipc/dispatch'
 import { createHandlers } from './ipc/handlers'
+import { registerAppProtocol, registerAppScheme } from './protocol'
 import { hardenSession } from './security'
 import { ActivityService } from './services/activity-service'
+import { ExerciseService } from './services/exercise-service'
 import { ProfileService } from './services/profile-service'
 import { ProgressService } from './services/progress-service'
 import { createMainWindow, isAppUrl } from './window'
@@ -18,11 +21,21 @@ const devServerUrl = process.env['ELECTRON_RENDERER_URL']
 if (process.env['CODE_QUEST_USER_DATA'])
   app.setPath('userData', process.env['CODE_QUEST_USER_DATA'])
 
+// app:// を特権付きのスキームとして登録する（ready より前に必要）
+registerAppScheme()
+
 // DB を 2 つのプロセスから同時に書き換えないよう、起動は 1 つだけ
 if (!app.requestSingleInstanceLock()) app.quit()
 
 let mainWindow: BrowserWindow | null = null
 let db: Db | null = null
+let java: JavaRunner | null = null
+
+/** 同梱の Java（jlink で作った JDK と採点用ツール）の場所。無ければ null（Java は使えない表示にする） */
+function javaPaths(): { javaHome: string; toolsDir: string } {
+  const base = app.isPackaged ? process.resourcesPath : join(app.getAppPath(), 'resources')
+  return { javaHome: join(base, 'jdk'), toolsDir: join(base, 'java-tools') }
+}
 
 function applyTheme(theme: ThemePreference): void {
   nativeTheme.themeSource = theme
@@ -51,6 +64,7 @@ function setupMenu(): void {
 
 async function start(): Promise<void> {
   hardenSession(session.defaultSession, devServerUrl)
+  registerAppProtocol(session.defaultSession, join(import.meta.dirname, '../renderer'))
   setupMenu()
 
   const contentPath = app.isPackaged
@@ -63,12 +77,18 @@ async function start(): Promise<void> {
   const profiles = new ProfileService(db)
   const activity = new ActivityService(db)
   const progress = new ProgressService(db, content, activity)
+  const exercises = new ExerciseService(db, content, activity)
+  java = new JavaRunner(javaPaths(), {
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+  })
 
   const handlers = createHandlers({
     content,
     profiles,
     progress,
     activity,
+    exercises,
+    java,
     appInfo: () => ({
       version: app.getVersion(),
       contentVersion: content.version,
@@ -125,6 +145,7 @@ app.on('window-all-closed', () => {
 })
 
 app.on('will-quit', () => {
+  java?.stop()
   db?.close()
   db = null
 })

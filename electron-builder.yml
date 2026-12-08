@@ -8,6 +8,11 @@ files:
 extraResources:
   - from: resources/content.json
     to: content.json
+  # Java の実行環境（npm run java:prepare で、ビルドする OS 用に作る）。実行ファイルなので asar に入れない
+  - from: resources/jdk
+    to: jdk
+  - from: resources/java-tools
+    to: java-tools
 asar: true
 win:
   target: nsis

@@ -136,6 +136,14 @@ function CourseDetail({
                     ) : (
                       <span className="text-[13px] text-muted tabular-nums">
                         {done} / {unit.lessons.length} 完了
+                        {unit.questions.length > 0 && (
+                          <>
+                            {' ・ '}
+                            <Link to="/exercises" className="hover:text-accent">
+                              問題 {unit.questions.length} 問
+                            </Link>
+                          </>
+                        )}
                       </span>
                     )}
                   </div>

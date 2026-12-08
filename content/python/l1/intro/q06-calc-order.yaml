@@ -1,0 +1,23 @@
+id: python.l1.intro.q-calc-order
+title: 計算結果を順番に表示する
+type: order
+lesson: python.l1.intro.calc
+difficulty: 1
+estimatedMinutes: 3
+prompt: |
+  次の結果が表示されるように、行を正しい順番に並べ替えてください。
+
+  ```output
+  10 ÷ 3 の計算
+  3.3333333333333335
+  3
+  1
+  ```
+language: python
+lines:
+  - print("10 ÷ 3 の計算")
+  - print(10 / 3)
+  - print(10 // 3)
+  - print(10 % 3)
+explanation: |
+  プログラムは上から順番に実行されます。`10 / 3` は小数、`10 // 3` は商の `3`、`10 % 3` は余りの `1` です。

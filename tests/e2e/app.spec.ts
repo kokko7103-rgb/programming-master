@@ -101,7 +101,7 @@ test('初回起動 → レッスン完了 → 再起動しても進捗が残る'
   await expect(page.getByText('計算してみよう').first()).toBeVisible()
 
   // ---- 準備中の画面 ----
-  await page.getByRole('link', { name: /問題演習/ }).click()
+  await page.getByRole('link', { name: /プロジェクト/ }).click()
   await expect(page.getByText('この機能はまだ利用できません。')).toBeVisible()
 
   // ---- 設定：ライトテーマ ----

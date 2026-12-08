@@ -1,0 +1,19 @@
+id: java.l1.intro.q-println-fill
+title: println の穴埋め
+type: fill
+lesson: java.l1.intro.hello
+difficulty: 1
+estimatedMinutes: 2
+prompt: |
+  `Java` と表示して改行するプログラムです。空欄に入るコードを書いてください。
+language: java
+code: |
+  void ___1___() {
+      IO.___2___("Java");
+  }
+blanks:
+  - answers: [main]
+  - answers: [println]
+ignoreQuoteStyle: false
+explanation: |
+  `void main()` はプログラムの入り口です。`IO.println()` は表示した後に改行します（改行しないのは `IO.print()`）。

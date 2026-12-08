@@ -1,4 +1,5 @@
 import type { IpcChannel, IpcInput, IpcOutputs } from '@shared/ipc-contract'
+import type { CodeFile, RunRequest, RunResult } from '@shared/runner-types'
 
 /** main から返った想定内のエラー（画面にそのまま表示してよい） */
 export class ApiError extends Error {
@@ -36,7 +37,26 @@ export const api = {
   setLessonCompleted: (lessonId: string, completed: boolean) =>
     call('progress:setCompleted', { lessonId, completed }),
   recordActivity: (input: IpcInput<'activity:record'>) => call('activity:record', input),
-  getActivitySummary: () => call('activity:getSummary')
+  getActivitySummary: () => call('activity:getSummary'),
+  getQuestion: (questionId: string) => call('content:getQuestion', { questionId }),
+  getExerciseOverview: () => call('exercises:getOverview'),
+  getQuestionProgress: (questionId: string) => call('exercises:getProgress', { questionId }),
+  getReviewQueue: () => call('exercises:getReviewQueue'),
+  submitAnswer: (input: IpcInput<'exercises:submitAnswer'>) =>
+    call('exercises:submitAnswer', input),
+  submitCode: (input: IpcInput<'exercises:submitCode'>) => call('exercises:submitCode', input),
+  gradeJava: (questionId: string, files: CodeFile[]) =>
+    call('exercises:gradeJava', { questionId, files }),
+  getSolution: (questionId: string, confirm: boolean) =>
+    call('exercises:getSolution', { questionId, confirm }),
+  getDraft: (targetId: string) => call('drafts:get', { targetId }),
+  saveDraft: (targetId: string, files: CodeFile[]) => call('drafts:save', { targetId, files }),
+  clearDraft: (targetId: string) => call('drafts:clear', { targetId }),
+  getJavaStatus: () => call('java:getStatus'),
+  /** 自由に試す実行（採点しない）。テストは送らない */
+  runJava: (req: RunRequest): Promise<RunResult> =>
+    call('java:run', { files: req.files, entry: req.entry, stdin: req.stdin }),
+  stopJava: () => call('java:stop')
 }
 
 export function errorMessage(e: unknown): string {

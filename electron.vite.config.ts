@@ -30,6 +30,17 @@ export default defineConfig({
         '@renderer': resolve(import.meta.dirname, 'src/renderer/src')
       }
     },
-    plugins: [react(), tailwindcss()]
+    plugins: [react(), tailwindcss()],
+    // 開発サーバーでも cross-origin isolation を有効にする（本番は main/protocol.ts で同じヘッダを付ける）
+    server: {
+      headers: {
+        'Cross-Origin-Opener-Policy': 'same-origin',
+        'Cross-Origin-Embedder-Policy': 'require-corp',
+        'Cross-Origin-Resource-Policy': 'same-origin'
+      }
+    },
+    worker: { format: 'es' },
+    // Pyodide は自分で WebAssembly などを読み込むので、事前バンドルの対象から外す
+    optimizeDeps: { exclude: ['pyodide'] }
   }
 })

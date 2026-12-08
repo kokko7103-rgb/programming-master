@@ -1,0 +1,27 @@
+id: python.l1.intro.q-print-fill
+title: print の穴埋め
+type: fill
+lesson: python.l1.intro.hello
+difficulty: 1
+estimatedMinutes: 2
+prompt: |
+  2 行を表示するプログラムです。空欄に入るコードを書いてください。
+
+  表示される結果：
+
+  ```output
+  おはよう
+  Python
+  ```
+language: python
+code: |
+  ___1___("おはよう")
+  print(___2___)
+blanks:
+  - answers: [print]
+  - answers: ['"Python"']
+explanation: |
+  1 つ目の空欄は表示する関数の `print` です。2 つ目は表示したい文字列なので、`"Python"` のように `"` で囲みます。
+  （`'Python'` と書いても正解です）
+hints:
+  - 2 つ目の空欄は文字列です。何で囲むでしょうか。

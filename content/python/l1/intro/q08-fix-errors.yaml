@@ -1,0 +1,40 @@
+id: python.l1.intro.q-fix-errors
+title: エラーを直そう
+type: fix
+lesson: python.l1.intro.errors
+difficulty: 1
+estimatedMinutes: 5
+prompt: |
+  次のプログラムには間違いが 2 つあります。実行してエラーメッセージを読み、
+  下の結果が表示されるように直してください。
+
+  ```output
+  エラーを直す練習
+  10 + 5 = 15
+  ```
+files:
+  - path: main.py
+    starter: |
+      print("エラーを直す練習)
+      pirnt("10 + 5 =", 10 + 5)
+    solution: |
+      print("エラーを直す練習")
+      print("10 + 5 =", 10 + 5)
+tests:
+  - name: 2 行を表示する
+    expected: |
+      エラーを直す練習
+      10 + 5 = 15
+wrongAnswers:
+  - note: 1 か所だけ直した
+    files:
+      main.py: |
+        print("エラーを直す練習")
+        pirnt("10 + 5 =", 10 + 5)
+explanation: |
+  1 行目は文字列の最後の `"` が抜けているので **SyntaxError**、2 行目は `print` のつづりが違うので **NameError** です。
+
+  `print()` に `,` で区切って複数の値を渡すと、間に空白を 1 つ入れて表示します。
+hints:
+  - まず「実行」して、エラーメッセージの行番号を見ましょう。
+  - SyntaxError を直すと、次のエラーが見えるようになります。

@@ -1,0 +1,19 @@
+id: java.l1.intro.q-statement-end
+title: 文の終わり
+type: choice
+lesson: java.l1.intro.hello
+difficulty: 1
+estimatedMinutes: 2
+prompt: |
+  `main` の中に書く文として、正しいものはどれですか。
+choices:
+  - text: '`IO.println("こんにちは");`'
+    correct: true
+  - text: '`IO.println("こんにちは")`'
+    feedback: Java では、文の終わりに必ず `;`（セミコロン）を書きます。
+  - text: "`IO.println('こんにちは');`"
+    feedback: Java で文字列を囲むのは `"` です。`'` は 1 文字（char）を表すときに使います。
+  - text: '`io.println("こんにちは");`'
+    feedback: Java は大文字と小文字を区別します。`IO` は大文字で書きます。
+explanation: |
+  文字列は `"` で囲み、文の終わりには `;` を書きます。`IO` は大文字です。

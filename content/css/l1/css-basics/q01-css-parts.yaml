@@ -1,0 +1,24 @@
+id: css.l1.css-basics.q-css-parts
+title: CSS の各部分の名前
+type: choice
+lesson: css.l1.css-basics.first-css
+difficulty: 1
+estimatedMinutes: 2
+prompt: |
+  次の CSS で、`color` の部分を何といいますか。
+
+  ```css
+  h1 {
+    color: navy;
+  }
+  ```
+choices:
+  - text: プロパティ
+    correct: true
+  - text: セレクタ
+    feedback: セレクタは、スタイルを当てる要素を選ぶ部分（この例では `h1`）です。
+  - text: 値
+    feedback: 値は、プロパティに設定する内容（この例では `navy`）です。
+explanation: |
+  `h1` が **セレクタ**、`color` が **プロパティ**、`navy` が **値** です。
+  「どの要素の（セレクタ）、何を（プロパティ）、どうするか（値）」の形で書きます。

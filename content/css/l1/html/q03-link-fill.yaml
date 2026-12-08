@@ -1,0 +1,21 @@
+id: css.l1.html.q-link-fill
+title: リンクと画像の属性
+type: fill
+lesson: css.l1.html.elements
+difficulty: 1
+estimatedMinutes: 3
+prompt: |
+  リンクと画像を表示する HTML です。空欄に入る属性の名前を書いてください。
+
+  - リンク先は `https://example.com`
+  - 画像の説明（画像が表示できないときに代わりに出る文）は「ロゴ」
+language: html
+code: |
+  <a ___1___="https://example.com">サンプルサイト</a>
+  <img src="logo.png" ___2___="ロゴ">
+blanks:
+  - answers: [href]
+  - answers: [alt]
+explanation: |
+  リンク先は `<a>` の **href** 属性、画像の説明は `<img>` の **alt** 属性で指定します。
+  alt は、目の不自由な人が使う読み上げソフトでも読まれる大切な属性です。

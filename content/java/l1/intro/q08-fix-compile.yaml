@@ -1,0 +1,46 @@
+id: java.l1.intro.q-fix-compile
+title: コンパイルエラーを直そう
+type: fix
+lesson: java.l1.intro.errors
+difficulty: 1
+estimatedMinutes: 5
+prompt: |
+  次のプログラムはコンパイルできません。「実行」してコンパイルエラーを読み、
+  下の結果が表示されるように直してください。
+
+  ```output
+  コンパイルできました
+  10
+  ```
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          IO.println("コンパイルできました")
+          IO.printn(4 + 6);
+      }
+    solution: |
+      void main() {
+          IO.println("コンパイルできました");
+          IO.println(4 + 6);
+      }
+tests:
+  - name: 2 行を表示する
+    expected: |
+      コンパイルできました
+      10
+wrongAnswers:
+  - note: セミコロンだけ直した
+    files:
+      Main.java: |
+        void main() {
+            IO.println("コンパイルできました");
+            IO.printn(4 + 6);
+        }
+explanation: |
+  2 行目は文の終わりの `;` がありません（「';'がありません」）。3 行目は `println` のつづりが違います（「シンボルを見つけられません」）。
+
+  Java はコンパイルの段階でまとめて間違いを見つけるので、1 つも実行されないまま止まります。
+hints:
+  - エラーメッセージの「Main.java:2」は 2 行目という意味です。
+  - '「シンボルを見つけられません」は、名前のつづりが違うときによく出ます。'

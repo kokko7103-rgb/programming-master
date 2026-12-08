@@ -1,8 +1,9 @@
 import { shell, type Session, type WebContents } from 'electron'
+import { APP_ORIGIN } from './protocol'
 
 /**
  * セッション全体のセキュリティ設定（docs/design.md §7-11）。
- * - アプリ自身のファイル以外への通信を遮断（オフライン前提。将来の AI API は許可リストで例外にする）
+ * - アプリ自身のファイル（app://bundle/）以外への通信を遮断（オフライン前提。将来の AI API は許可リストで例外にする）
  * - カメラ・通知などの権限要求はすべて拒否
  */
 export function hardenSession(ses: Session, devServerUrl: string | undefined): void {
@@ -12,7 +13,7 @@ export function hardenSession(ses: Session, devServerUrl: string | undefined): v
   ses.webRequest.onBeforeRequest((details, callback) => {
     const url = details.url
     const allowed =
-      url.startsWith('file://') ||
+      url.startsWith(APP_ORIGIN + '/') ||
       url.startsWith('devtools://') ||
       url.startsWith('data:') ||
       url.startsWith('blob:') ||

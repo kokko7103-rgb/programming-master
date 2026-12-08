@@ -1,7 +1,12 @@
 /** 画面に表示してよいメッセージを持つ、想定内のエラー */
 export class AppError extends Error {
   constructor(
-    readonly code: 'NOT_FOUND' | 'NO_ACTIVE_PROFILE' | 'INVALID_STATE' | 'CONTENT_UNAVAILABLE',
+    readonly code:
+      | 'NOT_FOUND'
+      | 'NO_ACTIVE_PROFILE'
+      | 'INVALID_STATE'
+      | 'CONTENT_UNAVAILABLE'
+      | 'JAVA_UNAVAILABLE',
     message: string
   ) {
     super(message)

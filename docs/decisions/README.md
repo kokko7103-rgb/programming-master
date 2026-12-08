@@ -7,4 +7,7 @@
 | [0001](0001-electron.md) | デスクトップ基盤に Electron を使う | 採用 |
 | [0002](0002-node-sqlite.md) | SQLite ドライバに `node:sqlite` を使い、ORM を使わない | 採用 |
 | [0003](0003-content-separation.md) | 教材をユーザー DB から分離し、ファイルで管理する | 採用 |
-| [0004](0004-java-execution.md) | Java は同梱 JDK を OS サンドボックス内で実行する | 提案（Phase 2 の検証後に確定） |
+| [0004](0004-java-execution.md) | Java は同梱 JDK を OS サンドボックス内で実行する | 採用 |
+| [0005](0005-python-runner.md) | Python は Pyodide を Web Worker で実行する | 採用 |
+| [0006](0006-editor.md) | コードエディタに Monaco を同梱する | 採用 |
+| [0007](0007-css-grading.md) | CSS は計算済みスタイルとレイアウトで採点する | 採用 |

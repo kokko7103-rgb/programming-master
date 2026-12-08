@@ -1,0 +1,25 @@
+id: java.l1.intro.q-int-division
+title: 整数どうしの割り算
+type: choice
+lesson: java.l1.intro.calc
+difficulty: 1
+estimatedMinutes: 2
+prompt: |
+  次のプログラムを実行すると、何が表示されますか。
+
+  ```java
+  void main() {
+      IO.println(9 / 4);
+  }
+  ```
+choices:
+  - text: '`2`'
+    correct: true
+  - text: '`2.25`'
+    feedback: Java では、整数どうしの割り算の結果は整数になり、小数点以下が切り捨てられます。
+  - text: '`1`'
+    feedback: '`1` は `9 % 4`（余り）の結果です。'
+  - text: '`2.0`'
+    feedback: 整数どうしの割り算なので、結果も整数です。小数点は付きません。
+explanation: |
+  `9 / 4` は `2.25` の小数点以下が切り捨てられて `2` になります。`2.25` がほしいときは `9 / 4.0` のように片方を小数にします。

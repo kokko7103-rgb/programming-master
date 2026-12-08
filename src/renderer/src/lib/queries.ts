@@ -35,7 +35,8 @@ function useResetUserData() {
   const qc = useQueryClient()
   return () =>
     qc.invalidateQueries({
-      predicate: (q) => !['catalog', 'lesson', 'appInfo'].includes(String(q.queryKey[0]))
+      predicate: (q) =>
+        !['catalog', 'lesson', 'appInfo', 'question', 'javaStatus'].includes(String(q.queryKey[0]))
     })
 }
 
@@ -86,4 +87,50 @@ export function useSetLessonCompleted() {
       void qc.invalidateQueries({ queryKey: keys.activity })
     }
   })
+}
+
+// ---- 問題・演習（Phase 2） ----
+
+export const exerciseKeys = {
+  question: (id: string) => ['question', id] as const,
+  questionProgress: (id: string) => ['questionProgress', id] as const,
+  exerciseOverview: ['exerciseOverview'] as const,
+  reviewQueue: ['reviewQueue'] as const,
+  draft: (target: string) => ['draft', target] as const,
+  javaStatus: ['javaStatus'] as const
+}
+
+export const useQuestion = (id: string) =>
+  useQuery({
+    queryKey: exerciseKeys.question(id),
+    queryFn: () => api.getQuestion(id),
+    staleTime: Infinity
+  })
+export const useQuestionProgress = (id: string) =>
+  useQuery({
+    queryKey: exerciseKeys.questionProgress(id),
+    queryFn: () => api.getQuestionProgress(id)
+  })
+export const useExerciseOverview = () =>
+  useQuery({ queryKey: exerciseKeys.exerciseOverview, queryFn: api.getExerciseOverview })
+export const useReviewQueue = () =>
+  useQuery({ queryKey: exerciseKeys.reviewQueue, queryFn: api.getReviewQueue })
+export const useJavaStatus = (enabled = true) =>
+  useQuery({
+    queryKey: exerciseKeys.javaStatus,
+    queryFn: api.getJavaStatus,
+    staleTime: Infinity,
+    enabled
+  })
+
+/** 採点のあとに取り直すデータ */
+export function useInvalidateAfterSubmit() {
+  const qc = useQueryClient()
+  return (questionId: string) => {
+    void qc.invalidateQueries({ queryKey: exerciseKeys.questionProgress(questionId) })
+    void qc.invalidateQueries({ queryKey: exerciseKeys.exerciseOverview })
+    void qc.invalidateQueries({ queryKey: exerciseKeys.reviewQueue })
+    void qc.invalidateQueries({ queryKey: keys.overview })
+    void qc.invalidateQueries({ queryKey: keys.activity })
+  }
 }

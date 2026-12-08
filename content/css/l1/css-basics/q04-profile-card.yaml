@@ -1,0 +1,99 @@
+id: css.l1.css-basics.q-profile-card
+title: プロフィールカードを作ろう
+type: practical
+lesson: css.l1.css-basics.first-css
+difficulty: 2
+estimatedMinutes: 15
+prompt: |
+  自分のプロフィールカードを作りましょう。`index.html` と `style.css` の両方を編集できます。
+
+  採点するのは次の 3 つです。
+
+  - `.card` の背景色を `white` にする
+  - `.card` の内側の余白（`padding`）を `24px` にする
+  - `.card` の中に、名前の見出し（`h2`）がある
+
+  それ以外の見た目（色・文字・自己紹介の内容）は自由です。下の自己チェックも参考にしてください。
+files:
+  - path: index.html
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>プロフィール</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <div class="card">
+          <!-- ここに名前の見出し（h2）と自己紹介を書こう -->
+        </div>
+      </body>
+      </html>
+    solution: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>プロフィール</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <div class="card">
+          <h2>コード 太郎</h2>
+          <p>プログラミングを勉強しています。好きな言語は Python です。</p>
+        </div>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      body {
+        background-color: #eef2f7;
+        font-family: sans-serif;
+      }
+
+      .card {
+        /* ここにカードの見た目を書こう */
+      }
+    solution: |
+      body {
+        background-color: #eef2f7;
+        font-family: sans-serif;
+      }
+
+      .card {
+        background-color: white;
+        padding: 24px;
+        border-radius: 12px;
+      }
+
+      .card h2 {
+        color: #2e5bd8;
+      }
+tests:
+  - name: カードの背景が白
+    selector: .card
+    style:
+      background-color: white
+  - name: カードの内側の余白が 24px
+    selector: .card
+    style:
+      padding: 24px
+  - name: カードの中に名前の見出しがある
+    selector: .card h2
+    exists: true
+wrongAnswers:
+  - note: 見出しを書いていない
+    files:
+      style.css: |
+        .card { background-color: white; padding: 24px; }
+checklist:
+  - 名前の見出しのほかに、自己紹介の文（`p`）を書いた
+  - 見出しの色や文字の大きさを、自分の好みに変えた
+  - '`border-radius` で角を丸くしてみた'
+explanation: |
+  `.card` のように `.` から始まるセレクタで、`class="card"` の要素を選べます。
+  `padding` は要素の内側の余白です。`.card h2` は「`.card` の中にある `h2`」を選ぶセレクタです。
+hints:
+  - '`padding: 24px;` と書くと、上下左右すべての内側の余白が 24px になります。'
+  - '見出しは `<div class="card">` の中に `<h2>名前</h2>` と書きます。'

@@ -1,0 +1,72 @@
+id: css.l1.css-basics.q-color-code
+title: 見出しと段落に色を付けよう
+type: code
+lesson: css.l1.css-basics.first-css
+difficulty: 1
+estimatedMinutes: 5
+prompt: |
+  `style.css` に CSS を書いて、次の見た目にしてください（`index.html` は変更できません）。
+
+  - `h1` の文字の色を `navy`（紺色）に
+  - `p` の文字の大きさを `18px` に
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>色を付けよう</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <h1>CSS の練習</h1>
+        <p>文字の色や大きさを変えてみましょう。</p>
+      </body>
+      </html>
+    solution: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>色を付けよう</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <h1>CSS の練習</h1>
+        <p>文字の色や大きさを変えてみましょう。</p>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      /* ここに CSS を書こう */
+    solution: |
+      h1 {
+        color: navy;
+      }
+
+      p {
+        font-size: 18px;
+      }
+tests:
+  - name: h1 の文字が紺色
+    selector: h1
+    style:
+      color: navy
+  - name: p の文字が 18px
+    selector: p
+    style:
+      font-size: 18px
+wrongAnswers:
+  - note: プロパティ名を間違えた（font-color）
+    files:
+      style.css: |
+        h1 { font-color: navy; }
+        p { font-size: 18px; }
+explanation: |
+  文字の色は `color`、文字の大きさは `font-size` で指定します。
+  `font-color` というプロパティはないので、書いても何も変わりません（エラーにもならないので注意しましょう）。
+hints:
+  - 'セレクタ `{ プロパティ: 値; }` の形で書きます。'
+  - 文字の大きさのプロパティは `font-size` です。

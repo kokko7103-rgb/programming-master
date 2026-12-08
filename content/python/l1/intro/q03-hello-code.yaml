@@ -1,0 +1,46 @@
+id: python.l1.intro.q-hello-code
+title: 自己紹介を表示しよう
+type: code
+lesson: python.l1.intro.hello
+difficulty: 1
+estimatedMinutes: 4
+prompt: |
+  次のように 3 行を表示するプログラムを書いてください。
+
+  ```output
+  はじめまして
+  Python を勉強しています
+  よろしくお願いします
+  ```
+files:
+  - path: main.py
+    starter: |
+      # 3 行を表示しよう
+      print("はじめまして")
+    solution: |
+      print("はじめまして")
+      print("Python を勉強しています")
+      print("よろしくお願いします")
+tests:
+  - name: 3 行を順番に表示する
+    expected: |
+      はじめまして
+      Python を勉強しています
+      よろしくお願いします
+wrongAnswers:
+  - note: 1 行しか表示していない（初期コードのまま）
+    files:
+      main.py: |
+        print("はじめまして")
+  - note: 順番が違う
+    files:
+      main.py: |
+        print("Python を勉強しています")
+        print("はじめまして")
+        print("よろしくお願いします")
+explanation: |
+  `print()` を 3 回書くと、上から順番に 1 行ずつ表示されます。
+  文字列の中の空白（`Python` と `を` の間）も、そのまま表示されます。
+hints:
+  - '`print()` は 1 回で 1 行を表示します。'
+  - 表示したい文字列を 1 文字ずつよく見比べましょう。空白も文字です。

@@ -70,12 +70,24 @@ export class ActivityService {
     })
   }
 
+  /** 問題を初めて解いた日を、日別集計に反映する */
+  addQuestionSolved(user: UserProfile, at: Date): void {
+    this.repo.addDaily(user.id, learningDate(at, user.settings.dayStartHour), {
+      questionsSolved: 1
+    })
+  }
+
   summary(user: UserProfile): ActivitySummary {
     const today = learningDate(this.now(), user.settings.dayStartHour)
     const daily = this.repo.listDaily(user.id)
     const byDate = new Map(daily.map((d) => [d.local_date, d]))
     const studied = daily
-      .filter((d) => d.active_seconds >= STUDY_DAY_MIN_SECONDS || d.lessons_completed > 0)
+      .filter(
+        (d) =>
+          d.active_seconds >= STUDY_DAY_MIN_SECONDS ||
+          d.lessons_completed > 0 ||
+          d.questions_solved > 0
+      )
       .map((d) => d.local_date)
 
     const lastSevenDays = Array.from({ length: 7 }, (_, i) => {

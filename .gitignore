@@ -8,3 +8,6 @@ playwright-report/
 *.log
 .DS_Store
 *.tsbuildinfo
+src/renderer/public/pyodide/
+resources/jdk/
+resources/java-tools/

@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { BrowserWindow } from 'electron'
+import { APP_ENTRY } from './protocol'
 import { hardenWebContents } from './security'
 
 export interface WindowOptions {
@@ -8,12 +9,17 @@ export interface WindowOptions {
 }
 
 export function rendererEntry(devServerUrl: string | undefined): string {
-  return devServerUrl ?? `file://${join(import.meta.dirname, '../renderer/index.html')}`
+  return devServerUrl ?? APP_ENTRY
 }
 
+/** アプリ自身の画面（index.html）の URL か。iframe（about:srcdoc）や Worker は含まない */
 export function isAppUrl(url: string, devServerUrl: string | undefined): boolean {
-  if (devServerUrl) return url.startsWith(new URL(devServerUrl).origin)
-  return url.startsWith('file://') && url.split('#')[0]!.endsWith('/renderer/index.html')
+  const withoutHash = url.split('#')[0]!
+  if (devServerUrl) {
+    const origin = new URL(devServerUrl).origin
+    return withoutHash === origin || withoutHash.startsWith(origin + '/')
+  }
+  return withoutHash === APP_ENTRY
 }
 
 export function createMainWindow({ devServerUrl, backgroundColor }: WindowOptions): BrowserWindow {
@@ -37,7 +43,6 @@ export function createMainWindow({ devServerUrl, backgroundColor }: WindowOption
   })
   hardenWebContents(win.webContents, (url) => isAppUrl(url, devServerUrl))
   win.once('ready-to-show', () => win.show())
-  if (devServerUrl) void win.loadURL(devServerUrl)
-  else void win.loadFile(join(import.meta.dirname, '../renderer/index.html'))
+  void win.loadURL(rendererEntry(devServerUrl))
   return win
 }

@@ -4,7 +4,13 @@ import { Page } from '../../app/Page'
 import { Button, Card, cx, PageHeader, PlannedNotice, Tag } from '../../components/ui'
 import { errorMessage } from '../../lib/api'
 import { LANGUAGE_META } from '../../lib/format'
-import { useAppInfo, useProfiles, useSwitchProfile, useUpdateProfile } from '../../lib/queries'
+import {
+  useAppInfo,
+  useJavaStatus,
+  useProfiles,
+  useSwitchProfile,
+  useUpdateProfile
+} from '../../lib/queries'
 import { ProfileForm } from '../onboarding/ProfileForm'
 import { FEATURES } from '@shared/feature-flags'
 import type { ThemePreference, UserProfile, UserSettings } from '@shared/types'
@@ -39,6 +45,27 @@ export function SettingsPage({ profile }: { profile: UserProfile }) {
               ]}
             />
           </Row>
+        </Section>
+
+        <Section title="エディタ">
+          <Row label="文字の大きさ" help="コードエディタの文字の大きさです。">
+            <select
+              id="editor-font-size"
+              value={profile.settings.editorFontSize}
+              onChange={(e) => save({ editorFontSize: Number(e.target.value) })}
+              className="h-10 rounded-lg border border-line-strong bg-bg px-3 text-[15px] text-text"
+            >
+              {[12, 13, 14, 15, 16, 18, 20, 22, 24].map((n) => (
+                <option key={n} value={n}>
+                  {n} px
+                </option>
+              ))}
+            </select>
+          </Row>
+        </Section>
+
+        <Section title="コードの実行環境">
+          <RuntimeInfo />
         </Section>
 
         <Section title="学習">
@@ -270,6 +297,54 @@ function DataInfo() {
       <dd className="text-text tabular-nums">バージョン {info.data.version}</dd>
       <dt className="text-muted">教材</dt>
       <dd className="font-mono text-[13px] text-text">{info.data.contentVersion}</dd>
+    </dl>
+  )
+}
+
+/** 各言語のコードをどこで・どう安全に実行しているか（できていないことも正直に表示する） */
+function RuntimeInfo() {
+  const java = useJavaStatus()
+  return (
+    <dl className="space-y-3 text-[14px]">
+      <div>
+        <dt className="font-bold text-text">Python</dt>
+        <dd className="text-muted">
+          Python
+          3.14（Pyodide）。アプリの中の隔離された環境で実行し、ファイルやネットワークには触れません。
+        </dd>
+      </div>
+      <div>
+        <dt className="flex items-center gap-2 font-bold text-text">
+          Java
+          {java.data &&
+            (java.data.available ? (
+              <Tag tone="accent">利用できます</Tag>
+            ) : (
+              <Tag tone="warning">利用できません</Tag>
+            ))}
+        </dt>
+        <dd className="text-muted" data-testid="java-status">
+          {java.isPending && '確認しています…（初回は数秒かかります）'}
+          {java.isError && `確認できませんでした：${errorMessage(java.error)}`}
+          {java.data && !java.data.available && java.data.reason}
+          {java.data?.available && (
+            <>
+              Java 25（アプリに同梱）。実行のたびに新しい JVM
+              を起動し、時間・メモリ・出力量を制限しています。 ファイル・ネットワークなどを操作する
+              API は、実行する前に検査して止めます。
+              <br />
+              隔離のレベル：<span className="font-bold text-body">{java.data.sandboxLabel}</span>
+            </>
+          )}
+        </dd>
+      </div>
+      <div>
+        <dt className="font-bold text-text">HTML / CSS</dt>
+        <dd className="text-muted">
+          スクリプトを動かさないプレビュー（iframe の
+          sandbox）に表示し、外部のファイルは読み込みません。
+        </dd>
+      </div>
     </dl>
   )
 }

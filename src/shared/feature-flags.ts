@@ -19,7 +19,7 @@ export const FEATURES = {
     plannedSummary: []
   },
   codeEditor: {
-    available: false,
+    available: true,
     phase: 2,
     title: 'コードエディタ・コード実行',
     plannedSummary: [
@@ -29,7 +29,7 @@ export const FEATURES = {
     ]
   },
   exercises: {
-    available: false,
+    available: true,
     phase: 2,
     title: '問題演習',
     plannedSummary: [

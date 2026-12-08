@@ -1,0 +1,18 @@
+id: css.l1.html.q-head-body
+title: head に書くもの
+type: choice
+lesson: css.l1.html.structure
+difficulty: 1
+estimatedMinutes: 2
+prompt: |
+  次のうち、`<head>` の中に書くものはどれですか。
+choices:
+  - text: ブラウザのタブに表示されるタイトル（`<title>`）
+    correct: true
+  - text: ページの大見出し（`<h1>`）
+    feedback: 見出しは画面に表示する内容なので、`<body>` に書きます。
+  - text: 本文の段落（`<p>`）
+    feedback: 段落は画面に表示する内容なので、`<body>` に書きます。
+explanation: |
+  `<head>` にはページについての情報（タイトル・文字コード・読み込む CSS など）を書き、
+  `<body>` には画面に表示する内容を書きます。

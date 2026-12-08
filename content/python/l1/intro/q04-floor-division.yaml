@@ -1,0 +1,23 @@
+id: python.l1.intro.q-floor-division
+title: 割り算の結果
+type: choice
+lesson: python.l1.intro.calc
+difficulty: 1
+estimatedMinutes: 2
+prompt: |
+  次のプログラムを実行すると、何が表示されますか。
+
+  ```python
+  print(17 // 5)
+  ```
+choices:
+  - text: '`3`'
+    correct: true
+  - text: '`3.4`'
+    feedback: '`3.4` になるのは `17 / 5` です。`//` は小数点以下を切り捨てた商を求めます。'
+  - text: '`2`'
+    feedback: '`2` は `17 % 5`（余り）の結果です。'
+  - text: '`3.0`'
+    feedback: '`//` で整数どうしを割ると、結果は整数になります。'
+explanation: |
+  `17 ÷ 5 = 3 余り 2` です。`//` は商の `3`、`%` は余りの `2`、`/` は小数の `3.4` を求めます。

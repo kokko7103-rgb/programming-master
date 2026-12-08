@@ -4,7 +4,9 @@ import { openDatabase } from '../../src/main/db/database'
 import { MIGRATIONS } from '../../src/main/db/migrations'
 import { dispatchIpc } from '../../src/main/ipc/dispatch'
 import { createHandlers } from '../../src/main/ipc/handlers'
+import { JavaRunner } from '../../src/main/java/java-runner'
 import { ActivityService } from '../../src/main/services/activity-service'
+import { ExerciseService } from '../../src/main/services/exercise-service'
 import { ProfileService } from '../../src/main/services/profile-service'
 import { ProgressService } from '../../src/main/services/progress-service'
 import type { ContentBundle, CourseSummary, Language, LessonContent } from '../../src/shared/types'
@@ -40,9 +42,10 @@ function course(id: Language, lessonIds: string[][]): CourseSummary {
               id: `${id}.l1.u${u}`,
               title: `U${u}`,
               summary: '',
-              lessons: ids.map((lid) => ({ id: lid, title: lid, theme: 't', estimatedMinutes: 5 }))
+              lessons: ids.map((lid) => ({ id: lid, title: lid, theme: 't', estimatedMinutes: 5 })),
+              questions: []
             }))
-          : [{ id: `${id}.l${n}.empty`, title: 'empty', summary: '', lessons: [] }]
+          : [{ id: `${id}.l${n}.empty`, title: 'empty', summary: '', lessons: [], questions: [] }]
     }))
   }
 }
@@ -54,7 +57,8 @@ const bundle: ContentBundle = {
   generatedAt: '',
   courses: [course('python', [P.slice(0, 2), P.slice(2)]), course('java', [J]), course('css', [])],
   lessons: Object.fromEntries([...P, ...J].map((id) => [id, lesson(id)])),
-  glossary: []
+  glossary: [],
+  questions: {}
 }
 
 /** 時計を自由に進められる環境を作る */
@@ -237,6 +241,8 @@ describe('dispatchIpc', () => {
         profiles: s.profiles,
         progress: s.progress,
         activity: s.activity,
+        exercises: new ExerciseService(s.db, s.content, s.activity),
+        java: new JavaRunner(null),
         appInfo: () => ({
           version: '0',
           contentVersion: 'test',

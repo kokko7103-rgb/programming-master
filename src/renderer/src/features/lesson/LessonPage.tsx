@@ -8,7 +8,6 @@ import {
   ErrorState,
   LanguageMark,
   LoadingState,
-  PlannedNotice,
   StatusPill
 } from '../../components/ui'
 import { useStudyLanguage } from '../../lib/activity'
@@ -23,7 +22,8 @@ import {
 import { NotFoundPage } from '../../app/NotFoundPage'
 import { useCodeCopy } from './useCodeCopy'
 import { TermPopover, useTermPopover } from './TermPopover'
-import { FEATURES } from '@shared/feature-flags'
+import { LessonQuestions } from './LessonQuestions'
+import { useTryCode } from './useTryCode'
 import type { LessonDetail } from '@shared/types'
 
 export function LessonPage() {
@@ -56,6 +56,7 @@ function Lesson({ lesson }: { lesson: LessonDetail }) {
   const articleRef = useRef<HTMLElement>(null)
   const popover = useTermPopover(articleRef, lesson.glossary)
   useCodeCopy(articleRef)
+  useTryCode(articleRef, lesson.title)
   useStudyLanguage(loc.courseId)
 
   const { mutate: markViewedMutate } = markViewed
@@ -69,8 +70,8 @@ function Lesson({ lesson }: { lesson: LessonDetail }) {
   const toc = [
     { id: 'objectives', title: '学習目標' },
     ...lesson.sections.map((s) => ({ id: `sec-${s.key}`, title: s.title })),
-    { id: 'practice', title: '実践問題' },
-    { id: 'check', title: '理解度チェック' }
+    { id: 'check', title: '理解度チェック' },
+    { id: 'practice', title: '実践問題' }
   ]
 
   return (
@@ -143,26 +144,7 @@ function Lesson({ lesson }: { lesson: LessonDetail }) {
             </section>
           ))}
 
-          <section aria-labelledby="practice" className="mb-6">
-            <h2 id="practice" className="mb-3 scroll-mt-6 text-[20px] font-bold text-text">
-              実践問題
-            </h2>
-            <PlannedNotice
-              phase={FEATURES.codeEditor.phase}
-              title="コードを書いて実行する問題は準備中です"
-              items={FEATURES.codeEditor.plannedSummary}
-            />
-          </section>
-          <section aria-labelledby="check" className="mb-10">
-            <h2 id="check" className="mb-3 scroll-mt-6 text-[20px] font-bold text-text">
-              理解度チェック
-            </h2>
-            <PlannedNotice
-              phase={FEATURES.exercises.phase}
-              title="選択式・穴埋めのチェック問題は準備中です"
-              items={[]}
-            />
-          </section>
+          <LessonQuestions lesson={lesson} />
 
           <Card className="mb-6 p-5" as="div">
             {completed ? (

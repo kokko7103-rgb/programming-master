@@ -14,6 +14,7 @@ export interface DailyRow {
   local_date: string
   active_seconds: number
   lessons_completed: number
+  questions_solved: number
 }
 
 export class ActivityRepository {
@@ -55,25 +56,27 @@ export class ActivityRepository {
   addDaily(
     userId: string,
     localDate: string,
-    delta: { activeSeconds?: number; lessonsCompleted?: number }
+    delta: { activeSeconds?: number; lessonsCompleted?: number; questionsSolved?: number }
   ): void {
     const sec = delta.activeSeconds ?? 0
     const les = delta.lessonsCompleted ?? 0
+    const q = delta.questionsSolved ?? 0
     this.db
       .prepare(
-        `INSERT INTO daily_activity (user_id, local_date, active_seconds, lessons_completed)
-         VALUES (?, ?, MAX(?, 0), MAX(?, 0))
+        `INSERT INTO daily_activity (user_id, local_date, active_seconds, lessons_completed, questions_solved)
+         VALUES (?, ?, MAX(?, 0), MAX(?, 0), MAX(?, 0))
          ON CONFLICT(user_id, local_date) DO UPDATE SET
            active_seconds = MAX(active_seconds + ?, 0),
-           lessons_completed = MAX(lessons_completed + ?, 0)`
+           lessons_completed = MAX(lessons_completed + ?, 0),
+           questions_solved = MAX(questions_solved + ?, 0)`
       )
-      .run(userId, localDate, sec, les, sec, les)
+      .run(userId, localDate, sec, les, q, sec, les, q)
   }
 
   listDaily(userId: string): DailyRow[] {
     return this.db
       .prepare(
-        'SELECT local_date, active_seconds, lessons_completed FROM daily_activity WHERE user_id = ? ORDER BY local_date'
+        'SELECT local_date, active_seconds, lessons_completed, questions_solved FROM daily_activity WHERE user_id = ? ORDER BY local_date'
       )
       .all(userId) as unknown as DailyRow[]
   }

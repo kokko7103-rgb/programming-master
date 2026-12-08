@@ -1,19 +1,34 @@
 import { z } from 'zod'
+import type { CodeFile, JavaStatus, RunResult } from './runner-types'
 import {
   CreateProfileInputSchema,
+  DraftRefInputSchema,
+  DraftSaveInputSchema,
+  GradeJavaInputSchema,
   LessonIdSchema,
   LessonRefInputSchema,
   ProfileIdSchema,
+  QuestionRefInputSchema,
   RecordActivityInputSchema,
+  RunJavaInputSchema,
+  SolutionInputSchema,
+  SubmitAnswerInputSchema,
+  SubmitCodeInputSchema,
   UpdateProfileInputSchema
 } from './schemas'
 import type {
   ActivitySummary,
   AppInfo,
   Catalog,
+  ExerciseOverview,
   LessonDetail,
   LessonProgressRecord,
   ProgressOverview,
+  QuestionProgress,
+  QuestionReveal,
+  QuestionView,
+  ReviewItem,
+  SubmissionOutcome,
   UserProfile
 } from './types'
 
@@ -35,7 +50,21 @@ export const ipcInputSchemas = {
   'progress:markViewed': LessonRefInputSchema,
   'progress:setCompleted': z.object({ lessonId: LessonIdSchema, completed: z.boolean() }),
   'activity:record': RecordActivityInputSchema,
-  'activity:getSummary': null
+  'activity:getSummary': null,
+  'content:getQuestion': QuestionRefInputSchema,
+  'exercises:getOverview': null,
+  'exercises:getProgress': QuestionRefInputSchema,
+  'exercises:getReviewQueue': null,
+  'exercises:submitAnswer': SubmitAnswerInputSchema,
+  'exercises:submitCode': SubmitCodeInputSchema,
+  'exercises:gradeJava': GradeJavaInputSchema,
+  'exercises:getSolution': SolutionInputSchema,
+  'drafts:get': DraftRefInputSchema,
+  'drafts:save': DraftSaveInputSchema,
+  'drafts:clear': DraftRefInputSchema,
+  'java:getStatus': null,
+  'java:run': RunJavaInputSchema,
+  'java:stop': null
 } as const
 
 export type IpcChannel = keyof typeof ipcInputSchemas
@@ -55,6 +84,20 @@ export interface IpcOutputs {
   'progress:setCompleted': LessonProgressRecord
   'activity:record': ActivitySummary
   'activity:getSummary': ActivitySummary
+  'content:getQuestion': QuestionView
+  'exercises:getOverview': ExerciseOverview
+  'exercises:getProgress': QuestionProgress
+  'exercises:getReviewQueue': ReviewItem[]
+  'exercises:submitAnswer': SubmissionOutcome
+  'exercises:submitCode': SubmissionOutcome
+  'exercises:gradeJava': { result: RunResult; outcome: SubmissionOutcome }
+  'exercises:getSolution': QuestionReveal
+  'drafts:get': CodeFile[] | null
+  'drafts:save': null
+  'drafts:clear': null
+  'java:getStatus': JavaStatus
+  'java:run': RunResult
+  'java:stop': null
 }
 
 type InputOf<S> = S extends z.ZodType ? z.input<S> : undefined

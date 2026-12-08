@@ -7,6 +7,7 @@
  *  - 必須セクション（基礎解説・コード例・コードの解説）の有無と順番
  *  - 用語 [[用語]] が glossary.yaml にあること
  *  - 生の HTML・画像・https 以外のリンクを使っていないこと
+ *  - 問題ファイル（qNN-slug.yaml）：question-builder.ts を参照
  */
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
@@ -15,6 +16,7 @@ import { join, relative } from 'node:path'
 import { Marked, type Tokens, type TokenizerAndRendererExtension } from 'marked'
 import { createHighlighter, type Highlighter } from 'shiki'
 import YAML from 'yaml'
+import { buildQuestion } from './question-builder'
 import {
   CourseFileSchema,
   GlossaryFileSchema,
@@ -28,7 +30,9 @@ import {
   type GlossaryEntry,
   type LessonContent,
   type LessonSection,
-  type LessonSectionKey
+  type LessonSectionKey,
+  type QuestionContent,
+  type QuestionSummary
 } from '../../src/shared/types'
 
 export interface ContentIssue {
@@ -51,6 +55,8 @@ const SECTION_ORDER: LessonSectionKey[] = ['basics', 'example', 'explanation', '
 const REQUIRED_SECTIONS: LessonSectionKey[] = ['basics', 'example', 'explanation']
 
 const CODE_LANGS = ['python', 'java', 'css', 'html', 'text'] as const
+/** 「コードを試す」画面で実行・表示できる言語 */
+const TRYABLE_LANGS = new Set(['python', 'java', 'html', 'css'])
 const CODE_LANG_LABEL: Record<string, string> = {
   python: 'Python',
   java: 'Java',
@@ -60,6 +66,7 @@ const CODE_LANG_LABEL: Record<string, string> = {
 }
 
 const LESSON_FILE = /^(\d{2})-[a-z0-9-]+\.md$/
+const QUESTION_FILE = /^q(\d{2})-[a-z0-9-]+\.yaml$/
 
 export function escapeHtml(s: string): string {
   return s
@@ -124,7 +131,7 @@ function createMarkdown(highlighter: Highlighter, ctx: () => RenderContext): Mar
         })
       }
       if (token.type === 'image') {
-        c.issues.push({ file: c.file, message: '画像はまだ使えません（Phase 2 で対応予定）' })
+        c.issues.push({ file: c.file, message: '画像はまだ使えません' })
       }
       if (token.type === 'link' && !String((token as Tokens.Link).href).startsWith('https://')) {
         c.issues.push({
@@ -156,9 +163,14 @@ function createMarkdown(highlighter: Highlighter, ctx: () => RenderContext): Mar
                 defaultColor: false
               })
         const caption = escapeHtml(label || CODE_LANG_LABEL[lang] || lang)
+        // 実行できる言語のコード例には「試す」ボタン（「コードを試す」画面に読み込む）を付ける
+        const tryButton = TRYABLE_LANGS.has(lang)
+          ? `<button type="button" class="try-code">試す</button>`
+          : ''
         return (
           `<figure class="code-block" data-lang="${escapeHtml(lang)}"><figcaption><span>${caption}</span>` +
-          `<button type="button" class="copy-code">コピー</button></figcaption>${body}</figure>\n`
+          `<span class="code-actions">${tryButton}<button type="button" class="copy-code">コピー</button></span>` +
+          `</figcaption>${body}</figure>\n`
         )
       },
       link(token: Tokens.Link) {
@@ -250,6 +262,8 @@ export async function buildContent(contentDir: string): Promise<BuildResult> {
 
   const courses: CourseSummary[] = []
   const lessons: Record<string, LessonContent> = {}
+  const questions: Record<string, QuestionContent> = {}
+  const questionFiles = new Map<string, string>()
 
   for (const lang of LANGUAGES) {
     const courseDir = join(contentDir, lang)
@@ -318,12 +332,58 @@ export async function buildContent(contentDir: string): Promise<BuildResult> {
           ? (await readdir(unitDir)).filter((f) => !f.startsWith('.')).sort()
           : []
         const seenOrder = new Set<string>()
+        const seenQuestionOrder = new Set<string>()
+        const unitQuestions: QuestionSummary[] = []
         for (const fileName of files) {
           const filePath = join(unitDir, fileName)
           const file = rel(filePath)
+          const qm = QUESTION_FILE.exec(fileName)
+          if (qm) {
+            if (seenQuestionOrder.has(qm[1]!))
+              issues.push({ file, message: `問題の番号 q${qm[1]} が重複しています` })
+            seenQuestionOrder.add(qm[1]!)
+            ctx = { file, glossary, usedTerms: new Set(), issues }
+            let raw: unknown
+            try {
+              raw = YAML.parse(await readFile(filePath, 'utf8'))
+            } catch (e) {
+              issues.push({ file, message: `YAML として読めません: ${(e as Error).message}` })
+              continue
+            }
+            const q = buildQuestion(raw, {
+              file,
+              unitId,
+              language: lang,
+              block: (m) => marked.parse(m, { async: false }),
+              inline: (m) => marked.parseInline(m, { async: false }),
+              issues
+            })
+            if (!q) continue
+            if (questions[q.id] || lessons[q.id]) {
+              issues.push({ file, message: `ID「${q.id}」が重複しています` })
+              continue
+            }
+            questions[q.id] = q
+            questionFiles.set(q.id, file)
+            const { id, title, type, language, difficulty, estimatedMinutes, lessonId } = q
+            unitQuestions.push({
+              id,
+              title,
+              type,
+              language,
+              difficulty,
+              estimatedMinutes,
+              lessonId
+            })
+            continue
+          }
           const fm = LESSON_FILE.exec(fileName)
           if (!fm) {
-            issues.push({ file, message: 'ファイル名は「01-slug.md」の形式にしてください' })
+            issues.push({
+              file,
+              message:
+                'ファイル名は「01-slug.md」（レッスン）か「q01-slug.yaml」（問題）の形式にしてください'
+            })
             continue
           }
           if (seenOrder.has(fm[1]!))
@@ -409,7 +469,8 @@ export async function buildContent(contentDir: string): Promise<BuildResult> {
             title,
             theme,
             estimatedMinutes
-          }))
+          })),
+          questions: unitQuestions
         })
       }
       summary.levels.push(levelSummary)
@@ -417,9 +478,20 @@ export async function buildContent(contentDir: string): Promise<BuildResult> {
     courses.push(summary)
   }
 
+  // 問題の関連レッスンは、同じコースのレッスンでなければならない
+  for (const q of Object.values(questions)) {
+    if (!q.lessonId) continue
+    const file = questionFiles.get(q.id) ?? q.id
+    if (!lessons[q.lessonId]) {
+      issues.push({ file, message: `関連レッスン「${q.lessonId}」がありません` })
+    } else if (!q.lessonId.startsWith(`${q.language}.`)) {
+      issues.push({ file, message: '関連レッスンは同じコースのレッスンにしてください' })
+    }
+  }
+
   if (issues.length > 0) return { bundle: null, issues }
 
-  const payload = { courses, lessons, glossary: glossaryList }
+  const payload = { courses, lessons, questions, glossary: glossaryList }
   const version = createHash('sha256').update(JSON.stringify(payload)).digest('hex').slice(0, 12)
   return {
     bundle: { version, generatedAt: new Date().toISOString(), ...payload },

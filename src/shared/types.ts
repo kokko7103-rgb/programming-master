@@ -3,6 +3,8 @@
  * 実行時の検証が必要なもの（設定・IPC 入力・教材ファイル）は zod スキーマを別ファイルに置く。
  */
 
+import type { TestCase } from './runner-types'
+
 export const LANGUAGES = ['python', 'java', 'css'] as const
 export type Language = (typeof LANGUAGES)[number]
 
@@ -35,6 +37,7 @@ export interface UnitSummary {
   title: string
   summary: string
   lessons: LessonSummary[]
+  questions: QuestionSummary[]
 }
 
 export interface LevelSummary {
@@ -66,6 +69,7 @@ export interface ContentBundle {
   generatedAt: string
   courses: CourseSummary[]
   lessons: Record<string, LessonContent>
+  questions: Record<string, QuestionContent>
   glossary: GlossaryEntry[]
 }
 
@@ -92,6 +96,8 @@ export interface LessonDetail extends LessonContent {
   prev: LessonSummary | null
   next: LessonSummary | null
   glossary: GlossaryEntry[]
+  /** このレッスンの練習問題 */
+  questions: QuestionSummary[]
 }
 
 // ---------- ユーザーデータ ----------
@@ -176,3 +182,193 @@ export interface AppInfo {
 /** IPC の戻り値。Electron のエラー直列化に頼らず、エラーを型で表す */
 export type IpcResult<T> =
   { ok: true; data: T } | { ok: false; error: { code: string; message: string } }
+
+// ---------- 問題（教材） ----------
+
+export const QUESTION_TYPES = ['choice', 'fill', 'order', 'code', 'fix', 'practical'] as const
+export type QuestionType = (typeof QUESTION_TYPES)[number]
+
+export const QUESTION_TYPE_LABEL: Record<QuestionType, string> = {
+  choice: '選択式',
+  fill: '穴埋め',
+  order: '並び替え',
+  code: 'コード記述',
+  fix: 'エラー修正',
+  practical: '実践課題'
+}
+
+/** エディタでコードを書く形式 */
+export const CODE_QUESTION_TYPES: readonly QuestionType[] = ['code', 'fix', 'practical']
+
+export type CodeLanguage = 'python' | 'java' | 'css' | 'html'
+
+export interface QuestionSummary {
+  id: string
+  title: string
+  type: QuestionType
+  language: Language
+  difficulty: number
+  estimatedMinutes: number
+  /** 関連するレッスン */
+  lessonId: string | null
+}
+
+interface QuestionContentBase extends QuestionSummary {
+  promptHtml: string
+  explanationHtml: string
+  hintsHtml: string[]
+}
+
+export interface ChoiceQuestionContent extends QuestionContentBase {
+  type: 'choice'
+  choices: { html: string; correct: boolean; feedbackHtml: string | null }[]
+  multiple: boolean
+}
+
+/** 穴埋め：コードの文字列と空欄（{ blank: 番号 }）を交互に並べたもの */
+export type FillSegment = string | { blank: number }
+
+export interface FillQuestionContent extends QuestionContentBase {
+  type: 'fill'
+  codeLanguage: CodeLanguage
+  segments: FillSegment[]
+  blanks: { answers: string[]; width: number }[]
+  /** ' と " の違いを無視する */
+  ignoreQuoteStyle: boolean
+}
+
+export interface OrderQuestionContent extends QuestionContentBase {
+  type: 'order'
+  codeLanguage: CodeLanguage
+  /** 正しい順番 */
+  lines: string[]
+  /** 画面に出す順番（正しい順番と同じにならないよう、ビルド時に決める） */
+  shuffled: string[]
+}
+
+export interface CodeQuestionFile {
+  path: string
+  starter: string
+  solution: string
+  readonly: boolean
+}
+
+export interface CodeQuestionContent extends QuestionContentBase {
+  type: 'code' | 'fix' | 'practical'
+  files: CodeQuestionFile[]
+  entry: string
+  tests: TestCase[]
+  /** 教材の検証用：少なくとも 1 つのテストに落ちるはずの誤答 */
+  wrongAnswers: { note: string; files: Record<string, string> }[]
+  /** 実践課題の自己チェック項目 */
+  checklist: string[]
+}
+
+export type QuestionContent =
+  ChoiceQuestionContent | FillQuestionContent | OrderQuestionContent | CodeQuestionContent
+
+// ---------- 問題（画面に渡す形：正解を含まない） ----------
+
+interface QuestionViewBase extends QuestionSummary {
+  promptHtml: string
+  hintsHtml: string[]
+  location: QuestionLocation
+}
+
+export interface QuestionLocation {
+  courseId: Language
+  courseTitle: string
+  levelNumber: number
+  levelTitle: string
+  unitId: string
+  unitTitle: string
+  lesson: LessonSummary | null
+  prev: QuestionSummary | null
+  next: QuestionSummary | null
+}
+
+export type QuestionView =
+  | (QuestionViewBase & { type: 'choice'; choices: { html: string }[]; multiple: boolean })
+  | (QuestionViewBase & {
+      type: 'fill'
+      codeLanguage: CodeLanguage
+      segments: FillSegment[]
+      blankWidths: number[]
+    })
+  | (QuestionViewBase & { type: 'order'; codeLanguage: CodeLanguage; lines: string[] })
+  | (QuestionViewBase & {
+      type: 'code' | 'fix' | 'practical'
+      files: { path: string; starter: string; readonly: boolean }[]
+      entry: string
+      /**
+       * テストケース。Python・CSS は画面側で実行するため隠しテストも含む（期待値は画面に出さない）。
+       * Java は main プロセスで実行するため、公開テストの内容と隠しテストの名前だけ
+       */
+      tests: TestCase[]
+      checklist: string[]
+    })
+
+export type ChoiceAnswer = { type: 'choice'; selected: number[] }
+export type FillAnswer = { type: 'fill'; values: string[] }
+export type OrderAnswer = { type: 'order'; lines: string[] }
+export type QuestionAnswer = ChoiceAnswer | FillAnswer | OrderAnswer
+
+// ---------- 問題（ユーザーデータ） ----------
+
+export type QuestionStatus = 'not_attempted' | 'attempted' | 'solved'
+
+export interface ReviewState {
+  /** 1〜5。正解するたびに 1 つ上がり、5 で正解すると習得済み */
+  box: number
+  nextReviewOn: string
+  status: 'learning' | 'mastered'
+}
+
+export interface QuestionProgress {
+  questionId: string
+  status: QuestionStatus
+  attempts: number
+  correctCount: number
+  lastAttemptAt: string | null
+  solutionViewed: boolean
+  /** 解答例を確認なしで見られるか（2 回以上採点した後） */
+  canViewSolution: boolean
+  review: ReviewState | null
+}
+
+/** 正解・解説（採点後や「答えを見る」で表示する） */
+export interface QuestionReveal {
+  explanationHtml: string
+  choice?: { correct: number[]; feedbackHtml: (string | null)[] }
+  fill?: { answers: string[][] }
+  order?: { lines: string[] }
+  code?: { files: { path: string; content: string }[] }
+}
+
+export interface SubmissionOutcome {
+  correct: boolean
+  progress: QuestionProgress
+  /** 初めて正解した */
+  firstSolve: boolean
+  /** 不正解のとき、選んだ選択肢などへのフィードバック */
+  feedback: string[]
+  /** 穴埋めの空欄ごとの正誤 */
+  blankResults?: boolean[]
+  /** 正解したとき、または 2 回以上間違えたときだけ */
+  reveal: QuestionReveal | null
+}
+
+export interface ExerciseOverview {
+  statuses: Record<string, QuestionStatus>
+  totalQuestions: number
+  solved: number
+  attempted: number
+  reviewDue: number
+}
+
+export interface ReviewItem {
+  question: QuestionSummary & { courseTitle: string; unitTitle: string }
+  review: ReviewState
+  wrongCount: number
+  due: boolean
+}

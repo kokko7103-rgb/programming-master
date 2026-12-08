@@ -6,6 +6,7 @@ import {
   House,
   ListChecks,
   Settings,
+  SquareTerminal,
   type LucideIcon
 } from 'lucide-react'
 import { NavLink } from 'react-router'
@@ -20,6 +21,7 @@ const NAV: { to: string; label: string; icon: LucideIcon; feature?: FeatureKey; 
     { to: '/', label: 'ホーム', icon: House, end: true },
     { to: '/courses', label: '学習コース', icon: BookOpen },
     { to: '/exercises', label: '問題演習', icon: ListChecks, feature: 'exercises' },
+    { to: '/playground', label: 'コードを試す', icon: SquareTerminal, feature: 'codeEditor' },
     { to: '/projects', label: 'プロジェクト', icon: Hammer, feature: 'projects' },
     { to: '/progress', label: '学習進捗', icon: ChartColumn, feature: 'progressAnalytics' },
     { to: '/achievements', label: '実績・バッジ', icon: Award, feature: 'achievements' },

@@ -1,0 +1,69 @@
+id: css.l1.css-basics.q-fix-css
+title: 効かない CSS を直そう
+type: fix
+lesson: css.l1.css-basics.first-css
+difficulty: 1
+estimatedMinutes: 5
+prompt: |
+  ボタンの背景を `orange`、文字の色を `white` にしたいのに、どちらも反映されません。
+  `style.css` の間違いを見つけて直してください。
+files:
+  - path: index.html
+    readonly: true
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>ボタン</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <p class="button">押してね</p>
+      </body>
+      </html>
+    solution: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>ボタン</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <p class="button">押してね</p>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      button {
+        background-color orange;
+        color: white;
+      }
+    solution: |
+      .button {
+        background-color: orange;
+        color: white;
+      }
+tests:
+  - name: 背景がオレンジ色
+    selector: .button
+    style:
+      background-color: orange
+  - name: 文字が白
+    selector: .button
+    style:
+      color: white
+wrongAnswers:
+  - note: コロンだけ直して、セレクタが button のまま
+    files:
+      style.css: |
+        button { background-color: orange; color: white; }
+explanation: |
+  間違いは 2 つです。
+
+  1. `class="button"` の要素を選ぶセレクタは `.button`（先頭に `.`）です。`button` だと `<button>` 要素を探してしまいます。
+  2. `background-color orange` には `:` がありません。
+hints:
+  - HTML では `class="button"` になっています。class を選ぶセレクタの書き方は？
+  - 'プロパティと値の間には `:` が必要です。'

@@ -1,0 +1,22 @@
+id: python.l1.intro.q-print-quote
+title: 文字を表示する書き方
+type: choice
+lesson: python.l1.intro.hello
+difficulty: 1
+estimatedMinutes: 2
+prompt: |
+  画面に `こんにちは` と表示するプログラムとして、正しいものはどれですか。
+choices:
+  - text: '`print("こんにちは")`'
+    correct: true
+  - text: '`print(こんにちは)`'
+    feedback: 文字列は `"` で囲みます。囲まないと、Python は `こんにちは` という名前のもの（変数など）を探して NameError になります。
+  - text: '`Print("こんにちは")`'
+    feedback: Python は大文字と小文字を区別します。`Print` ではなく `print` です。
+  - text: '`print「こんにちは」`'
+    feedback: 関数を呼び出すときは半角の `()` を使い、文字列は半角の `"` で囲みます。
+explanation: |
+  `print()` の `()` の中に、表示したい文字列を `"` で囲んで書きます。
+  `print` は小文字で書き、記号はすべて半角で入力します。
+hints:
+  - 文字列はどの記号で囲むのでしたか？

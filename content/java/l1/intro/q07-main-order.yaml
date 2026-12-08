@@ -1,0 +1,21 @@
+id: java.l1.intro.q-main-order
+title: プログラムの形
+type: order
+lesson: java.l1.intro.hello
+difficulty: 1
+estimatedMinutes: 2
+prompt: |
+  次の結果が表示されるように、行を正しい順番に並べ替えてください。
+
+  ```output
+  1 行目
+  2 行目
+  ```
+language: java
+lines:
+  - void main() {
+  - '    IO.println("1 行目");'
+  - '    IO.println("2 行目");'
+  - '}'
+explanation: |
+  `void main() {` で始まり、対応する `}` で終わります。その間に書いた文が、上から順番に実行されます。

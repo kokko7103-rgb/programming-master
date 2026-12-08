@@ -1,0 +1,24 @@
+id: css.l1.html.q-skeleton-order
+title: HTML の骨組みを並べよう
+type: order
+lesson: css.l1.html.structure
+difficulty: 1
+estimatedMinutes: 3
+prompt: |
+  HTML ファイルの基本の骨組みになるように、行を正しい順番に並べ替えてください。
+language: html
+lines:
+  - <!DOCTYPE html>
+  - <html lang="ja">
+  - <head>
+  - '  <title>はじめてのページ</title>'
+  - </head>
+  - <body>
+  - '  <h1>ようこそ</h1>'
+  - </body>
+  - </html>
+explanation: |
+  `<!DOCTYPE html>` で HTML の文書であることを宣言し、全体を `<html>` で囲みます。
+  ページの情報（タイトルなど）は `<head>`、画面に表示する内容は `<body>` に書きます。
+hints:
+  - 開始タグと終了タグは、内側から順番に閉じます。

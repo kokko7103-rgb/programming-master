@@ -53,6 +53,65 @@ export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
         PRIMARY KEY (user_id, local_date)
       );
     `
+  },
+  {
+    version: 2,
+    name: 'phase2_exercises',
+    sql: `
+      -- 採点の記録（1 回の提出ごとに 1 行）
+      CREATE TABLE submissions (
+        id              INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id         TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        question_id     TEXT NOT NULL,
+        content_version TEXT NOT NULL,
+        answer_json     TEXT NOT NULL,
+        is_correct      INTEGER NOT NULL CHECK (is_correct IN (0, 1)),
+        score           REAL NOT NULL CHECK (score >= 0 AND score <= 1),
+        result_json     TEXT NOT NULL,
+        duration_ms     INTEGER NOT NULL DEFAULT 0,
+        submitted_at    TEXT NOT NULL,
+        local_date      TEXT NOT NULL
+      );
+      CREATE INDEX idx_submissions_question ON submissions (user_id, question_id, submitted_at DESC);
+
+      -- 問題ごとの集計（正答率を毎回数え直さないためのキャッシュ）
+      CREATE TABLE question_stats (
+        user_id            TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        question_id        TEXT NOT NULL,
+        attempts           INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+        correct_count      INTEGER NOT NULL DEFAULT 0 CHECK (correct_count >= 0),
+        first_correct_at   TEXT,
+        last_attempt_at    TEXT NOT NULL,
+        solution_viewed_at TEXT,
+        PRIMARY KEY (user_id, question_id)
+      );
+
+      -- 間違えた問題の復習（ライトナー方式：正解するたびに間隔を 1 → 3 → 7 → 14 日と延ばす）
+      CREATE TABLE review_items (
+        user_id        TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        question_id    TEXT NOT NULL,
+        box            INTEGER NOT NULL DEFAULT 1 CHECK (box BETWEEN 1 AND 5),
+        wrong_count    INTEGER NOT NULL DEFAULT 0 CHECK (wrong_count >= 0),
+        next_review_on TEXT NOT NULL,
+        status         TEXT NOT NULL CHECK (status IN ('learning', 'mastered')),
+        updated_at     TEXT NOT NULL,
+        PRIMARY KEY (user_id, question_id)
+      );
+      CREATE INDEX idx_review_due ON review_items (user_id, status, next_review_on);
+
+      -- エディタの自動保存（提出とは別）
+      CREATE TABLE code_drafts (
+        user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        target_id  TEXT NOT NULL,
+        path       TEXT NOT NULL,
+        content    TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (user_id, target_id, path)
+      );
+
+      ALTER TABLE daily_activity
+        ADD COLUMN questions_solved INTEGER NOT NULL DEFAULT 0 CHECK (questions_solved >= 0);
+    `
   }
 ]
 

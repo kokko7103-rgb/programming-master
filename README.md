@@ -2,12 +2,14 @@
 
 Python・Java・CSS を、読んで・書いて・動かして身につけるための PC 向け学習アプリです。
 
-> **現在の状態：Phase 1（基本アプリ）完了。** レッスンを読んで進捗を記録できます。コードの実行・問題演習は Phase 2 で実装します。各機能の予定は [docs/design.md](docs/design.md) を参照してください。
+> **現在の状態：Phase 2（学習機能）完了。** レッスンを読み、Python・Java・HTML/CSS のコードを書いて実行し、問題を解いて自動採点できます。学習進捗の分析・実績（Phase 3）、プロジェクト制作（Phase 4）、AI 講師（Phase 5）は準備中です。詳しくは [docs/design.md](docs/design.md) と [変更履歴](docs/CHANGELOG.md) を参照してください。
 
 ## 必要なもの
 
 - Node.js 22.13 以上
 - Windows / macOS / Linux
+- Java の実行を試すには、開発する PC に **JDK 25 以上**（`npm run java:prepare` で縮小版を作るため）。無くてもアプリは動き、Java は「使えません」と表示されます
+- Linux では、Java を OS レベルで隔離するために **bubblewrap**（`bwrap`）。無い場合は基本の制限だけで実行し、設定画面にそう表示します
 
 ## 使い方
 
@@ -16,10 +18,14 @@ npm install
 ```
 
 ```bash
+npm run java:prepare
+```
+
+```bash
 npm run dev
 ```
 
-`npm run dev` は教材をビルドしてから、開発モードでアプリを起動します。
+`npm run java:prepare` は Java の実行環境を作ります（1 回だけで十分。JDK を探す順番：環境変数 `CODE_QUEST_JDK`・`JAVA_HOME`・`PATH` の `javac`）。`npm run dev` は教材をビルドし、Pyodide をコピーしてから、開発モードでアプリを起動します。
 
 | コマンド | 内容 |
 |---|---|
@@ -27,8 +33,11 @@ npm run dev
 | `npm run content` | 教材（`content/`）を検証して `resources/content.json` を生成 |
 | `npm run build` | 教材とアプリをビルド |
 | `npm run start` | ビルドしたアプリを起動 |
-| `npm run dist` | インストーラを作成（`release/`） |
-| `npm test` | 単体テスト |
+| `npm run java:prepare` | jlink で JDK 25 を縮小して `resources/jdk` と採点用ツール `resources/java-tools` を作る |
+| `npm run assets` | Pyodide を `src/renderer/public/pyodide` にコピー |
+| `npm run dist` | インストーラを作成（`release/`）。Java の実行環境はビルドする OS 用に作られるので、OS ごとにビルドする |
+| `npm test` | 単体テストと教材の検証 |
+| `npm run test:content` | 教材の問題を実際に実行して検証（模範解答が合格し、初期コード・誤答例が不合格になるか） |
 | `npm run test:e2e` | E2E テスト（ビルド後に Electron を起動して操作） |
 | `npm run typecheck` | 型チェック |
 | `npm run lint` | ESLint |
@@ -40,12 +49,15 @@ Linux の CI など画面のない環境では、E2E テストを `xvfb-run -a n
 ```
 content/          教材（Markdown + YAML）。書き方は content/README.md
 docs/             設計書・技術選定の記録（ADR）・変更履歴
-scripts/          教材ビルダー
+java/             Java の採点用ツール（コンパイルとバイトコードの検査）
+scripts/          教材ビルダー、Pyodide のコピー、JDK の準備
 src/main/         Electron メインプロセス（DB・サービス・IPC・セキュリティ）
+src/main/java/    Java の実行（サンドボックス・プロセス管理）
 src/preload/      画面に公開する API（型付き・許可したチャンネルのみ）
-src/renderer/     画面（React）
-src/shared/       main と画面で共有する型・スキーマ・機能の実装状況
+src/renderer/     画面（React）。コードの実行は src/renderer/src/runners/
+src/shared/       main と画面で共有する型・スキーマ・採点・機能の実装状況
 tests/unit/       単体テスト（Vitest）
+tests/content/    教材の問題の検証（Pyodide・JDK・Chromium で実際に実行）
 tests/e2e/        E2E テスト（Playwright）
 ```
 
@@ -54,6 +66,18 @@ tests/e2e/        E2E テスト（Playwright）
 ## 学習データ
 
 学習データは OS のユーザーデータフォルダの `code-quest.db`（SQLite）に保存されます。場所はアプリの「設定 → データ」で確認できます。外部には送信しません。
+
+## コードの実行の安全性
+
+学習者が書いたコードは、アプリの本体（main プロセス）の中では実行しません。
+
+| 言語 | 実行する場所 | 主な制限 |
+|---|---|---|
+| Python | 画面のプロセスの Worker（Pyodide） | 制限時間・出力量。実ファイルとネットワークには触れない |
+| Java | 毎回新しい JVM（Linux は bubblewrap の中） | 制限時間・メモリ・出力量。ファイル・ネットワーク・プロセスなどの API はバイトコードの検査で止める |
+| HTML/CSS | スクリプトを動かさない iframe | 外部のファイルを読み込まない |
+
+Windows では Java の OS サンドボックスがまだありません（設計書 §0-5）。
 
 ## ドキュメント
 

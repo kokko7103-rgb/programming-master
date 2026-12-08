@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, Clock, Flame, Target } from 'lucide-react'
+import { ArrowRight, CalendarDays, Clock, Flame, ListChecks, RotateCcw, Target } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Page } from '../../app/Page'
@@ -16,7 +16,7 @@ import {
 } from '../../components/ui'
 import { errorMessage } from '../../lib/api'
 import { formatRelative, formatToday, LANGUAGE_META } from '../../lib/format'
-import { useActivitySummary, useOverview } from '../../lib/queries'
+import { useActivitySummary, useExerciseOverview, useOverview } from '../../lib/queries'
 import { formatDuration } from '@shared/learning-date'
 import type { ActivitySummary, ProgressOverview, UserProfile } from '@shared/types'
 
@@ -87,7 +87,7 @@ function Dashboard({
             <span className="ml-1 text-[13px] font-normal text-muted">日連続</span>
           </div>
           <p className="mt-1 text-[12.5px] text-muted">
-            1 日 1 分以上の学習、またはレッスン完了で記録
+            1 日 1 分以上の学習・レッスン完了・問題の正解で記録
           </p>
         </Stat>
         <Stat icon={<Clock size={17} aria-hidden />} label="累計学習時間">
@@ -179,15 +179,18 @@ function Dashboard({
             </ul>
           )}
         </Card>
-        <PlannedNotice
-          phase={3}
-          title="レベル・経験値・デイリーミッション"
-          items={[
-            '問題を解くと経験値がたまり、レベルが上がる',
-            '毎日のミッションと実績バッジ',
-            '苦手分野に合わせたおすすめ'
-          ]}
-        />
+        <div className="space-y-5">
+          <ExerciseCard />
+          <PlannedNotice
+            phase={3}
+            title="レベル・経験値・デイリーミッション"
+            items={[
+              '問題を解くと経験値がたまり、レベルが上がる',
+              '毎日のミッションと実績バッジ',
+              '苦手分野に合わせたおすすめ'
+            ]}
+          />
+        </div>
       </div>
     </div>
   )
@@ -337,6 +340,45 @@ function WeekChart({ activity, goalMinutes }: { activity: ActivitySummary; goalM
         </div>
       </div>
       <p className="sr-only">{days.map((d) => `${d.date} ${d.minutes}分`).join('、')}</p>
+    </Card>
+  )
+}
+
+/** 問題演習の進み具合と、今日の復習 */
+function ExerciseCard() {
+  const ex = useExerciseOverview()
+  if (!ex.data) return null
+  const { solved, totalQuestions, reviewDue } = ex.data
+  return (
+    <Card className="p-5">
+      <CardTitle
+        action={
+          <Link to="/exercises" className="text-[13px] text-accent hover:underline">
+            問題の一覧へ
+          </Link>
+        }
+      >
+        問題演習
+      </CardTitle>
+      <div className="mt-3 flex items-center gap-3">
+        <ListChecks size={18} className="text-muted" aria-hidden />
+        <div className="flex-1">
+          <div className="mb-1 flex justify-between text-[13px] text-muted tabular-nums">
+            <span>正解した問題</span>
+            <span>
+              {solved} / {totalQuestions}
+            </span>
+          </div>
+          <ProgressBar value={solved} max={totalQuestions} label="正解した問題" />
+        </div>
+      </div>
+      {reviewDue > 0 ? (
+        <ButtonLink to="/exercises?tab=review" variant="secondary" className="mt-4 w-full">
+          <RotateCcw size={16} aria-hidden /> 今日の復習 {reviewDue} 問
+        </ButtonLink>
+      ) : (
+        <p className="mt-3 text-[13px] text-muted">今日復習する問題はありません。</p>
+      )}
     </Card>
   )
 }

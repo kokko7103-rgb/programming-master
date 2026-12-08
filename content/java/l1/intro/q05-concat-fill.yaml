@@ -1,0 +1,22 @@
+id: java.l1.intro.q-concat-fill
+title: 文字列と数をつなぐ
+type: fill
+lesson: java.l1.intro.calc
+difficulty: 2
+estimatedMinutes: 3
+prompt: |
+  `合計: 123` と表示したいのに、次の空欄に何も書かないと `合計: 1203` と表示されてしまいます。
+  正しく表示されるように、空欄に記号を入れてください。
+language: java
+code: |
+  IO.println("合計: " + ___1___120 + 3___2___);
+blanks:
+  - answers: ['(']
+    width: 3
+  - answers: [')']
+    width: 3
+explanation: |
+  `+` は左から順に計算されるので、`"合計: " + 120` が先に文字列 `"合計: 120"` になり、そこに `3` がつながります。
+  `(120 + 3)` とかっこで囲むと、先に数として足し算されて `合計: 123` になります。
+hints:
+  - 先に計算したい部分を囲む記号は何でしたか？
