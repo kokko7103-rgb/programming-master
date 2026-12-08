@@ -1,0 +1,30 @@
+id: java.l2.methods.q-method-fill
+title: メソッドの穴埋め
+type: fill
+lesson: java.l2.methods.return
+difficulty: 1
+concepts: [java.methods, java.return]
+estimatedMinutes: 3
+prompt: |
+  整数を 2 乗した値を返すメソッド `square` を作り、使っているプログラムです。空欄に入るコードを書いてください。
+
+  ```output
+  49
+  ```
+language: java
+code: |
+  ___1___ square(int n) {
+      ___2___ n * n;
+  }
+
+  void main() {
+      IO.println(square(___3___));
+  }
+ignoreQuoteStyle: false
+blanks:
+  - answers: [int]
+  - answers: [return]
+  - answers: ['7']
+    width: 3
+explanation: |
+  整数を返すので、戻り値の型は `int` です。結果は `return` で返します。`square(7)` は `49` に置き換わります。

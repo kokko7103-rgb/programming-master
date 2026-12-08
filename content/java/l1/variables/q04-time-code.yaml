@@ -1,0 +1,56 @@
+id: java.l1.variables.q-time-code
+title: 秒を「分と秒」に直そう
+type: code
+lesson: java.l1.variables.input
+difficulty: 2
+concepts: [java.input, java.arithmetic]
+estimatedMinutes: 6
+prompt: |
+  秒数（整数）を 1 行で入力します。それを「○ 分 ○ 秒」の形に直して表示してください。
+
+  入力が `200` のとき：
+
+  ```output
+  3 分 20 秒
+  ```
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          int seconds = Integer.parseInt(IO.readln());
+          // 分と秒を計算して表示しよう
+      }
+    solution: |
+      void main() {
+          int seconds = Integer.parseInt(IO.readln());
+          int minutes = seconds / 60;
+          int rest = seconds % 60;
+          IO.println(minutes + " 分 " + rest + " 秒");
+      }
+tests:
+  - name: 200 秒
+    stdin: '200'
+    expected: 3 分 20 秒
+  - name: 59 秒
+    stdin: '59'
+    expected: 0 分 59 秒
+    hidden: true
+  - name: 3600 秒
+    stdin: '3600'
+    expected: 60 分 0 秒
+    hidden: true
+wrongAnswers:
+  - note: 余りではなく、秒数をそのまま表示している
+    files:
+      Main.java: |
+        void main() {
+            int seconds = Integer.parseInt(IO.readln());
+            IO.println(seconds / 60 + " 分 " + seconds + " 秒");
+        }
+explanation: |
+  分は `seconds / 60`（整数の割り算なので、小数点以下は切り捨て）、残りの秒は `seconds % 60`（60 で割った余り）です。
+
+  `IO.println(seconds / 60 + " 分 " …)` のように書くと、`/` が先に計算されてから文字列につながります。
+hints:
+  - 整数どうしの `/` は、小数点以下が切り捨てられました。
+  - 残りの秒は、60 で割った余りです。

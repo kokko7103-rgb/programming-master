@@ -1,0 +1,27 @@
+id: java.l2.loops.q-rect-order
+title: 長方形を表示する二重ループ
+type: order
+lesson: java.l2.loops.nested
+difficulty: 2
+concepts: [java.for]
+estimatedMinutes: 3
+prompt: |
+  次のように表示するプログラムです。行を正しい順番に並べ替えてください。
+
+  ```output
+  ###
+  ###
+  ```
+language: java
+lines:
+  - void main() {
+  - '    for (int i = 0; i < 2; i++) {'
+  - '        for (int j = 0; j < 3; j++) {'
+  - '            IO.print("#");'
+  - '        }'
+  - '        IO.println("");'
+  - '    }'
+  - '}'
+explanation: |
+  外側の繰り返し（2 回）が行、内側の繰り返し（3 回）が 1 行の中の `#` の数です。
+  内側の繰り返しが終わった後、外側のブロックの中で改行します。

@@ -1,0 +1,71 @@
+id: java.l2.conditions.q-fix-string-compare
+title: ログインできないバグを直そう
+type: fix
+lesson: java.l2.conditions.logic
+difficulty: 2
+concepts: [java.logic]
+estimatedMinutes: 5
+prompt: |
+  ユーザー名とパスワードを 1 行ずつ入力して、両方が正しいときだけ `ログイン成功` と表示するプログラムです。
+  正しいユーザー名は `admin`、パスワードは `java25` です。
+
+  コンパイルはできますが、正しく入力しても `ログイン失敗` になってしまいます。原因を見つけて直してください。
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          String user = IO.readln();
+          String password = IO.readln();
+          if (user == "admin" && password == "java25") {
+              IO.println("ログイン成功");
+          } else {
+              IO.println("ログイン失敗");
+          }
+      }
+    solution: |
+      void main() {
+          String user = IO.readln();
+          String password = IO.readln();
+          if (user.equals("admin") && password.equals("java25")) {
+              IO.println("ログイン成功");
+          } else {
+              IO.println("ログイン失敗");
+          }
+      }
+tests:
+  - name: 正しいユーザー名とパスワード
+    stdin: |
+      admin
+      java25
+    expected: ログイン成功
+  - name: パスワードが違う
+    stdin: |
+      admin
+      java
+    expected: ログイン失敗
+  - name: ユーザー名が違う
+    stdin: |
+      guest
+      java25
+    expected: ログイン失敗
+    hidden: true
+wrongAnswers:
+  - note: '|| にしてしまい、片方だけ正しくても成功する'
+    files:
+      Main.java: |
+        void main() {
+            String user = IO.readln();
+            String password = IO.readln();
+            if (user.equals("admin") || password.equals("java25")) {
+                IO.println("ログイン成功");
+            } else {
+                IO.println("ログイン失敗");
+            }
+        }
+explanation: |
+  文字列を `==` で比べると、「同じ入れ物かどうか」を比べることになります。入力された文字列は、プログラムに書いた `"admin"` とは
+  別の入れ物なので、同じ文字でも `false` になります。文字列は `equals()` で比べましょう。
+
+  両方が正しいときだけ成功にするので、`&&` を使います。
+hints:
+  - 文字列の比べ方を思い出しましょう。

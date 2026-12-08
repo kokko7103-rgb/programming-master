@@ -1,0 +1,76 @@
+id: java.l2.loops.q-triangle-code
+title: 逆さまの三角形
+type: code
+lesson: java.l2.loops.nested
+difficulty: 2
+concepts: [java.for]
+estimatedMinutes: 7
+prompt: |
+  整数 `n` を入力します。1 行目に `*` を `n` 個、2 行目に `n - 1` 個…と 1 個ずつ減らし、最後の行は 1 個になる三角形を表示してください。
+
+  入力が `4` のとき：
+
+  ```output
+  ****
+  ***
+  **
+  *
+  ```
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+      }
+    solution: |
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+          for (int i = n; i >= 1; i--) {
+              for (int j = 1; j <= i; j++) {
+                  IO.print("*");
+              }
+              IO.println("");
+          }
+      }
+tests:
+  - name: 4 段
+    stdin: '4'
+    expected: |
+      ****
+      ***
+      **
+      *
+  - name: 1 段
+    stdin: '1'
+    expected: '*'
+    hidden: true
+  - name: 6 段
+    stdin: '6'
+    expected: |
+      ******
+      *****
+      ****
+      ***
+      **
+      *
+    hidden: true
+wrongAnswers:
+  - note: 増える三角形になっている
+    files:
+      Main.java: |
+        void main() {
+            int n = Integer.parseInt(IO.readln());
+            for (int i = 1; i <= n; i++) {
+                for (int j = 1; j <= i; j++) {
+                    IO.print("*");
+                }
+                IO.println("");
+            }
+        }
+explanation: |
+  外側の `i` を `n` から 1 まで減らし、内側で `*` を `i` 個表示します。内側が終わったら改行します。
+
+  内側を `for (int j = 1; j <= n - i + 1; j++)` のように書き、外側を 1 から増やす方法もあります。
+hints:
+  - 外側の繰り返しは、行ごとに 1 回です。
+  - 内側の繰り返しで表示する `*` の数を、外側の変数で決めます。

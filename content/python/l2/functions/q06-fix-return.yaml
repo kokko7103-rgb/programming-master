@@ -1,0 +1,49 @@
+id: python.l2.functions.q-fix-return
+title: 合計が計算できない関数を直そう
+type: fix
+lesson: python.l2.functions.return
+difficulty: 2
+concepts: [python.return, python.errors]
+estimatedMinutes: 5
+prompt: |
+  ケーキ（1 個 350 円）とジュース（1 本 150 円）の代金を計算して、合計を表示するプログラムです。
+  実行すると `TypeError` になります。原因を考えて直してください。
+
+  ```output
+  合計: 1350 円
+  ```
+files:
+  - path: main.py
+    starter: |
+      def cost(price, count):
+          print(price * count)
+
+      total = cost(350, 3) + cost(150, 2)
+      print(f"合計: {total} 円")
+    solution: |
+      def cost(price, count):
+          return price * count
+
+      total = cost(350, 3) + cost(150, 2)
+      print(f"合計: {total} 円")
+tests:
+  - name: 合計を表示する
+    expected: '合計: 1350 円'
+wrongAnswers:
+  - note: 関数を使わずに計算している（関数はそのまま）
+    files:
+      main.py: |
+        def cost(price, count):
+            print(price * count)
+
+        cost(350, 3)
+        total = 350 * 3 + 150 * 2
+        print(f"合計: {total} 円")
+explanation: |
+  `cost` は `print()` で表示するだけで、値を返していません。そのため `cost(350, 3)` の戻り値は `None` になり、
+  `None + None` を計算しようとして `TypeError: unsupported operand type(s) for +: 'NoneType' and 'NoneType'` になります。
+
+  `print(price * count)` を `return price * count` に変えると、戻り値どうしを足せるようになります。
+hints:
+  - エラーメッセージに出てくる `NoneType` は、`None` の型です。
+  - 値を使いたいときは、表示ではなく返す必要があります。

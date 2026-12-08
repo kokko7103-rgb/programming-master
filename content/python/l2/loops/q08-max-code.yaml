@@ -1,0 +1,92 @@
+id: python.l2.loops.q-max-code
+title: いちばん大きい数
+type: code
+lesson: python.l2.loops.while
+difficulty: 3
+concepts: [python.while, python.conditions]
+estimatedMinutes: 10
+prompt: |
+  1 以上の整数を 1 行に 1 つずつ入力し、最後に `0` を入力します（0 は数に含めません）。
+  入力された数の **個数** と **いちばん大きい数** を表示してください。`max()` は使わずに書いてみましょう。
+
+  入力が `12`・`45`・`7`・`0` のとき：
+
+  ```output
+  個数: 3
+  最大: 45
+  ```
+files:
+  - path: main.py
+    starter: |
+      count = 0
+      biggest = 0
+      while True:
+          n = int(input())
+          # 0 なら終わる。そうでなければ、個数と最大を更新する
+
+      print(f"個数: {count}")
+      print(f"最大: {biggest}")
+    solution: |
+      count = 0
+      biggest = 0
+      while True:
+          n = int(input())
+          if n == 0:
+              break
+          count = count + 1
+          if n > biggest:
+              biggest = n
+      print(f"個数: {count}")
+      print(f"最大: {biggest}")
+tests:
+  - name: 12・45・7
+    stdin: |
+      12
+      45
+      7
+      0
+    expected: |
+      個数: 3
+      最大: 45
+  - name: 1 つだけ
+    stdin: |
+      8
+      0
+    expected: |
+      個数: 1
+      最大: 8
+    hidden: true
+  - name: 最後の数がいちばん大きい
+    stdin: |
+      3
+      9
+      27
+      81
+      0
+    expected: |
+      個数: 4
+      最大: 81
+    hidden: true
+wrongAnswers:
+  - note: 最後に入力された数を最大にしている
+    files:
+      main.py: |
+        count = 0
+        biggest = 0
+        while True:
+            n = int(input())
+            if n == 0:
+                break
+            count = count + 1
+            biggest = n
+        print(f"個数: {count}")
+        print(f"最大: {biggest}")
+explanation: |
+  `while True:` で繰り返し、`0` が入力されたら `break` で終えます。
+
+  最大を求めるには、「今までの最大 `biggest`」より大きい数が来たときだけ `biggest` を入れ替えます。
+  すべての数を見終わったとき、`biggest` にはいちばん大きい数が残っています。
+hints:
+  - 最初に、`0` が入力されたら `break` する部分を書きましょう。
+  - '`if n > biggest:` のとき、`biggest` を `n` に入れ替えます。'
+  - 0 を入力するまで終わらないので、「標準入力」の最後の行に `0` を書いて試しましょう。

@@ -1,0 +1,22 @@
+id: java.l1.variables.q-declare
+title: 型と値の組み合わせ
+type: choice
+lesson: java.l1.variables.variables
+difficulty: 1
+concepts: [java.variables]
+estimatedMinutes: 3
+prompt: |
+  次の変数の宣言のうち、**コンパイルエラーになるもの** をすべて選んでください。
+choices:
+  - text: '`int count = 2.5;`'
+    correct: true
+  - text: '`boolean ok = "true";`'
+    correct: true
+  - text: '`double height = 160;`'
+    feedback: '`int` の値 `160` は、自動で `double` の `160.0` に変換されるので、エラーになりません。'
+  - text: '`String code = "007";`'
+    feedback: '`"` で囲んだ文字列なので、`String` の変数に入れられます。'
+explanation: |
+  `2.5` は小数なので、`int` の変数には入れられません（小数点以下が失われるため）。
+  `"true"` は `"` で囲まれた文字列なので、`boolean` には入れられません。真偽値は `true` と `"` なしで書きます。
+  `int` から `double` への変換は情報が失われないので、自動で行われます。

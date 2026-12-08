@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import {
@@ -17,6 +17,11 @@ import {
 
 const ROOT = resolve(import.meta.dirname, '../..')
 const SHOTS = process.env['E2E_SCREENSHOT_DIR']
+/** 教材のレッスンの数（教材を増やしてもテストを直さなくて済むように、ビルドした教材から数える） */
+const LESSONS = Object.keys(
+  (JSON.parse(readFileSync(join(ROOT, 'resources/content.json'), 'utf8')) as { lessons: object })
+    .lessons
+).length
 let userData: string
 
 async function launch(): Promise<{ app: ElectronApplication; page: Page }> {
@@ -56,7 +61,7 @@ test('初回起動 → レッスン完了 → 再起動しても進捗が残る'
 
   // ---- ホーム ----
   await expect(page.getByRole('heading', { name: 'こんにちは、テストさん' })).toBeVisible()
-  await expect(page.getByText('0 / 9 レッスン')).toBeVisible()
+  await expect(page.getByText(`0 / ${LESSONS} レッスン`)).toBeVisible()
   await expect(page.getByText('レベルとミッション')).toBeVisible() // Phase 3：レベルと今日のミッション
   await shot(page, '02-home-empty')
 
@@ -96,7 +101,7 @@ test('初回起動 → レッスン完了 → 再起動しても進捗が残る'
 
   // ---- ホームに反映 ----
   await page.getByRole('link', { name: 'ホーム' }).click()
-  await expect(page.getByText('1 / 9 レッスン')).toBeVisible()
+  await expect(page.getByText(`1 / ${LESSONS} レッスン`)).toBeVisible()
   await expect(page.getByText('続きから')).toBeVisible()
   await expect(page.getByText('計算してみよう').first()).toBeVisible()
 
@@ -116,7 +121,7 @@ test('初回起動 → レッスン完了 → 再起動しても進捗が残る'
   // ---- 再起動 ----
   ;({ app, page } = await launch())
   await expect(page.getByRole('heading', { name: 'こんにちは、テストさん' })).toBeVisible()
-  await expect(page.getByText('1 / 9 レッスン')).toBeVisible()
+  await expect(page.getByText(`1 / ${LESSONS} レッスン`)).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await app.close()
 })

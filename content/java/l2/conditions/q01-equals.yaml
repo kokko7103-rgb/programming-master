@@ -1,0 +1,21 @@
+id: java.l2.conditions.q-equals
+title: 文字列の比べ方
+type: choice
+lesson: java.l2.conditions.logic
+difficulty: 1
+concepts: [java.logic]
+estimatedMinutes: 2
+prompt: |
+  入力された文字列 `answer` が `はい` かどうかを調べる条件として、正しいものはどれですか。
+choices:
+  - text: '`answer.equals("はい")`'
+    correct: true
+  - text: '`answer == "はい"`'
+    feedback: 文字列を `==` で比べると、同じ文字でも `false` になることがあります。文字列は `equals()` で比べます。
+  - text: '`answer = "はい"`'
+    feedback: '`=` 1 つは代入です。条件には書けません（コンパイルエラーになります）。'
+  - text: '`equals(answer, "はい")`'
+    feedback: '`equals()` は、比べたい文字列の後ろに `.` を付けて `answer.equals(…)` と呼び出します。'
+explanation: |
+  文字列が同じかどうかは `equals()` で比べます。`==` は「同じ入れ物か」を比べるので、入力された文字列などでは
+  同じ文字が並んでいても `false` になることがあります。

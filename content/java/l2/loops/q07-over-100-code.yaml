@@ -1,0 +1,78 @@
+id: java.l2.loops.q-over-100-code
+title: 合計が 100 を超えるのは何個目？
+type: code
+lesson: java.l2.loops.while
+difficulty: 3
+concepts: [java.while, java.input]
+estimatedMinutes: 8
+prompt: |
+  1 行に 1 つずつ整数を入力します。入力された数を順に足していき、合計が **100 を超えた** ところで、
+  何個目の数で超えたかと、そのときの合計を表示して終わります。
+
+  入力が `30`・`45`・`20`・`15`・`60` のとき（30 → 75 → 95 → 110 で、4 個目で超える）：
+
+  ```output
+  4 個目で 100 を超えました（合計 110）
+  ```
+
+  入力は、合計が必ず 100 を超えるだけあるものとします。超えた後の入力は読みません。
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          int total = 0;
+          int count = 0;
+      }
+    solution: |
+      void main() {
+          int total = 0;
+          int count = 0;
+          while (total <= 100) {
+              total += Integer.parseInt(IO.readln());
+              count++;
+          }
+          IO.println(count + " 個目で 100 を超えました（合計 " + total + "）");
+      }
+tests:
+  - name: 4 個目で超える
+    stdin: |
+      30
+      45
+      20
+      15
+      60
+    expected: 4 個目で 100 を超えました（合計 110）
+  - name: 1 個目で超える
+    stdin: |
+      150
+      1
+    expected: 1 個目で 100 を超えました（合計 150）
+    hidden: true
+  - name: ちょうど 100 では超えない
+    stdin: |
+      50
+      50
+      1
+    expected: 3 個目で 100 を超えました（合計 101）
+    hidden: true
+wrongAnswers:
+  - note: ちょうど 100 でも終わってしまう（< 100 を使った）
+    files:
+      Main.java: |
+        void main() {
+            int total = 0;
+            int count = 0;
+            while (total < 100) {
+                total += Integer.parseInt(IO.readln());
+                count++;
+            }
+            IO.println(count + " 個目で 100 を超えました（合計 " + total + "）");
+        }
+explanation: |
+  「100 を超える」は「100 より大きい」なので、「合計が 100 以下の間は続ける」と考えて `while (total <= 100)` と書きます。
+  ちょうど 100 のときはまだ超えていないので、次の数を読みます。
+
+  `while (true)` と `break` を使い、足した後に `if (total > 100) { break; }` と書く方法もあります。
+hints:
+  - 何回繰り返すか前もってわからないので、`while` を使います。
+  - 「超える」は `>`、その反対の「続ける条件」は `<=` です。

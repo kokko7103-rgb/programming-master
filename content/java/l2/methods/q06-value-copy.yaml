@@ -1,0 +1,33 @@
+id: java.l2.methods.q-value-copy
+title: 引数を変えると？
+type: choice
+lesson: java.l2.methods.overload-scope
+difficulty: 2
+concepts: [java.methods]
+estimatedMinutes: 3
+prompt: |
+  次のプログラムを実行すると、何が表示されますか。
+
+  ```java
+  void doubleIt(int n) {
+      n = n * 2;
+  }
+
+  void main() {
+      int x = 4;
+      doubleIt(x);
+      IO.println(x);
+  }
+  ```
+choices:
+  - text: '`4`'
+    correct: true
+  - text: '`8`'
+    feedback: '`doubleIt` には `x` の値のコピーが渡されます。メソッドの中で `n` を変えても、`x` は変わりません。'
+  - text: '`0`'
+    feedback: '`x` には `4` が入ったままです。'
+  - text: コンパイルエラーになる
+    feedback: 引数の値を書き換えることはできます。ただし、その変更は呼び出した側には伝わりません。
+explanation: |
+  `int` の引数には値のコピーが渡されるので、`n = n * 2` で変わるのはメソッドの中の `n` だけです。
+  結果を `x` に反映したいときは、`int doubleIt(int n) { return n * 2; }` のように戻り値で返し、`x = doubleIt(x);` と書きます。

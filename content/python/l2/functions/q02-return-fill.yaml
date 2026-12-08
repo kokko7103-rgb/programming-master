@@ -1,0 +1,24 @@
+id: python.l2.functions.q-return-fill
+title: 関数の穴埋め
+type: fill
+lesson: python.l2.functions.return
+difficulty: 1
+concepts: [python.functions, python.return]
+estimatedMinutes: 3
+prompt: |
+  長方形の面積を返す関数 `area` を作り、使っているプログラムです。空欄に入るコードを書いてください。
+
+  ```output
+  24
+  ```
+language: python
+code: |
+  ___1___ area(width, height):
+      ___2___ width * height
+
+  print(area(4, 6))
+blanks:
+  - answers: [def]
+  - answers: [return]
+explanation: |
+  関数は `def` で定義し、結果は `return` で返します。`area(4, 6)` は戻り値の `24` に置き換わり、`print()` で表示されます。

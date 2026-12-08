@@ -1,0 +1,29 @@
+id: java.l1.variables.q-int-division
+title: 割り算と型
+type: choice
+lesson: java.l1.variables.casting
+difficulty: 2
+concepts: [java.types]
+estimatedMinutes: 3
+prompt: |
+  次のプログラムを実行すると、何が表示されますか。
+
+  ```java
+  void main() {
+      int a = 7;
+      double b = a / 2;
+      IO.println(b);
+  }
+  ```
+choices:
+  - text: '`3.0`'
+    correct: true
+  - text: '`3.5`'
+    feedback: '`a / 2` は整数どうしの割り算なので、先に `3` が計算されます。その後で `double` に変換されます。'
+  - text: '`3`'
+    feedback: '`b` は `double` の変数なので、`3.0` のように小数点が付いて表示されます。'
+  - text: コンパイルエラーになる
+    feedback: '`int` の結果を `double` の変数に入れるのは、自動で変換されるのでエラーになりません。'
+explanation: |
+  右側の `a / 2` は整数どうしの割り算なので、結果は `3`（小数点以下は切り捨て）です。その `3` が `double` に変換されて `3.0` になります。
+  `3.5` にしたいときは `a / 2.0` や `(double) a / 2` と書きます。

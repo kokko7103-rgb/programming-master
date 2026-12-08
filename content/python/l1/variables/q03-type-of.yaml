@@ -1,0 +1,27 @@
+id: python.l1.variables.q-type-of
+title: 値の型
+type: choice
+lesson: python.l1.variables.types
+difficulty: 1
+concepts: [python.types]
+estimatedMinutes: 2
+prompt: |
+  次のプログラムを実行すると、何が表示されますか。
+
+  ```python
+  a = "7"
+  b = "3"
+  print(a + b)
+  ```
+choices:
+  - text: '`73`'
+    correct: true
+  - text: '`10`'
+    feedback: '`"7"` と `"3"` は `"` で囲まれた文字列です。文字列どうしの `+` は足し算ではありません。'
+  - text: '`7 3`'
+    feedback: '`+` でつなぐと、間に空白は入りません（空白が入るのは `print(a, b)` のときです）。'
+  - text: TypeError になる
+    feedback: どちらも文字列なので、`+` でつなぐことができます。TypeError になるのは文字列と整数を `+` でつなぐときです。
+explanation: |
+  `a` と `b` はどちらも文字列なので、`+` は文字列をつなげる操作になり、`73` と表示されます。
+  数として足したいときは `int(a) + int(b)` のように整数に変換します。

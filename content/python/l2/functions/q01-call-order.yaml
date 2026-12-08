@@ -1,0 +1,30 @@
+id: python.l2.functions.q-call-order
+title: 関数はいつ実行される？
+type: choice
+lesson: python.l2.functions.def
+difficulty: 1
+concepts: [python.functions]
+estimatedMinutes: 2
+prompt: |
+  次のプログラムを実行すると、どのように表示されますか。
+
+  ```python
+  def hello():
+      print("B")
+
+  print("A")
+  hello()
+  print("C")
+  ```
+choices:
+  - text: '`A`・`B`・`C` の順に 3 行'
+    correct: true
+  - text: '`B`・`A`・`C` の順に 3 行'
+    feedback: '`def` で関数を定義しただけでは、中の `print("B")` は実行されません。'
+  - text: '`A`・`C` の 2 行'
+    feedback: 5 行目の `hello()` で関数を呼び出しているので、`B` も表示されます。
+  - text: '`B`・`A`・`B`・`C` の順に 4 行'
+    feedback: 関数の中の処理は、呼び出したときだけ実行されます。定義したときには実行されません。
+explanation: |
+  `def` は関数を定義するだけで、中の処理は実行しません。上から順に、`print("A")`、`hello()` の呼び出しで `print("B")`、
+  最後に `print("C")` が実行されます。

@@ -1,0 +1,30 @@
+id: java.l2.conditions.q-and-or
+title: '&& と || の結果'
+type: choice
+lesson: java.l2.conditions.logic
+difficulty: 2
+concepts: [java.logic]
+estimatedMinutes: 3
+prompt: |
+  次のプログラムを実行すると、何が表示されますか。
+
+  ```java
+  void main() {
+      int x = 15;
+      IO.println(x > 10 && x < 20);
+      IO.println(x < 10 || x > 20);
+      IO.println(!(x == 15));
+  }
+  ```
+choices:
+  - text: '`true`・`false`・`false` の 3 行'
+    correct: true
+  - text: '`true`・`true`・`false` の 3 行'
+    feedback: '`x < 10` も `x > 20` も `false` なので、`||` の結果も `false` です。'
+  - text: '`true`・`false`・`true` の 3 行'
+    feedback: '`x == 15` は `true` で、`!` で反対にすると `false` です。'
+  - text: '`false`・`false`・`false` の 3 行'
+    feedback: '`15 > 10` と `15 < 20` はどちらも `true` なので、`&&` の結果は `true` です。'
+explanation: |
+  `x > 10 && x < 20` は両方 `true` なので `true`。`x < 10 || x > 20` は両方 `false` なので `false`。
+  `!(x == 15)` は `true` を反対にして `false` です。

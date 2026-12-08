@@ -1,0 +1,21 @@
+id: python.l1.variables.q-variable-name
+title: 変数の名前
+type: choice
+lesson: python.l1.variables.variables
+difficulty: 1
+concepts: [python.variables]
+estimatedMinutes: 2
+prompt: |
+  変数の名前として **使えるもの** をすべて選んでください。
+choices:
+  - text: '`total_price`'
+    correct: true
+  - text: '`score2`'
+    correct: true
+  - text: '`2nd_score`'
+    feedback: 変数の名前は数字から始められません。`score_2nd` のように書きます。
+  - text: '`my-name`'
+    feedback: '`-` は引き算の記号と区別できないので使えません。`my_name` のように `_` でつなぎます。'
+explanation: |
+  変数の名前に使えるのは英字・数字・`_` で、数字から始めることはできません。
+  `-` や空白は使えないので、2 語以上は `total_price` のように `_` でつなぎます。

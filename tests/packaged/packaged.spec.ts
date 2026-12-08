@@ -1,6 +1,6 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { _electron as electron, expect, test } from '@playwright/test'
 
 /**
@@ -13,6 +13,14 @@ import { _electron as electron, expect, test } from '@playwright/test'
  */
 
 const EXECUTABLE = process.env['CODE_QUEST_EXECUTABLE']
+/** パッケージに入れた教材と同じもの（ビルドの前に npm run content で作る）からレッスンの数を数える */
+const LESSONS = Object.keys(
+  (
+    JSON.parse(
+      readFileSync(resolve(import.meta.dirname, '../../resources/content.json'), 'utf8')
+    ) as { lessons: object }
+  ).lessons
+).length
 
 test.skip(!EXECUTABLE, 'CODE_QUEST_EXECUTABLE が指定されていません')
 
@@ -41,7 +49,7 @@ test('パッケージ版：教材・Python・Java が動く', async () => {
     await page.getByLabel('名前（ニックネーム）').fill('テスト')
     await page.getByRole('button', { name: '学習をはじめる' }).click()
     await expect(page.getByRole('heading', { name: 'こんにちは、テストさん' })).toBeVisible()
-    await expect(page.getByText('0 / 9 レッスン')).toBeVisible()
+    await expect(page.getByText(`0 / ${LESSONS} レッスン`)).toBeVisible()
     const info = (await page.evaluate(() => window.codeQuest.invoke('app:getInfo'))) as {
       ok: boolean
       data: { isPackaged: boolean }

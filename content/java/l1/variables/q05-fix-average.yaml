@@ -1,0 +1,62 @@
+id: java.l1.variables.q-fix-average
+title: 平均のエラーを直そう
+type: fix
+lesson: java.l1.variables.casting
+difficulty: 2
+concepts: [java.types, java.compile-errors]
+estimatedMinutes: 5
+prompt: |
+  2 つの整数を 1 行ずつ入力して、平均を小数で表示するプログラムです。
+  コンパイルエラーになります。エラーメッセージを読んで直してください。
+
+  入力が `3` と `4` のとき：
+
+  ```output
+  平均: 3.5
+  ```
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          int a = Integer.parseInt(IO.readln());
+          int b = Integer.parseInt(IO.readln());
+          int average = (a + b) / 2.0;
+          IO.println("平均: " + average);
+      }
+    solution: |
+      void main() {
+          int a = Integer.parseInt(IO.readln());
+          int b = Integer.parseInt(IO.readln());
+          double average = (a + b) / 2.0;
+          IO.println("平均: " + average);
+      }
+tests:
+  - name: 3 と 4
+    stdin: |
+      3
+      4
+    expected: '平均: 3.5'
+  - name: 10 と 20
+    stdin: |
+      10
+      20
+    expected: '平均: 15.0'
+    hidden: true
+wrongAnswers:
+  - note: キャストして、小数点以下が消えている
+    files:
+      Main.java: |
+        void main() {
+            int a = Integer.parseInt(IO.readln());
+            int b = Integer.parseInt(IO.readln());
+            int average = (int) ((a + b) / 2.0);
+            IO.println("平均: " + average);
+        }
+explanation: |
+  `(a + b) / 2.0` は `double` の結果になるので、`int` の変数には入れられません
+  （「精度が失われる可能性があるdoubleからintへの変換」）。変数の型を `double` にします。
+
+  `(int)` でキャストするとコンパイルは通りますが、小数点以下が切り捨てられて `3` になってしまいます。
+hints:
+  - エラーメッセージは、どの型からどの型への変換だと言っていますか。
+  - 小数を入れたい変数の型は何でしたか。

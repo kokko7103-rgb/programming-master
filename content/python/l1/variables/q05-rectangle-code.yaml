@@ -1,0 +1,76 @@
+id: python.l1.variables.q-rectangle-code
+title: 長方形の面積と周りの長さ
+type: code
+lesson: python.l1.variables.input
+difficulty: 2
+concepts: [python.input, python.variables]
+estimatedMinutes: 6
+prompt: |
+  長方形の **横の長さ** と **縦の長さ** を 1 行ずつ入力します（どちらも整数、単位は cm）。
+  面積と周りの長さを、次の形で表示してください。
+
+  入力が `8` と `3` のとき：
+
+  ```output
+  面積: 24 cm2
+  周りの長さ: 22 cm
+  ```
+
+  > 「実行」で試すときは、エディタの下の「標準入力」の欄に `8` と `3` を 2 行で書いておきます。
+files:
+  - path: main.py
+    starter: |
+      width = int(input())
+      # 縦の長さを受け取ろう
+
+      # 面積と周りの長さを表示しよう
+    solution: |
+      width = int(input())
+      height = int(input())
+      print(f"面積: {width * height} cm2")
+      print(f"周りの長さ: {(width + height) * 2} cm")
+tests:
+  - name: 横 8・縦 3
+    stdin: |
+      8
+      3
+    expected: |
+      面積: 24 cm2
+      周りの長さ: 22 cm
+  - name: 横 5・縦 5
+    stdin: |
+      5
+      5
+    expected: |
+      面積: 25 cm2
+      周りの長さ: 20 cm
+    hidden: true
+  - name: 横 12・縦 7
+    stdin: |
+      12
+      7
+    expected: |
+      面積: 84 cm2
+      周りの長さ: 38 cm
+    hidden: true
+wrongAnswers:
+  - note: 入力を使わず、例の結果をそのまま表示している
+    files:
+      main.py: |
+        print("面積: 24 cm2")
+        print("周りの長さ: 22 cm")
+  - note: 周りの長さのかっこを忘れている
+    files:
+      main.py: |
+        width = int(input())
+        height = int(input())
+        print(f"面積: {width * height} cm2")
+        print(f"周りの長さ: {width + height * 2} cm")
+explanation: |
+  2 つの入力をそれぞれ `int()` で整数に変換して変数に入れます。面積は `横 × 縦`、周りの長さは `(横 + 縦) × 2` です。
+
+  `width + height * 2` と書くと、掛け算が先に計算されて `8 + 6 = 14` になってしまいます。足し算を先にしたいので、かっこで囲みます。
+hints:
+  - 縦の長さも `int(input())` で受け取ります。
+  - f 文字列の `{}` の中で計算できます。
+  - 周りの長さは「(横 + 縦) × 2」です。

@@ -1,0 +1,105 @@
+id: python.l2.conditions.q-ticket-code
+title: 映画のチケット代
+type: code
+lesson: python.l2.conditions.logic
+difficulty: 2
+concepts: [python.comparison, python.conditions]
+estimatedMinutes: 7
+prompt: |
+  年齢（整数）と、学生かどうか（`はい` か `いいえ`）を 1 行ずつ入力します。
+  次のルールでチケット代を決めて、`○○ 円` と表示してください。
+
+  - 12 歳以下：800 円
+  - 13 歳以上で学生：1200 円
+  - 60 歳以上：1100 円（学生でも 1100 円）
+  - それ以外：1800 円
+
+  入力が `20` と `はい` のとき：
+
+  ```output
+  1200 円
+  ```
+files:
+  - path: main.py
+    starter: |
+      age = int(input())
+      student = input()
+    solution: |
+      age = int(input())
+      student = input()
+      if age <= 12:
+          price = 800
+      elif age >= 60:
+          price = 1100
+      elif student == "はい":
+          price = 1200
+      else:
+          price = 1800
+      print(f"{price} 円")
+tests:
+  - name: 20 歳の学生
+    stdin: |
+      20
+      はい
+    expected: 1200 円
+  - name: 35 歳・学生ではない
+    stdin: |
+      35
+      いいえ
+    expected: 1800 円
+  - name: 10 歳
+    stdin: |
+      10
+      いいえ
+    expected: 800 円
+    hidden: true
+  - name: 65 歳の学生
+    stdin: |
+      65
+      はい
+    expected: 1100 円
+    hidden: true
+  - name: 12 歳の学生（境目）
+    stdin: |
+      12
+      はい
+    expected: 800 円
+    hidden: true
+wrongAnswers:
+  - note: 学生の判定を先にして、60 歳以上の学生が 1200 円になる
+    files:
+      main.py: |
+        age = int(input())
+        student = input()
+        if age <= 12:
+            price = 800
+        elif student == "はい":
+            price = 1200
+        elif age >= 60:
+            price = 1100
+        else:
+            price = 1800
+        print(f"{price} 円")
+  - note: 12 歳を子ども料金にしていない（< を使った）
+    files:
+      main.py: |
+        age = int(input())
+        student = input()
+        if age < 12:
+            price = 800
+        elif age >= 60:
+            price = 1100
+        elif student == "はい":
+            price = 1200
+        else:
+            price = 1800
+        print(f"{price} 円")
+explanation: |
+  ルールが重なるとき（60 歳以上の学生など）は、優先するルールを先に書きます。
+  「60 歳以上は学生でも 1100 円」なので、学生の判定より先に `age >= 60` を調べます。
+
+  `student == "はい" and age >= 13` と書いてもかまいませんが、`age <= 12` を先に調べていれば、
+  その後の `elif` に来たときには 13 歳以上であることが決まっています。
+hints:
+  - 条件が重なるときは、優先する条件を先に書きます。
+  - '「12 歳以下」は `<= 12` です。'

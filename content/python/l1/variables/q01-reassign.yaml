@@ -1,0 +1,28 @@
+id: python.l1.variables.q-reassign
+title: 変数の値を追いかける
+type: choice
+lesson: python.l1.variables.variables
+difficulty: 1
+concepts: [python.variables]
+estimatedMinutes: 2
+prompt: |
+  次のプログラムを実行すると、何が表示されますか。
+
+  ```python
+  score = 50
+  score = score + 30
+  score = score - 10
+  print(score)
+  ```
+choices:
+  - text: '`70`'
+    correct: true
+  - text: '`50`'
+    feedback: 2 行目と 3 行目で、`score` に新しい値が代入されています。最初の値のままではありません。
+  - text: '`score`'
+    feedback: '`score` は `"` で囲まれていないので、変数の中の値が表示されます。'
+  - text: '`80`'
+    feedback: 3 行目で 10 を引いているところまで追いかけましょう。
+explanation: |
+  1 行ずつ追いかけます。`score` は `50` → `50 + 30 = 80` → `80 - 10 = 70` と変わり、最後に `70` が表示されます。
+  `score = score + 30` は「今の `score` に 30 を足して、`score` に入れ直す」という意味です。

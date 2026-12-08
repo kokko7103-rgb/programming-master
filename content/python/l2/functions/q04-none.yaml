@@ -1,0 +1,30 @@
+id: python.l2.functions.q-none
+title: print と return の違い
+type: choice
+lesson: python.l2.functions.return
+difficulty: 2
+concepts: [python.return]
+estimatedMinutes: 3
+prompt: |
+  次のプログラムを実行すると、どのように表示されますか。
+
+  ```python
+  def double(n):
+      print(n * 2)
+
+  x = double(5)
+  print(x)
+  ```
+choices:
+  - text: '`10` と `None` の 2 行'
+    correct: true
+  - text: '`10` と `10` の 2 行'
+    feedback: '`double` には `return` がないので、戻り値は `None` です。`x` には `10` は入りません。'
+  - text: '`None` だけ'
+    feedback: '`double(5)` を呼び出したとき、関数の中の `print(n * 2)` で `10` が表示されます。'
+  - text: '`10` だけ'
+    feedback: '`print(x)` も実行されます。`x` に何が入っているかを考えましょう。'
+explanation: |
+  `x = double(5)` で関数が呼び出され、中の `print()` が `10` を表示します。
+  しかし `return` がないので、戻り値は `None` になり、`print(x)` は `None` を表示します。
+  値を使いたいときは `return n * 2` と書きます。

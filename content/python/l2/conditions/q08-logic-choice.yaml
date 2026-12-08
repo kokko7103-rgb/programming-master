@@ -1,0 +1,21 @@
+id: python.l2.conditions.q-logic-choice
+title: 条件の組み合わせ
+type: choice
+lesson: python.l2.conditions.logic
+difficulty: 2
+concepts: [python.comparison]
+estimatedMinutes: 3
+prompt: |
+  変数 `month` に月（1〜12 の整数）が入っています。
+  **夏（6・7・8 月）のときだけ** `True` になる条件をすべて選んでください。
+choices:
+  - text: '`month >= 6 and month <= 8`'
+    correct: true
+  - text: '`6 <= month <= 8`'
+    correct: true
+  - text: '`month >= 6 or month <= 8`'
+    feedback: '`or` はどちらか一方で `True` になります。どの月も「6 以上」か「8 以下」のどちらかに当てはまるので、いつも `True` です。'
+  - text: '`month == 6 or 7 or 8`'
+    feedback: '`or` の右側の `7` や `8` は比べられておらず、この条件はいつも `True` 扱いになります。`month == 6 or month == 7 or month == 8` と書きます。'
+explanation: |
+  「6 以上 **かつ** 8 以下」なので `and` を使います。Python では `6 <= month <= 8` とも書けます。

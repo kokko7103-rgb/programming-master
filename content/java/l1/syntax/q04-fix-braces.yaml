@@ -1,0 +1,52 @@
+id: java.l1.syntax.q-fix-braces
+title: コンパイルエラーを直そう（構文）
+type: fix
+lesson: java.l1.syntax.statements
+difficulty: 2
+concepts: [java.syntax, java.compile-errors]
+estimatedMinutes: 5
+prompt: |
+  次のプログラムはコンパイルできません。間違いが 2 つあります。エラーメッセージを読んで直してください。
+
+  ```output
+  ブロックの練習
+  25
+  ```
+files:
+  - path: Main.java
+    starter: |
+      public class Main {
+          public static void main(String[] args) {
+              system.out.println("ブロックの練習");
+              System.out.println(5 * 5);
+          }
+    solution: |
+      public class Main {
+          public static void main(String[] args) {
+              System.out.println("ブロックの練習");
+              System.out.println(5 * 5);
+          }
+      }
+tests:
+  - name: 2 行を表示する
+    expected: |
+      ブロックの練習
+      25
+wrongAnswers:
+  - note: '} だけ足した'
+    files:
+      Main.java: |
+        public class Main {
+            public static void main(String[] args) {
+                system.out.println("ブロックの練習");
+                System.out.println(5 * 5);
+            }
+        }
+explanation: |
+  1. クラスの `{` に対応する `}` がありません（「構文解析中にファイルの終わりに移りました」）。最後に `}` を足します。
+  2. `system` は小文字で始まっています。Java は大文字と小文字を区別するので、`System` と書きます。
+
+  `}` が足りないエラーを直すと、次のエラー（「パッケージsystemは存在しません」）が見えるようになります。
+hints:
+  - '`{` と `}` の数を数えてみましょう。'
+  - 3 行目と 4 行目を見比べてみましょう。

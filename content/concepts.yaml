@@ -19,6 +19,42 @@
   label: エラーの読み方
   description: エラーメッセージから原因の行と種類を読み取って直す
   lesson: python.l1.intro.errors
+- id: python.variables
+  label: 変数と代入
+  description: = で変数に値を代入し、名前で値を使う。値の入れ替え
+  lesson: python.l1.variables.variables
+- id: python.types
+  label: データ型と型変換
+  description: int・float・str・bool の違い。int() と str() で型をそろえる
+  lesson: python.l1.variables.types
+- id: python.input
+  label: 入力と f 文字列
+  description: input() で入力を受け取り、f 文字列で値を埋め込んで表示する
+  lesson: python.l1.variables.input
+- id: python.conditions
+  label: if・elif・else
+  description: 条件によって処理を分ける。インデントとブロック、条件を調べる順番
+  lesson: python.l2.conditions.if
+- id: python.comparison
+  label: 条件の組み合わせ
+  description: and・or・not で条件を組み合わせる。範囲の条件
+  lesson: python.l2.conditions.logic
+- id: python.for
+  label: for と range()
+  description: for と range() で決まった回数くり返す。合計・二重ループ
+  lesson: python.l2.loops.for-range
+- id: python.while
+  label: while と break
+  description: 条件が True の間くり返す。無限ループを避ける。break・continue
+  lesson: python.l2.loops.while
+- id: python.functions
+  label: 関数の定義と呼び出し
+  description: def で関数を作り、引数を渡して呼び出す。ローカル変数とデフォルト引数
+  lesson: python.l2.functions.def
+- id: python.return
+  label: 戻り値
+  description: return で結果を返す。print() との違い。戻り値を計算や条件に使う
+  lesson: python.l2.functions.return
 
 # ---- Java ----
 - id: java.println
@@ -37,6 +73,50 @@
   label: コンパイルエラー
   description: コンパイルエラーのメッセージから原因の行を見つけて直す
   lesson: java.l1.intro.errors
+- id: java.variables
+  label: 変数と型
+  description: 型を決めて変数を宣言する。int・double・String・boolean。+= と ++
+  lesson: java.l1.variables.variables
+- id: java.types
+  label: 型の変換
+  description: int と double の計算、キャスト、文字列と数の変換
+  lesson: java.l1.variables.casting
+- id: java.input
+  label: 入力
+  description: IO.readln() で入力を受け取り、Integer.parseInt() で数にする
+  lesson: java.l1.variables.input
+- id: java.conditions
+  label: if・else if・else
+  description: 比較演算子と if で処理を分ける。条件を調べる順番
+  lesson: java.l2.conditions.if
+- id: java.logic
+  label: 条件の組み合わせと文字列の比較
+  description: '&&・||・! で条件を組み合わせる。文字列は equals() で比べる'
+  lesson: java.l2.conditions.logic
+- id: java.switch
+  label: switch
+  description: 1 つの値に応じて処理を分ける。case・default・結果の代入
+  lesson: java.l2.conditions.switch
+- id: java.for
+  label: for 文
+  description: 初期化・条件・更新で決まった回数くり返す。合計・二重ループ
+  lesson: java.l2.loops.for
+- id: java.while
+  label: while と break・continue
+  description: 条件が true の間くり返す。無限ループを避ける。break・continue
+  lesson: java.l2.loops.while
+- id: java.arrays
+  label: 配列
+  description: 配列を作り、添字で要素を読み書きする。length と繰り返し、範囲外のエラー
+  lesson: java.l2.arrays.arrays
+- id: java.methods
+  label: メソッドの定義と呼び出し
+  description: 引数のあるメソッドを作って呼び出す。ローカル変数、値のコピー、オーバーロード
+  lesson: java.l2.methods.methods
+- id: java.return
+  label: 戻り値
+  description: 戻り値の型と return。すべての場合に値を返す。表示と返すことの使い分け
+  lesson: java.l2.methods.return
 
 # ---- HTML / CSS ----
 - id: css.html-structure

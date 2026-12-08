@@ -11,7 +11,6 @@
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import YAML from 'yaml'
 import type { z } from 'zod'
 import {
   AchievementsFileSchema,
@@ -29,6 +28,7 @@ import type {
   QuestionContent
 } from '../../src/shared/types'
 import type { ContentIssue } from './content-builder'
+import { parseContentYaml } from './yaml'
 
 export interface MetaContent {
   concepts: ConceptContent[]
@@ -54,7 +54,7 @@ async function readFileYaml(
     return undefined
   }
   try {
-    return YAML.parse(await readFile(path, 'utf8'))
+    return parseContentYaml(await readFile(path, 'utf8'))
   } catch (e) {
     issues.push({ file: name, message: `YAML として読めません: ${(e as Error).message}` })
     return undefined

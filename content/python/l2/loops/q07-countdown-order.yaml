@@ -1,0 +1,26 @@
+id: python.l2.loops.q-countdown-order
+title: カウントダウン
+type: order
+lesson: python.l2.loops.while
+difficulty: 1
+concepts: [python.while]
+estimatedMinutes: 3
+prompt: |
+  次のように表示するプログラムです。行を正しい順番に並べ替えてください。
+
+  ```output
+  3
+  2
+  1
+  発射！
+  ```
+language: python
+lines:
+  - n = 3
+  - 'while n > 0:'
+  - '    print(n)'
+  - '    n = n - 1'
+  - print("発射！")
+explanation: |
+  `n` が `0` より大きい間、`n` を表示してから 1 減らします。`n` が `0` になると条件が `False` になり、
+  繰り返しの外の `print("発射！")` が実行されます。

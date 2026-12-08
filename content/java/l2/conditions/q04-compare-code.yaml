@@ -1,0 +1,74 @@
+id: java.l2.conditions.q-compare-code
+title: どちらが大きい？
+type: code
+lesson: java.l2.conditions.if
+difficulty: 1
+concepts: [java.conditions, java.input]
+estimatedMinutes: 5
+prompt: |
+  2 つの整数 `a`・`b` を 1 行ずつ入力します。大きい方を次のように表示してください。
+
+  - `a` の方が大きいとき：`a の方が大きい`
+  - `b` の方が大きいとき：`b の方が大きい`
+  - 同じとき：`同じ`
+
+  入力が `3` と `8` のとき：
+
+  ```output
+  b の方が大きい
+  ```
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          int a = Integer.parseInt(IO.readln());
+          int b = Integer.parseInt(IO.readln());
+      }
+    solution: |
+      void main() {
+          int a = Integer.parseInt(IO.readln());
+          int b = Integer.parseInt(IO.readln());
+          if (a > b) {
+              IO.println("a の方が大きい");
+          } else if (a < b) {
+              IO.println("b の方が大きい");
+          } else {
+              IO.println("同じ");
+          }
+      }
+tests:
+  - name: 3 と 8
+    stdin: |
+      3
+      8
+    expected: b の方が大きい
+  - name: 10 と 2
+    stdin: |
+      10
+      2
+    expected: a の方が大きい
+    hidden: true
+  - name: 5 と 5
+    stdin: |
+      5
+      5
+    expected: 同じ
+    hidden: true
+wrongAnswers:
+  - note: 同じときを考えていない
+    files:
+      Main.java: |
+        void main() {
+            int a = Integer.parseInt(IO.readln());
+            int b = Integer.parseInt(IO.readln());
+            if (a > b) {
+                IO.println("a の方が大きい");
+            } else {
+                IO.println("b の方が大きい");
+            }
+        }
+explanation: |
+  比べた結果は「a が大きい」「b が大きい」「同じ」の 3 通りなので、`if`・`else if`・`else` で分けます。
+  2 通りしか書かないと、同じ数のときに間違った結果になります。
+hints:
+  - 結果は 3 通りあります。

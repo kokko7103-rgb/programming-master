@@ -1,0 +1,62 @@
+id: python.l2.functions.q-fahrenheit-code
+title: 温度を変換する関数
+type: code
+lesson: python.l2.functions.return
+difficulty: 1
+concepts: [python.return]
+estimatedMinutes: 5
+prompt: |
+  セ氏の温度 `c` を受け取り、カ氏の温度を **返す** 関数 `to_fahrenheit(c)` を作ってください。
+
+  カ氏 = セ氏 × 9 ÷ 5 + 32
+
+  たとえば `to_fahrenheit(100)` は `212.0` を返します。採点では、いろいろな値で関数を呼び出して、戻り値を確かめます。
+files:
+  - path: main.py
+    starter: |
+      def to_fahrenheit(c):
+          # カ氏の温度を返そう
+          pass
+
+      print(to_fahrenheit(100))
+    solution: |
+      def to_fahrenheit(c):
+          return c * 9 / 5 + 32
+
+      print(to_fahrenheit(100))
+tests:
+  - name: 100 ℃ は 212 ℉
+    expr: to_fahrenheit(100)
+    expected: '212.0'
+  - name: 0 ℃ は 32 ℉
+    expr: to_fahrenheit(0)
+    expected: '32.0'
+  - name: -40 ℃ は -40 ℉
+    expr: to_fahrenheit(-40)
+    expected: '-40.0'
+    hidden: true
+  - name: 36.5 ℃
+    expr: to_fahrenheit(36.5)
+    expected: '97.7'
+    hidden: true
+wrongAnswers:
+  - note: return ではなく print で表示している
+    files:
+      main.py: |
+        def to_fahrenheit(c):
+            print(c * 9 / 5 + 32)
+
+        to_fahrenheit(100)
+  - note: 32 を足す前にかっこで囲んでいる
+    files:
+      main.py: |
+        def to_fahrenheit(c):
+            return c * 9 / (5 + 32)
+explanation: |
+  `return c * 9 / 5 + 32` で計算結果を返します。掛け算・割り算が先に計算されるので、かっこは要りません。
+
+  `print()` で表示するだけでは、呼び出した側に値が戻りません（戻り値は `None`）。
+  `pass` は「何もしない」という意味の文で、中身がまだない関数を仮に作るときに使います。
+hints:
+  - 関数の中で `return 式` と書きます。
+  - '`pass` の行は消してかまいません。'

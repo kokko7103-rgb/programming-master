@@ -1,0 +1,62 @@
+id: python.l2.loops.q-fix-loop
+title: 合計のプログラムを直そう
+type: fix
+lesson: python.l2.loops.for-range
+difficulty: 2
+concepts: [python.for]
+estimatedMinutes: 5
+prompt: |
+  整数 `n` を入力して、1 から `n` までの合計を **1 行だけ** 表示するプログラムです。
+  エラーにはなりませんが、結果がおかしくなります。間違いが 2 つあるので直してください。
+
+  入力が `5` のとき：
+
+  ```output
+  15
+  ```
+files:
+  - path: main.py
+    starter: |
+      n = int(input())
+      total = 0
+      for i in range(1, n):
+          total = total + i
+          print(total)
+    solution: |
+      n = int(input())
+      total = 0
+      for i in range(1, n + 1):
+          total = total + i
+      print(total)
+tests:
+  - name: 1 から 5 まで
+    stdin: '5'
+    expected: '15'
+  - name: 1 から 10 まで
+    stdin: '10'
+    expected: '55'
+    hidden: true
+wrongAnswers:
+  - note: range だけ直して、合計を毎回表示している
+    files:
+      main.py: |
+        n = int(input())
+        total = 0
+        for i in range(1, n + 1):
+            total = total + i
+            print(total)
+  - note: インデントだけ直して、n を足していない
+    files:
+      main.py: |
+        n = int(input())
+        total = 0
+        for i in range(1, n):
+            total = total + i
+        print(total)
+explanation: |
+  1. `range(1, n)` は `n` を含まないので、1 から `n` までにするには `range(1, n + 1)` と書きます。
+  2. `print(total)` が `for` のブロックの中（インデントあり）にあるので、繰り返すたびに表示されます。
+     インデントを外して、繰り返しが終わった後に 1 回だけ表示します。
+hints:
+  - 入力が 5 のとき、どんな結果が表示されるか実行してみましょう。
+  - '`print(total)` のインデントの深さに注目しましょう。'

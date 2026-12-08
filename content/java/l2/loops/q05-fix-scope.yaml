@@ -1,0 +1,72 @@
+id: java.l2.loops.q-fix-scope
+title: 合計のプログラムを直そう
+type: fix
+lesson: java.l2.loops.for
+difficulty: 2
+concepts: [java.for, java.compile-errors]
+estimatedMinutes: 6
+prompt: |
+  1 行目に個数 `n`、続く `n` 行に整数を入力して、その合計を表示するプログラムです。
+  コンパイルエラーになります。エラーメッセージを読んで、原因を考えて直してください。
+
+  入力が `3`・`10`・`20`・`5` のとき：
+
+  ```output
+  合計: 35
+  ```
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+          for (int i = 0; i < n; i++) {
+              int total = 0;
+              total += Integer.parseInt(IO.readln());
+          }
+          IO.println("合計: " + total);
+      }
+    solution: |
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+          int total = 0;
+          for (int i = 0; i < n; i++) {
+              total += Integer.parseInt(IO.readln());
+          }
+          IO.println("合計: " + total);
+      }
+tests:
+  - name: 3 個の合計
+    stdin: |
+      3
+      10
+      20
+      5
+    expected: '合計: 35'
+  - name: 1 個だけ
+    stdin: |
+      1
+      7
+    expected: '合計: 7'
+    hidden: true
+wrongAnswers:
+  - note: 繰り返しの中で毎回 0 に戻していて、最後の数しか残らない
+    files:
+      Main.java: |
+        void main() {
+            int n = Integer.parseInt(IO.readln());
+            int total = 0;
+            for (int i = 0; i < n; i++) {
+                total = 0;
+                total += Integer.parseInt(IO.readln());
+            }
+            IO.println("合計: " + total);
+        }
+explanation: |
+  `total` を `for` のブロックの中で宣言しているので、`total` はそのブロックの中だけで使える変数（[[ローカル変数]]）です。
+  ブロックの外の `IO.println` からは見えないので、「シンボルを見つけられません」になります。
+
+  また、ブロックの中で `int total = 0;` とすると、繰り返すたびに `0` に戻ってしまいます。
+  `int total = 0;` を `for` の前に移すと、両方の問題が解決します。
+hints:
+  - エラーメッセージは「total が見つからない」と言っています。
+  - 変数は、宣言したブロックの中でしか使えません。

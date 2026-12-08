@@ -1,0 +1,134 @@
+id: java.l2.methods.q-array-methods-code
+title: 配列を受け取るメソッド
+type: code
+lesson: java.l2.methods.overload-scope
+difficulty: 3
+concepts: [java.methods, java.arrays, java.return]
+estimatedMinutes: 10
+prompt: |
+  整数の配列を受け取り、いちばん大きい値を返すメソッド `maxOf` と、平均（小数）を返すメソッド `average` を完成させてください。
+  `main` は変えなくてかまいません。
+
+  入力が `4`・`60`・`80`・`70`・`90` のとき：
+
+  ```output
+  最大: 90
+  平均: 75.0
+  ```
+files:
+  - path: Main.java
+    starter: |
+      int maxOf(int[] values) {
+          return 0;
+      }
+
+      double average(int[] values) {
+          return 0;
+      }
+
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+          int[] values = new int[n];
+          for (int i = 0; i < n; i++) {
+              values[i] = Integer.parseInt(IO.readln());
+          }
+          IO.println("最大: " + maxOf(values));
+          IO.println("平均: " + average(values));
+      }
+    solution: |
+      int maxOf(int[] values) {
+          int max = values[0];
+          for (int v : values) {
+              if (v > max) {
+                  max = v;
+              }
+          }
+          return max;
+      }
+
+      double average(int[] values) {
+          int total = 0;
+          for (int v : values) {
+              total += v;
+          }
+          return (double) total / values.length;
+      }
+
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+          int[] values = new int[n];
+          for (int i = 0; i < n; i++) {
+              values[i] = Integer.parseInt(IO.readln());
+          }
+          IO.println("最大: " + maxOf(values));
+          IO.println("平均: " + average(values));
+      }
+tests:
+  - name: 4 個
+    stdin: |
+      4
+      60
+      80
+      70
+      90
+    expected: |
+      最大: 90
+      平均: 75.0
+  - name: マイナスの数だけ
+    stdin: |
+      3
+      -8
+      -2
+      -5
+    expected: |
+      最大: -2
+      平均: -5.0
+    hidden: true
+  - name: 平均が小数になる
+    stdin: |
+      2
+      3
+      4
+    expected: |
+      最大: 4
+      平均: 3.5
+    hidden: true
+wrongAnswers:
+  - note: 最大を 0 から始めていて、マイナスの数だけのときに間違える
+    files:
+      Main.java: |
+        int maxOf(int[] values) {
+            int max = 0;
+            for (int v : values) {
+                if (v > max) {
+                    max = v;
+                }
+            }
+            return max;
+        }
+
+        double average(int[] values) {
+            int total = 0;
+            for (int v : values) {
+                total += v;
+            }
+            return (double) total / values.length;
+        }
+
+        void main() {
+            int n = Integer.parseInt(IO.readln());
+            int[] values = new int[n];
+            for (int i = 0; i < n; i++) {
+                values[i] = Integer.parseInt(IO.readln());
+            }
+            IO.println("最大: " + maxOf(values));
+            IO.println("平均: " + average(values));
+        }
+explanation: |
+  配列も引数で受け取れます。型は `int[]` です。
+
+  最大は、最初の要素 `values[0]` から始めます。`0` から始めると、全部マイナスの数のときに `0` が返ってしまいます。
+  平均は、合計を `(double)` でキャストしてから要素の数 `values.length` で割ります。
+hints:
+  - '配列の繰り返しには、拡張 for 文 `for (int v : values)` が便利です。'
+  - 最大の初めの値は `values[0]` にします。

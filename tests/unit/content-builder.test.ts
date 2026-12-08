@@ -188,6 +188,59 @@ describe('教材の検証', () => {
     const { issues } = await buildContent(dir)
     expect(issues.some((i) => i.message.startsWith('estimatedMinutes'))).toBe(true)
   })
+
+  it('frontmatter が YAML として読めないときは、止まらずに指摘する', async () => {
+    const dir = fixture({
+      'python/l1/intro/01-sample.md': validLesson().replace(
+        'estimatedMinutes: 5',
+        'estimatedMinutes: 5\nnotes:\n  - { と } の対応'
+      )
+    })
+    const { bundle, issues } = await buildContent(dir)
+    expect(bundle).toBeNull()
+    expect(issues.some((i) => i.message.startsWith('frontmatter を YAML として読めません'))).toBe(
+      true
+    )
+  })
+
+  it('値の先頭の & や ! は YAML の記号として読まれて文字が消えるので、引用符を求める', async () => {
+    const dir = fixture({
+      'python/l1/intro/01-sample.md': validLesson().replace(
+        'estimatedMinutes: 5',
+        'estimatedMinutes: 5\nnotes:\n  - && と || で組み合わせる\n  - ! で反対にする'
+      )
+    })
+    const { bundle, issues } = await buildContent(dir)
+    expect(bundle).toBeNull()
+    const message = issues.find((i) => i.file.endsWith('01-sample.md'))?.message ?? ''
+    expect(message).toContain('「&&」')
+    expect(message).toContain('「!」')
+    expect(message).toContain('引用符で囲んでください')
+  })
+
+  it('引用符で囲めば & や ! で始まる値も使える', async () => {
+    const dir = fixture({
+      'python/l1/intro/01-sample.md': validLesson().replace(
+        'theme: テスト用',
+        "theme: '&& と || で組み合わせる'"
+      )
+    })
+    const { bundle, issues } = await buildContent(dir)
+    expect(issues).toEqual([])
+    expect(Object.values(bundle!.lessons)[0]?.theme).toBe('&& と || で組み合わせる')
+  })
+
+  it('course.yaml が YAML として読めないときも、止まらずに指摘する', async () => {
+    const dir = fixture({})
+    writeFileSync(join(dir, 'python/course.yaml'), 'title: [閉じていない')
+    const { bundle, issues } = await buildContent(dir)
+    expect(bundle).toBeNull()
+    expect(
+      issues.some(
+        (i) => i.file === 'python/course.yaml' && i.message.startsWith('YAML として読めません')
+      )
+    ).toBe(true)
+  })
 })
 
 describe('概念・実績・ミッションの検証（Phase 3）', () => {

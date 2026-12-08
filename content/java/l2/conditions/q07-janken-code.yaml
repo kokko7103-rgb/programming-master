@@ -1,0 +1,97 @@
+id: java.l2.conditions.q-janken-code
+title: じゃんけんの勝ち負け
+type: code
+lesson: java.l2.conditions.logic
+difficulty: 3
+concepts: [java.logic, java.conditions]
+estimatedMinutes: 10
+prompt: |
+  A さんと B さんの手（`グー`・`チョキ`・`パー` のどれか）を 1 行ずつ入力します。
+  結果を `あいこ`・`A の勝ち`・`B の勝ち` のどれかで表示してください。
+
+  入力が `パー` と `グー` のとき：
+
+  ```output
+  A の勝ち
+  ```
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          String a = IO.readln();
+          String b = IO.readln();
+      }
+    solution: |
+      void main() {
+          String a = IO.readln();
+          String b = IO.readln();
+          if (a.equals(b)) {
+              IO.println("あいこ");
+          } else if ((a.equals("グー") && b.equals("チョキ"))
+                  || (a.equals("チョキ") && b.equals("パー"))
+                  || (a.equals("パー") && b.equals("グー"))) {
+              IO.println("A の勝ち");
+          } else {
+              IO.println("B の勝ち");
+          }
+      }
+tests:
+  - name: パーとグー
+    stdin: |
+      パー
+      グー
+    expected: A の勝ち
+  - name: グーとグー
+    stdin: |
+      グー
+      グー
+    expected: あいこ
+  - name: チョキとグー
+    stdin: |
+      チョキ
+      グー
+    expected: B の勝ち
+    hidden: true
+  - name: グーとチョキ
+    stdin: |
+      グー
+      チョキ
+    expected: A の勝ち
+    hidden: true
+  - name: パーとチョキ
+    stdin: |
+      パー
+      チョキ
+    expected: B の勝ち
+    hidden: true
+  - name: チョキとパー
+    stdin: |
+      チョキ
+      パー
+    expected: A の勝ち
+    hidden: true
+wrongAnswers:
+  - note: A が勝つ組み合わせを 1 つ書き忘れている
+    files:
+      Main.java: |
+        void main() {
+            String a = IO.readln();
+            String b = IO.readln();
+            if (a.equals(b)) {
+                IO.println("あいこ");
+            } else if ((a.equals("グー") && b.equals("チョキ"))
+                    || (a.equals("パー") && b.equals("グー"))) {
+                IO.println("A の勝ち");
+            } else {
+                IO.println("B の勝ち");
+            }
+        }
+explanation: |
+  まず同じ手なら「あいこ」です。違う手のとき、A が勝つ組み合わせは 3 通り（グーとチョキ、チョキとパー、パーとグー）だけなので、
+  それを `||` でまとめて調べます。それ以外は B の勝ちです。
+
+  1 つの組み合わせは「A がグー **かつ** B がチョキ」なので `&&`、3 つの組み合わせは「どれか 1 つ」なので `||` を使います。
+  長い条件は、`||` の前で改行すると読みやすくなります。
+hints:
+  - 最初に、2 人の手が同じかどうかを `equals()` で調べます。
+  - A が勝つのは 3 通りです。それ以外はすべて B の勝ちです。

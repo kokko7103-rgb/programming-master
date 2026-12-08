@@ -1,0 +1,31 @@
+id: java.l2.conditions.q-if-fill
+title: if の穴埋め
+type: fill
+lesson: java.l2.conditions.if
+difficulty: 1
+concepts: [java.conditions]
+estimatedMinutes: 3
+prompt: |
+  入力された整数が正なら `プラス`、0 なら `ゼロ`、負なら `マイナス` と表示するプログラムです。
+  空欄に入るコードを書いてください。
+language: java
+code: |
+  void main() {
+      int n = Integer.parseInt(IO.readln());
+      if (n > 0) {
+          IO.println("プラス");
+      } ___1___ (n ___2___ 0) {
+          IO.println("ゼロ");
+      } ___3___ {
+          IO.println("マイナス");
+      }
+  }
+ignoreQuoteStyle: false
+blanks:
+  - answers: [else if]
+    width: 8
+  - answers: ['==']
+    width: 3
+  - answers: [else]
+explanation: |
+  2 つ目の条件は `else if`、どれにも当てはまらないときは `else` です。等しいかどうかは `==` で比べます。

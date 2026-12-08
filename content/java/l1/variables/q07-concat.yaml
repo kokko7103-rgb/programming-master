@@ -1,0 +1,30 @@
+id: java.l1.variables.q-concat
+title: 文字列と数のつながり方
+type: choice
+lesson: java.l1.variables.casting
+difficulty: 2
+concepts: [java.types]
+estimatedMinutes: 3
+prompt: |
+  次のプログラムを実行すると、何が表示されますか。
+
+  ```java
+  void main() {
+      String text = "10";
+      int n = Integer.parseInt(text);
+      IO.println(text + 5);
+      IO.println(n + 5);
+  }
+  ```
+choices:
+  - text: '`105` と `15` の 2 行'
+    correct: true
+  - text: '`15` と `15` の 2 行'
+    feedback: '`text` は文字列の `"10"` のままです。文字列と数の `+` は連結になります。'
+  - text: '`105` と `105` の 2 行'
+    feedback: '`n` は `Integer.parseInt()` で変換した整数なので、`n + 5` は足し算です。'
+  - text: コンパイルエラーになる
+    feedback: 文字列と数は `+` でつなげます。Python と違って、Java ではエラーになりません。
+explanation: |
+  `text + 5` は文字列と数の `+` なので、数が文字列に変換されてつながり `105` になります。
+  `n` は整数の `10` なので、`n + 5` は足し算で `15` になります。

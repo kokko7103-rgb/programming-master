@@ -1,0 +1,49 @@
+id: python.l1.variables.q-fix-type-error
+title: TypeError を直そう
+type: fix
+lesson: python.l1.variables.types
+difficulty: 2
+concepts: [python.types, python.errors]
+estimatedMinutes: 5
+prompt: |
+  入力した個数の分だけ、1 個 80 円のあめを買ったときの代金を表示するプログラムです。
+  実行すると `TypeError` になります。エラーメッセージを読んで直してください。
+
+  入力が `6` のとき：
+
+  ```output
+  あめ 6 個で 480 円です
+  ```
+files:
+  - path: main.py
+    starter: |
+      count = input()
+      price = count * 80
+      print("あめ " + count + " 個で " + price + " 円です")
+    solution: |
+      count = int(input())
+      price = count * 80
+      print(f"あめ {count} 個で {price} 円です")
+tests:
+  - name: 6 個
+    stdin: '6'
+    expected: あめ 6 個で 480 円です
+  - name: 15 個
+    stdin: '15'
+    expected: あめ 15 個で 1200 円です
+    hidden: true
+wrongAnswers:
+  - note: 入力を整数に変換していない（文字列の繰り返しになる）
+    files:
+      main.py: |
+        count = input()
+        price = count * 80
+        print(f"あめ {count} 個で {price} 円です")
+explanation: |
+  間違いは 2 つあります。
+
+  1. `input()` の結果は文字列なので、`count * 80` は「文字列を 80 回繰り返す」計算になってしまいます。`int(input())` で整数にします。
+  2. 文字列と整数は `+` でつなげません（`TypeError: can only concatenate str (not "int") to str`）。f 文字列を使うか、`str(price)` のように文字列に変換します。
+hints:
+  - エラーメッセージの最後の行に、何と何をつなごうとしたかが書いてあります。
+  - '`input()` の結果の型は何でしょうか。'

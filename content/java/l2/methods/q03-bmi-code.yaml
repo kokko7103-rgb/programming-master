@@ -1,0 +1,83 @@
+id: java.l2.methods.q-bmi-code
+title: BMI を計算するメソッド
+type: code
+lesson: java.l2.methods.return
+difficulty: 2
+concepts: [java.return, java.types]
+estimatedMinutes: 7
+prompt: |
+  身長（cm）と体重（kg）を受け取り、BMI を返すメソッド `bmi` を完成させてください。
+
+  BMI = 体重 ÷（身長 m × 身長 m）。身長 m は、身長 cm を 100.0 で割って求めます。
+
+  `main` は、入力された身長と体重で `bmi` を呼び出し、小数点以下 1 桁で表示します（`main` は変えなくてかまいません）。
+
+  入力が `160` と `50` のとき：
+
+  ```output
+  BMI: 19.5
+  ```
+files:
+  - path: Main.java
+    starter: |
+      double bmi(int heightCm, int weightKg) {
+          // BMI を計算して返そう
+          return 0;
+      }
+
+      void main() {
+          int height = Integer.parseInt(IO.readln());
+          int weight = Integer.parseInt(IO.readln());
+          IO.println("BMI: " + String.format("%.1f", bmi(height, weight)));
+      }
+    solution: |
+      double bmi(int heightCm, int weightKg) {
+          double m = heightCm / 100.0;
+          return weightKg / (m * m);
+      }
+
+      void main() {
+          int height = Integer.parseInt(IO.readln());
+          int weight = Integer.parseInt(IO.readln());
+          IO.println("BMI: " + String.format("%.1f", bmi(height, weight)));
+      }
+tests:
+  - name: 160 cm・50 kg
+    stdin: |
+      160
+      50
+    expected: 'BMI: 19.5'
+  - name: 175 cm・70 kg
+    stdin: |
+      175
+      70
+    expected: 'BMI: 22.9'
+    hidden: true
+  - name: 150 cm・60 kg
+    stdin: |
+      150
+      60
+    expected: 'BMI: 26.7'
+    hidden: true
+wrongAnswers:
+  - note: 100 で割って、整数の割り算になっている
+    files:
+      Main.java: |
+        double bmi(int heightCm, int weightKg) {
+            double m = heightCm / 100;
+            return weightKg / (m * m);
+        }
+
+        void main() {
+            int height = Integer.parseInt(IO.readln());
+            int weight = Integer.parseInt(IO.readln());
+            IO.println("BMI: " + String.format("%.1f", bmi(height, weight)));
+        }
+explanation: |
+  `heightCm / 100` は整数どうしの割り算なので、160 cm が `1`（m）になってしまいます。`100.0` で割って `1.6` にします。
+
+  計算はメソッドの中で行い、結果を `return` で返します。表示の形をそろえるのは `main` の役割です。
+  このように「計算する」と「表示する」を分けておくと、`bmi` をほかの場面でも使い回せます。
+hints:
+  - 身長 m は `heightCm / 100.0` です。
+  - '`return` の後ろに、BMI の式を書きます。'

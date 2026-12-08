@@ -1,0 +1,35 @@
+id: java.l2.loops.q-break-continue
+title: break と continue
+type: choice
+lesson: java.l2.loops.while
+difficulty: 2
+concepts: [java.while]
+estimatedMinutes: 3
+prompt: |
+  次のプログラムを実行すると、何が表示されますか。
+
+  ```java
+  void main() {
+      for (int i = 1; i <= 6; i++) {
+          if (i == 2) {
+              continue;
+          }
+          if (i == 5) {
+              break;
+          }
+          IO.print(i + " ");
+      }
+  }
+  ```
+choices:
+  - text: '`1 3 4`'
+    correct: true
+  - text: '`1 3 4 6`'
+    feedback: '`i` が `5` のときに `break` で繰り返し全体が終わるので、`6` は表示されません。'
+  - text: '`1`'
+    feedback: '`continue` は繰り返しを終えるのではなく、その回の残りを飛ばして次の回に進みます。'
+  - text: '`1 2 3 4`'
+    feedback: '`i` が `2` のときは `continue` で表示が飛ばされます。'
+explanation: |
+  `i` が `2` のときは `continue` でその回の表示を飛ばし、`i` が `5` のときは `break` で繰り返しを終えます。
+  表示されるのは `1`・`3`・`4` です。

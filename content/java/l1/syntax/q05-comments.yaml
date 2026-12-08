@@ -1,0 +1,30 @@
+id: java.l1.syntax.q-comments
+title: コメントはどこまで？
+type: choice
+lesson: java.l1.syntax.statements
+difficulty: 2
+concepts: [java.syntax]
+estimatedMinutes: 3
+prompt: |
+  次のプログラムを実行すると、何行表示されますか。
+
+  ```java
+  void main() {
+      IO.println("A");  // IO.println("B");
+      /* IO.println("C");
+      IO.println("D"); */
+      IO.println("E");  IO.println("F");
+  }
+  ```
+choices:
+  - text: 3 行（A・E・F）
+    correct: true
+  - text: 2 行（A・E）
+    feedback: 5 行目は `;` で区切られた 2 つの文なので、`E` と `F` の両方が表示されます。
+  - text: 4 行（A・B・E・F）
+    feedback: '`//` から行の終わりまではコメントなので、`IO.println("B");` は実行されません。'
+  - text: 4 行（A・D・E・F）
+    feedback: '`/*` から `*/` までは、複数行にまたがってすべてコメントです。'
+explanation: |
+  `//` から行の終わりまで（B）と、`/*` から `*/` まで（C と D）がコメントです。
+  5 行目は `;` で区切られた 2 つの文なので、A・E・F の 3 行が表示されます。

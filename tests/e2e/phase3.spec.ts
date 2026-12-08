@@ -16,6 +16,10 @@ import {
 
 const ROOT = resolve(import.meta.dirname, '../..')
 const SHOTS = process.env['E2E_SCREENSHOT_DIR']
+const LESSONS = Object.keys(
+  (JSON.parse(readFileSync(join(ROOT, 'resources/content.json'), 'utf8')) as { lessons: object })
+    .lessons
+).length
 let userData: string
 let work: string
 
@@ -144,7 +148,7 @@ test('レッスン完了で経験値と実績 → 学習進捗・実績の画面
   // 2 つ目のプロフィールができ、学習データも引き継がれている
   await expect(page.getByRole('listitem').filter({ hasText: 'はなこ' })).toHaveCount(2)
   await nav.getByRole('link', { name: 'ホーム' }).click()
-  await expect(page.getByText('1 / 9 レッスン')).toBeVisible()
+  await expect(page.getByText(`1 / ${LESSONS} レッスン`)).toBeVisible()
 
   // ---- 壊れたファイルは読み込まない ----
   await app.evaluate(

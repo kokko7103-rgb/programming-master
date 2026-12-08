@@ -1,0 +1,127 @@
+id: java.l2.methods.q-prime-code
+title: 素数を判定するメソッド
+type: code
+lesson: java.l2.methods.return
+difficulty: 3
+concepts: [java.return, java.for]
+estimatedMinutes: 10
+prompt: |
+  整数 `n`（1 以上）が素数なら `true`、そうでなければ `false` を返すメソッド `isPrime` を完成させてください。
+
+  素数とは、1 と自分自身以外では割り切れない、2 以上の整数です（2・3・5・7・11 …）。1 は素数ではありません。
+
+  入力が `13` のとき：
+
+  ```output
+  13 は素数です
+  ```
+files:
+  - path: Main.java
+    starter: |
+      boolean isPrime(int n) {
+          // 素数なら true を返そう
+          return false;
+      }
+
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+          if (isPrime(n)) {
+              IO.println(n + " は素数です");
+          } else {
+              IO.println(n + " は素数ではありません");
+          }
+      }
+    solution: |
+      boolean isPrime(int n) {
+          if (n < 2) {
+              return false;
+          }
+          for (int i = 2; i < n; i++) {
+              if (n % i == 0) {
+                  return false;
+              }
+          }
+          return true;
+      }
+
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+          if (isPrime(n)) {
+              IO.println(n + " は素数です");
+          } else {
+              IO.println(n + " は素数ではありません");
+          }
+      }
+tests:
+  - name: 13 は素数
+    stdin: '13'
+    expected: 13 は素数です
+  - name: 12 は素数ではない
+    stdin: '12'
+    expected: 12 は素数ではありません
+  - name: 1 は素数ではない
+    stdin: '1'
+    expected: 1 は素数ではありません
+    hidden: true
+  - name: 2 は素数
+    stdin: '2'
+    expected: 2 は素数です
+    hidden: true
+  - name: 91 は素数ではない（7 × 13）
+    stdin: '91'
+    expected: 91 は素数ではありません
+    hidden: true
+  - name: 97 は素数
+    stdin: '97'
+    expected: 97 は素数です
+    hidden: true
+wrongAnswers:
+  - note: 1 を素数にしてしまう
+    files:
+      Main.java: |
+        boolean isPrime(int n) {
+            for (int i = 2; i < n; i++) {
+                if (n % i == 0) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        void main() {
+            int n = Integer.parseInt(IO.readln());
+            if (isPrime(n)) {
+                IO.println(n + " は素数です");
+            } else {
+                IO.println(n + " は素数ではありません");
+            }
+        }
+  - note: 2 と 3 で割れるかしか調べていない
+    files:
+      Main.java: |
+        boolean isPrime(int n) {
+            if (n < 2) {
+                return false;
+            }
+            return n == 2 || n == 3 || (n % 2 != 0 && n % 3 != 0);
+        }
+
+        void main() {
+            int n = Integer.parseInt(IO.readln());
+            if (isPrime(n)) {
+                IO.println(n + " は素数です");
+            } else {
+                IO.println(n + " は素数ではありません");
+            }
+        }
+explanation: |
+  2 から `n - 1` までの数で順に割ってみて、1 つでも割り切れたら、その場で `return false` します。
+  最後まで割り切れなければ、繰り返しの後の `return true` に来ます。`return` でメソッドが終わることを利用した書き方です。
+
+  2 未満（1 以下）は素数ではないので、最初に `false` を返しておきます。
+
+  > 割ってみる数は、`i * i <= n` の間だけで十分です（`n` が割り切れるなら、√n 以下の約数が必ずあるため）。
+hints:
+  - 1 は素数ではありません。最初に処理しましょう。
+  - '`for` で 2 から `n - 1` まで割ってみて、割り切れたら `return false` します。'
+  - 最後まで割り切れなかったら `true` を返します。

@@ -1,0 +1,30 @@
+id: python.l2.loops.q-while-count
+title: while は何回くり返す？
+type: choice
+lesson: python.l2.loops.while
+difficulty: 2
+concepts: [python.while]
+estimatedMinutes: 3
+prompt: |
+  次のプログラムを実行すると、最後の行に何が表示されますか。
+
+  ```python
+  n = 100
+  count = 0
+  while n > 10:
+      n = n // 2
+      count = count + 1
+  print(n, count)
+  ```
+choices:
+  - text: '`6 4`'
+    correct: true
+  - text: '`12 3`'
+    feedback: '`12 > 10` はまだ `True` なので、もう 1 回繰り返します。'
+  - text: '`10 4`'
+    feedback: '`n` は `100 → 50 → 25 → 12 → 6` と変わります。ちょうど 10 にはなりません。'
+  - text: 無限ループになる
+    feedback: '`n` は毎回半分になっていくので、いつか 10 以下になって終わります。'
+explanation: |
+  `n` は `100 → 50 → 25 → 12 → 6` と変わり、4 回目の後に `6 > 10` が `False` になって終わります。
+  `25 // 2` は `12`（小数点以下は切り捨て）です。

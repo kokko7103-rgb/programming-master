@@ -1,0 +1,27 @@
+id: python.l1.variables.q-swap-order
+title: 変数の値を入れ替える
+type: order
+lesson: python.l1.variables.variables
+difficulty: 2
+concepts: [python.variables]
+estimatedMinutes: 3
+prompt: |
+  変数 `a` と `b` の値を入れ替えて、次のように表示するプログラムです。
+  行を正しい順番に並べ替えてください。
+
+  ```output
+  a = 10 b = 3
+  ```
+language: python
+lines:
+  - a = 3
+  - b = 10
+  - tmp = a
+  - a = b
+  - b = tmp
+  - print("a =", a, "b =", b)
+explanation: |
+  `a = b` をいきなり書くと、`a` に入っていた `3` が消えてしまいます。
+  先に `tmp = a` で `a` の値を別の変数にしまっておき、`a = b` のあとで `b = tmp` と戻します。
+
+  > Python では `a, b = b, a` と 1 行で入れ替えることもできます。

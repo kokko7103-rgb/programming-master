@@ -1,0 +1,57 @@
+id: java.l2.arrays.q-fix-bounds
+title: 範囲外のエラーを直そう
+type: fix
+lesson: java.l2.arrays.array-loops
+difficulty: 2
+concepts: [java.arrays]
+estimatedMinutes: 5
+prompt: |
+  配列の要素の合計を表示するプログラムです。実行すると `ArrayIndexOutOfBoundsException` になります。
+  エラーメッセージを読んで直してください。
+
+  ```output
+  合計: 150
+  ```
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          int[] values = {10, 20, 30, 40, 50};
+          int total = 0;
+          for (int i = 0; i <= values.length; i++) {
+              total += values[i];
+          }
+          IO.println("合計: " + total);
+      }
+    solution: |
+      void main() {
+          int[] values = {10, 20, 30, 40, 50};
+          int total = 0;
+          for (int i = 0; i < values.length; i++) {
+              total += values[i];
+          }
+          IO.println("合計: " + total);
+      }
+tests:
+  - name: 合計を表示する
+    expected: '合計: 150'
+wrongAnswers:
+  - note: 1 から始めて、最初の要素を足していない
+    files:
+      Main.java: |
+        void main() {
+            int[] values = {10, 20, 30, 40, 50};
+            int total = 0;
+            for (int i = 1; i < values.length; i++) {
+                total += values[i];
+            }
+            IO.println("合計: " + total);
+        }
+explanation: |
+  `values.length` は `5` で、添字は `0〜4` です。条件が `i <= values.length` だと、`i` が `5` のときも繰り返して
+  `values[5]` を読もうとし、`Index 5 out of bounds for length 5` になります。条件は `i < values.length` にします。
+
+  拡張 for 文 `for (int v : values)` を使えば、添字の範囲を気にせずに書けます。
+hints:
+  - エラーメッセージの `Index 5` は、何番の添字を使おうとしたかを表しています。
+  - 長さ 5 の配列の、最後の添字は何でしょうか。

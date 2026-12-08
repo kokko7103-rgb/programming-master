@@ -1,0 +1,77 @@
+id: java.l2.methods.q-fix-missing-return
+title: return のエラーを直そう
+type: fix
+lesson: java.l2.methods.return
+difficulty: 2
+concepts: [java.return, java.compile-errors]
+estimatedMinutes: 5
+prompt: |
+  整数の符号を `プラス`・`マイナス`・`ゼロ` の文字列で返すメソッドです。
+  コンパイルエラー「return文が指定されていません」になります。原因を考えて直してください。
+
+  入力が `0` のとき：
+
+  ```output
+  ゼロ
+  ```
+files:
+  - path: Main.java
+    starter: |
+      String sign(int n) {
+          if (n > 0) {
+              return "プラス";
+          } else if (n < 0) {
+              return "マイナス";
+          }
+      }
+
+      void main() {
+          IO.println(sign(Integer.parseInt(IO.readln())));
+      }
+    solution: |
+      String sign(int n) {
+          if (n > 0) {
+              return "プラス";
+          } else if (n < 0) {
+              return "マイナス";
+          }
+          return "ゼロ";
+      }
+
+      void main() {
+          IO.println(sign(Integer.parseInt(IO.readln())));
+      }
+tests:
+  - name: 0 はゼロ
+    stdin: '0'
+    expected: ゼロ
+  - name: 5 はプラス
+    stdin: '5'
+    expected: プラス
+  - name: -3 はマイナス
+    stdin: '-3'
+    expected: マイナス
+    hidden: true
+wrongAnswers:
+  - note: 最後に返す値が違う
+    files:
+      Main.java: |
+        String sign(int n) {
+            if (n > 0) {
+                return "プラス";
+            } else if (n < 0) {
+                return "マイナス";
+            }
+            return "";
+        }
+
+        void main() {
+            IO.println(sign(Integer.parseInt(IO.readln())));
+        }
+explanation: |
+  `n` が `0` のときは、どちらの `if` にも当てはまらず、`return` しないままメソッドの最後に着いてしまいます。
+  戻り値の型が `String` のメソッドは、どんな場合でも必ず値を返す必要があるので、コンパイラがエラーにします。
+
+  最後に `return "ゼロ";` を書くか、`else { return "ゼロ"; }` を足して、すべての場合に `return` があるようにします。
+hints:
+  - '`n` が `0` のとき、どの行が実行されるか追いかけてみましょう。'

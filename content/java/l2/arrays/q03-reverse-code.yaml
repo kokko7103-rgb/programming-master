@@ -1,0 +1,90 @@
+id: java.l2.arrays.q-reverse-code
+title: 逆の順番に表示しよう
+type: code
+lesson: java.l2.arrays.array-loops
+difficulty: 2
+concepts: [java.arrays, java.for]
+estimatedMinutes: 7
+prompt: |
+  1 行目に個数 `n`、続く `n` 行に整数を 1 つずつ入力します。入力された整数を配列に入れ、**入力と逆の順番** に 1 行ずつ表示してください。
+
+  入力が `3`・`10`・`20`・`30` のとき：
+
+  ```output
+  30
+  20
+  10
+  ```
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+          int[] numbers = new int[n];
+          // 配列に入力を入れよう
+
+          // 逆の順番に表示しよう
+      }
+    solution: |
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+          int[] numbers = new int[n];
+          for (int i = 0; i < n; i++) {
+              numbers[i] = Integer.parseInt(IO.readln());
+          }
+          for (int i = n - 1; i >= 0; i--) {
+              IO.println(numbers[i]);
+          }
+      }
+tests:
+  - name: 3 個
+    stdin: |
+      3
+      10
+      20
+      30
+    expected: |
+      30
+      20
+      10
+  - name: 1 個
+    stdin: |
+      1
+      42
+    expected: '42'
+    hidden: true
+  - name: 5 個
+    stdin: |
+      5
+      1
+      3
+      5
+      7
+      9
+    expected: |
+      9
+      7
+      5
+      3
+      1
+    hidden: true
+wrongAnswers:
+  - note: 入力した順番のまま表示している
+    files:
+      Main.java: |
+        void main() {
+            int n = Integer.parseInt(IO.readln());
+            int[] numbers = new int[n];
+            for (int i = 0; i < n; i++) {
+                numbers[i] = Integer.parseInt(IO.readln());
+            }
+            for (int i = 0; i < n; i++) {
+                IO.println(numbers[i]);
+            }
+        }
+explanation: |
+  1 つ目の `for` で、添字 `0` から順に入力を入れます。2 つ目の `for` では、最後の添字 `n - 1` から `0` まで減らしながら表示します。
+  `i = n` から始めると、範囲外の添字になってエラーになるので注意しましょう。
+hints:
+  - 最後の要素の添字は `n - 1` です。
+  - 2 つ目の繰り返しは、添字を減らしながら進めます（`i--`）。

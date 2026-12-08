@@ -1,0 +1,28 @@
+id: java.l2.arrays.q-index
+title: 添字で取り出す
+type: choice
+lesson: java.l2.arrays.arrays
+difficulty: 1
+concepts: [java.arrays]
+estimatedMinutes: 2
+prompt: |
+  次のプログラムを実行すると、何が表示されますか。
+
+  ```java
+  void main() {
+      int[] a = {5, 8, 3, 9};
+      IO.println(a[1] + a[a.length - 1]);
+  }
+  ```
+choices:
+  - text: '`17`'
+    correct: true
+  - text: '`14`'
+    feedback: '`a[1]` は 1 番目ではなく 2 番目の要素です。添字は 0 から始まります。'
+  - text: '`8`'
+    feedback: '`a[a.length - 1]` は `a[3]`、つまり最後の要素の `9` です。'
+  - text: ArrayIndexOutOfBoundsException になる
+    feedback: '`a.length` は `4` なので、`a.length - 1` は `3` です。添字 `3` は範囲内です。'
+explanation: |
+  添字は 0 から始まるので、`a[1]` は 2 番目の `8` です。`a.length` は `4` なので、`a[a.length - 1]` は `a[3]`、最後の要素の `9` です。
+  `8 + 9 = 17` が表示されます。

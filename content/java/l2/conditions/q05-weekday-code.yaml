@@ -1,0 +1,80 @@
+id: java.l2.conditions.q-weekday-code
+title: 曜日の名前を表示しよう
+type: code
+lesson: java.l2.conditions.switch
+difficulty: 2
+concepts: [java.switch]
+estimatedMinutes: 6
+prompt: |
+  1〜7 の整数を入力します。1 を月曜日として、曜日の名前を表示してください。
+  土曜日と日曜日のときは、続けて `（休日）` と表示します。1〜7 以外のときは `1〜7 を入力してください` と表示します。
+  `switch` を使って書いてみましょう。
+
+  入力が `6` のとき：
+
+  ```output
+  土曜日（休日）
+  ```
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+      }
+    solution: |
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+          String name = switch (n) {
+              case 1 -> "月曜日";
+              case 2 -> "火曜日";
+              case 3 -> "水曜日";
+              case 4 -> "木曜日";
+              case 5 -> "金曜日";
+              case 6 -> "土曜日（休日）";
+              case 7 -> "日曜日（休日）";
+              default -> "1〜7 を入力してください";
+          };
+          IO.println(name);
+      }
+tests:
+  - name: 6 は土曜日
+    stdin: '6'
+    expected: 土曜日（休日）
+  - name: 3 は水曜日
+    stdin: '3'
+    expected: 水曜日
+  - name: 7 は日曜日
+    stdin: '7'
+    expected: 日曜日（休日）
+    hidden: true
+  - name: 1 は月曜日
+    stdin: '1'
+    expected: 月曜日
+    hidden: true
+  - name: 9 は範囲外
+    stdin: '9'
+    expected: 1〜7 を入力してください
+    hidden: true
+wrongAnswers:
+  - note: 範囲外のときを考えていない（9 を日曜日にしている）
+    files:
+      Main.java: |
+        void main() {
+            int n = Integer.parseInt(IO.readln());
+            String name = switch (n) {
+                case 1 -> "月曜日";
+                case 2 -> "火曜日";
+                case 3 -> "水曜日";
+                case 4 -> "木曜日";
+                case 5 -> "金曜日";
+                case 6 -> "土曜日（休日）";
+                default -> "日曜日（休日）";
+            };
+            IO.println(name);
+        }
+explanation: |
+  `switch` の結果を変数に代入する形にすると、最後に 1 回だけ `IO.println` を書けば済みます。
+  `default` には「どれにも当てはまらないとき」を書きます。7 を `default` にしてしまうと、8 や 0 も日曜日になってしまいます。
+hints:
+  - '`case 1 -> "月曜日";` のように 7 つの `case` を書きます。'
+  - 1〜7 以外は `default` で受け止めます。

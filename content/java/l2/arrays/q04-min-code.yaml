@@ -1,0 +1,62 @@
+id: java.l2.arrays.q-min-code
+title: いちばん安い商品
+type: code
+lesson: java.l2.arrays.array-loops
+difficulty: 2
+concepts: [java.arrays]
+estimatedMinutes: 8
+prompt: |
+  商品の名前と値段が、2 つの配列に入っています（同じ添字どうしが 1 つの商品です）。
+  いちばん安い商品の名前と値段を表示してください。
+
+  ```output
+  いちばん安いのは ガム（80 円）
+  ```
+
+  配列の中身や数が変わっても正しく動くように、`names[2]` のように決め打ちせず、繰り返しで探しましょう。
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          String[] names = {"パン", "牛乳", "ガム", "りんご"};
+          int[] prices = {150, 210, 80, 120};
+          // いちばん安い商品の添字を探そう
+      }
+    solution: |
+      void main() {
+          String[] names = {"パン", "牛乳", "ガム", "りんご"};
+          int[] prices = {150, 210, 80, 120};
+          int minIndex = 0;
+          for (int i = 1; i < prices.length; i++) {
+              if (prices[i] < prices[minIndex]) {
+                  minIndex = i;
+              }
+          }
+          IO.println("いちばん安いのは " + names[minIndex] + "（" + prices[minIndex] + " 円）");
+      }
+tests:
+  - name: いちばん安い商品を表示する
+    expected: いちばん安いのは ガム（80 円）
+wrongAnswers:
+  - note: いちばん高い商品を探している
+    files:
+      Main.java: |
+        void main() {
+            String[] names = {"パン", "牛乳", "ガム", "りんご"};
+            int[] prices = {150, 210, 80, 120};
+            int minIndex = 0;
+            for (int i = 1; i < prices.length; i++) {
+                if (prices[i] > prices[minIndex]) {
+                    minIndex = i;
+                }
+            }
+            IO.println("いちばん安いのは " + names[minIndex] + "（" + prices[minIndex] + " 円）");
+        }
+explanation: |
+  値段そのものではなく、**いちばん安い商品の添字** を覚えておくのがポイントです。添字がわかれば、
+  `names[minIndex]` で名前も、`prices[minIndex]` で値段も取り出せます。
+
+  最初は添字 `0` を「今までで最も安い」として、`1` から順に比べていきます。
+hints:
+  - 名前も表示するので、値段ではなく「添字」を変数に覚えておきます。
+  - '`prices[i] < prices[minIndex]` のとき、`minIndex` を `i` に入れ替えます。'

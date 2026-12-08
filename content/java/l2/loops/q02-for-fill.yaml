@@ -1,0 +1,38 @@
+id: java.l2.loops.q-for-fill
+title: for 文の穴埋め
+type: fill
+lesson: java.l2.loops.for
+difficulty: 1
+concepts: [java.for]
+estimatedMinutes: 3
+prompt: |
+  整数 `n` を入力して、`n` から 1 まで数を減らしながら表示し、最後に `発射！` と表示するプログラムです。
+  空欄に入るコードを書いてください。
+
+  入力が `3` のとき：
+
+  ```output
+  3
+  2
+  1
+  発射！
+  ```
+language: java
+code: |
+  void main() {
+      int n = Integer.parseInt(IO.readln());
+      for (int i = ___1___; i ___2___ 1; ___3___) {
+          IO.println(i);
+      }
+      IO.println("発射！");
+  }
+ignoreQuoteStyle: false
+blanks:
+  - answers: [n]
+    width: 3
+  - answers: ['>=']
+    width: 3
+  - answers: [i--, i -= 1, i = i - 1, --i]
+    width: 6
+explanation: |
+  `i` を `n` から始め、`i >= 1` の間、1 ずつ減らします（`i--`）。`i > 0` と書いても同じ結果になりますが、この空欄では `>=` を使います。

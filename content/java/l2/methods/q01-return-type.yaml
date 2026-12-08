@@ -1,0 +1,21 @@
+id: java.l2.methods.q-return-type
+title: 戻り値の型
+type: choice
+lesson: java.l2.methods.return
+difficulty: 1
+concepts: [java.return]
+estimatedMinutes: 2
+prompt: |
+  2 つの整数を受け取り、その平均を **小数で返す** メソッドとして、正しいものはどれですか。
+choices:
+  - text: '`double average(int a, int b) { return (a + b) / 2.0; }`'
+    correct: true
+  - text: '`void average(int a, int b) { return (a + b) / 2.0; }`'
+    feedback: '`void` は「値を返さない」という意味なので、`return` で値を返せません（コンパイルエラー）。'
+  - text: '`int average(int a, int b) { return (a + b) / 2.0; }`'
+    feedback: '`(a + b) / 2.0` は `double` なので、戻り値の型が `int` だとコンパイルエラーになります。'
+  - text: '`double average(a, b) { return (a + b) / 2.0; }`'
+    feedback: 引数には、型と名前の両方を書きます（`int a, int b`）。
+explanation: |
+  戻り値の型には、`return` で返す値の型を書きます。`(a + b) / 2.0` は `double` なので、戻り値の型は `double` です。
+  引数は `int a, int b` のように、型と名前の組で書きます。

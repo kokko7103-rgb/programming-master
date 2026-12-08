@@ -1,0 +1,77 @@
+id: python.l2.functions.q-leap-year-code
+title: うるう年を判定する関数
+type: code
+lesson: python.l2.functions.return
+difficulty: 3
+concepts: [python.return, python.comparison]
+estimatedMinutes: 10
+prompt: |
+  西暦の年 `year` を受け取り、うるう年なら `True`、そうでなければ `False` を返す関数 `is_leap(year)` を作ってください。
+
+  うるう年のルール：
+
+  1. 4 で割り切れる年はうるう年
+  2. ただし、100 で割り切れる年はうるう年ではない
+  3. ただし、400 で割り切れる年はうるう年
+
+  たとえば 2024 年・2000 年はうるう年、2023 年・1900 年はうるう年ではありません。
+files:
+  - path: main.py
+    starter: |
+      def is_leap(year):
+          return False
+
+      print(is_leap(2024))
+    solution: |
+      def is_leap(year):
+          if year % 400 == 0:
+              return True
+          if year % 100 == 0:
+              return False
+          return year % 4 == 0
+
+      print(is_leap(2024))
+tests:
+  - name: '2024 年'
+    expr: is_leap(2024)
+    expected: 'True'
+  - name: '2023 年'
+    expr: is_leap(2023)
+    expected: 'False'
+  - name: '1900 年（100 で割り切れる）'
+    expr: is_leap(1900)
+    expected: 'False'
+  - name: '2000 年（400 で割り切れる）'
+    expr: is_leap(2000)
+    expected: 'True'
+  - name: '2100 年'
+    expr: is_leap(2100)
+    expected: 'False'
+    hidden: true
+  - name: '1996 年'
+    expr: is_leap(1996)
+    expected: 'True'
+    hidden: true
+wrongAnswers:
+  - note: 4 で割り切れるかだけを調べている
+    files:
+      main.py: |
+        def is_leap(year):
+            return year % 4 == 0
+  - note: 400 の例外を忘れている
+    files:
+      main.py: |
+        def is_leap(year):
+            return year % 4 == 0 and year % 100 != 0
+explanation: |
+  例外の多いルールは、**いちばん強い例外から** 調べると書きやすくなります。
+
+  1. 400 で割り切れたら、すぐに `True` を返す
+  2. （ここに来たら 400 では割り切れない）100 で割り切れたら `False` を返す
+  3. 残りは、4 で割り切れるかどうかの結果をそのまま返す
+
+  1 つの式で `year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)` と書くこともできます。
+hints:
+  - '`return` が実行されると、関数はそこで終わります。'
+  - ルールの 3 番（400 で割り切れる）から先に調べてみましょう。
+  - '`year % 4 == 0` は、それ自体が `True` か `False` になる式です。'

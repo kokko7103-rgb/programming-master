@@ -16,9 +16,9 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { Marked, type Tokens, type TokenizerAndRendererExtension } from 'marked'
 import { createHighlighter, type Highlighter } from 'shiki'
-import YAML from 'yaml'
 import { checkMeta, readMeta } from './meta-builder'
 import { buildQuestion } from './question-builder'
+import { parseContentYaml } from './yaml'
 import {
   CourseFileSchema,
   GlossaryFileSchema,
@@ -189,7 +189,7 @@ export function splitFrontmatter(source: string): { data: unknown; body: string 
   const text = source.replace(/\r\n/g, '\n')
   const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(text)
   if (!m) return null
-  return { data: YAML.parse(m[1]!), body: m[2]! }
+  return { data: parseContentYaml(m[1]!), body: m[2]! }
 }
 
 /** 本文を「## 見出し」ごとに分ける（コードブロック内の ## は無視） */
@@ -227,8 +227,17 @@ function zodIssues(
   }))
 }
 
-async function readYaml(path: string): Promise<unknown> {
-  return YAML.parse(await readFile(path, 'utf8'))
+/** YAML ファイルを読む。読めないときは指摘を残して undefined を返す */
+async function readYaml(path: string, file: string, issues: ContentIssue[]): Promise<unknown> {
+  try {
+    return parseContentYaml(await readFile(path, 'utf8'))
+  } catch (e) {
+    issues.push({
+      file,
+      message: `YAML として読めません: ${e instanceof Error ? e.message : String(e)}`
+    })
+    return undefined
+  }
 }
 
 async function listDirs(path: string): Promise<string[]> {
@@ -248,7 +257,9 @@ export async function buildContent(contentDir: string): Promise<BuildResult> {
   if (!existsSync(glossaryPath)) {
     issues.push({ file: 'glossary.yaml', message: 'ファイルがありません' })
   } else {
-    const parsed = GlossaryFileSchema.safeParse(await readYaml(glossaryPath))
+    const parsed = GlossaryFileSchema.safeParse(
+      await readYaml(glossaryPath, 'glossary.yaml', issues)
+    )
     if (parsed.success) glossaryList = parsed.data
     else issues.push(...zodIssues('glossary.yaml', parsed.error))
   }
@@ -277,7 +288,9 @@ export async function buildContent(contentDir: string): Promise<BuildResult> {
       issues.push({ file: rel(coursePath), message: 'ファイルがありません' })
       continue
     }
-    const parsedCourse = CourseFileSchema.safeParse(await readYaml(coursePath))
+    const parsedCourse = CourseFileSchema.safeParse(
+      await readYaml(coursePath, rel(coursePath), issues)
+    )
     if (!parsedCourse.success) {
       issues.push(...zodIssues(rel(coursePath), parsedCourse.error))
       continue
@@ -350,7 +363,7 @@ export async function buildContent(contentDir: string): Promise<BuildResult> {
             ctx = { file, glossary, usedTerms: new Set(), issues }
             let raw: unknown
             try {
-              raw = YAML.parse(await readFile(filePath, 'utf8'))
+              raw = parseContentYaml(await readFile(filePath, 'utf8'))
             } catch (e) {
               issues.push({ file, message: `YAML として読めません: ${(e as Error).message}` })
               continue
@@ -395,7 +408,16 @@ export async function buildContent(contentDir: string): Promise<BuildResult> {
             issues.push({ file, message: `番号 ${fm[1]} が重複しています` })
           seenOrder.add(fm[1]!)
 
-          const split = splitFrontmatter(await readFile(filePath, 'utf8'))
+          let split: ReturnType<typeof splitFrontmatter>
+          try {
+            split = splitFrontmatter(await readFile(filePath, 'utf8'))
+          } catch (e) {
+            issues.push({
+              file,
+              message: `frontmatter を YAML として読めません: ${e instanceof Error ? e.message : String(e)}`
+            })
+            continue
+          }
           if (!split) {
             issues.push({ file, message: '先頭に --- で囲んだ frontmatter が必要です' })
             continue

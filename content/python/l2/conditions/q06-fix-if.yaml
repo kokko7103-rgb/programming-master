@@ -1,0 +1,46 @@
+id: python.l2.conditions.q-fix-if
+title: if のエラーを直そう
+type: fix
+lesson: python.l2.conditions.if
+difficulty: 1
+concepts: [python.conditions, python.errors]
+estimatedMinutes: 4
+prompt: |
+  入力されたパスワードが `python` なら `ログインしました`、違えば `パスワードが違います` と表示するプログラムです。
+  間違いが 2 つあります。実行してエラーメッセージを読み、直してください。
+files:
+  - path: main.py
+    starter: |
+      password = input()
+      if password = "python"
+          print("ログインしました")
+      else:
+          print("パスワードが違います")
+    solution: |
+      password = input()
+      if password == "python":
+          print("ログインしました")
+      else:
+          print("パスワードが違います")
+tests:
+  - name: 正しいパスワード
+    stdin: python
+    expected: ログインしました
+  - name: 違うパスワード
+    stdin: java
+    expected: パスワードが違います
+wrongAnswers:
+  - note: 「:」だけ直して、= のまま
+    files:
+      main.py: |
+        password = input()
+        if password = "python":
+            print("ログインしました")
+        else:
+            print("パスワードが違います")
+explanation: |
+  比べるときは `==` を使います（`=` 1 つは代入なので、`if` の条件には書けません）。
+  また、`if` の行の最後には `:` が必要です。
+hints:
+  - 等しいかどうかを比べる演算子は何でしたか。
+  - '`if` の行の最後にも注目しましょう。'

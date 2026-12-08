@@ -1,0 +1,82 @@
+id: java.l2.loops.q-multiples-code
+title: 3 の倍数の合計
+type: code
+lesson: java.l2.loops.nested
+difficulty: 2
+concepts: [java.for, java.conditions]
+estimatedMinutes: 6
+prompt: |
+  整数 `n` を入力します。1 から `n` までのうち、3 の倍数の **個数** と **合計** を表示してください。
+
+  入力が `10` のとき（3・6・9 の 3 個）：
+
+  ```output
+  個数: 3
+  合計: 18
+  ```
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+          int count = 0;
+          int total = 0;
+          // 1 から n まで繰り返して数えよう
+          IO.println("個数: " + count);
+          IO.println("合計: " + total);
+      }
+    solution: |
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+          int count = 0;
+          int total = 0;
+          for (int i = 1; i <= n; i++) {
+              if (i % 3 == 0) {
+                  count++;
+                  total += i;
+              }
+          }
+          IO.println("個数: " + count);
+          IO.println("合計: " + total);
+      }
+tests:
+  - name: 1 から 10 まで
+    stdin: '10'
+    expected: |
+      個数: 3
+      合計: 18
+  - name: 1 から 12 まで（12 も含む）
+    stdin: '12'
+    expected: |
+      個数: 4
+      合計: 30
+    hidden: true
+  - name: 1 から 2 まで
+    stdin: '2'
+    expected: |
+      個数: 0
+      合計: 0
+    hidden: true
+wrongAnswers:
+  - note: i < n にして、n を含めていない
+    files:
+      Main.java: |
+        void main() {
+            int n = Integer.parseInt(IO.readln());
+            int count = 0;
+            int total = 0;
+            for (int i = 1; i < n; i++) {
+                if (i % 3 == 0) {
+                    count++;
+                    total += i;
+                }
+            }
+            IO.println("個数: " + count);
+            IO.println("合計: " + total);
+        }
+explanation: |
+  `for` で 1 から `n` まで（`i <= n`）繰り返し、`i % 3 == 0` のときだけ数えて足します。
+  `i < n` にすると、`n` が 3 の倍数のときに数え忘れます。
+hints:
+  - 3 の倍数は「3 で割った余りが 0」の数です。
+  - '`n` も含めるので、条件は `i <= n` です。'

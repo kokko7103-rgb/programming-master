@@ -1,0 +1,25 @@
+id: python.l2.loops.q-range
+title: range() が作る数
+type: choice
+lesson: python.l2.loops.for-range
+difficulty: 1
+concepts: [python.for]
+estimatedMinutes: 2
+prompt: |
+  次のプログラムを実行すると、何が表示されますか。
+
+  ```python
+  for n in range(2, 10, 3):
+      print(n, end=" ")
+  ```
+choices:
+  - text: '`2 5 8`'
+    correct: true
+  - text: '`2 5 8 11`'
+    feedback: '`range()` は「終わり」の数（10）より前で止まります。11 は 10 を超えているので含まれません。'
+  - text: '`3 6 9`'
+    feedback: 最初の数は「始まり」の `2` です。そこから 3 ずつ増えます。
+  - text: '`2 3 4 5 6 7 8 9`'
+    feedback: 3 つ目の数 `3` は、増やす数です。
+explanation: |
+  `range(2, 10, 3)` は、2 から始めて 3 ずつ増やし、10 の手前で止まります。`2, 5, 8` の 3 つです。

@@ -1,0 +1,97 @@
+id: python.l2.conditions.q-grade-code
+title: BMI で判定しよう
+type: code
+lesson: python.l2.conditions.elif
+difficulty: 2
+concepts: [python.conditions, python.input]
+estimatedMinutes: 7
+prompt: |
+  身長（cm）と体重（kg）を 1 行ずつ入力します（どちらも整数）。BMI を計算して、次の表で判定してください。
+
+  BMI = 体重 ÷（身長 m × 身長 m）。身長は 100 で割ると m になります。
+
+  | BMI | 判定 |
+  |---|---|
+  | 18.5 未満 | やせ |
+  | 18.5 以上 25 未満 | ふつう |
+  | 25 以上 | 太りぎみ |
+
+  入力が `160` と `50` のとき（BMI は約 19.5）：
+
+  ```output
+  ふつう
+  ```
+files:
+  - path: main.py
+    starter: |
+      height = int(input()) / 100
+      weight = int(input())
+      bmi = weight / (height * height)
+      # 判定を表示しよう
+    solution: |
+      height = int(input()) / 100
+      weight = int(input())
+      bmi = weight / (height * height)
+      if bmi < 18.5:
+          print("やせ")
+      elif bmi < 25:
+          print("ふつう")
+      else:
+          print("太りぎみ")
+tests:
+  - name: 160 cm・50 kg
+    stdin: |
+      160
+      50
+    expected: ふつう
+  - name: 170 cm・50 kg
+    stdin: |
+      170
+      50
+    expected: やせ
+    hidden: true
+  - name: 165 cm・75 kg
+    stdin: |
+      165
+      75
+    expected: 太りぎみ
+    hidden: true
+  - name: 200 cm・100 kg（ちょうど 25）
+    stdin: |
+      200
+      100
+    expected: 太りぎみ
+    hidden: true
+wrongAnswers:
+  - note: 25 ちょうどを「ふつう」にしている（<= を使った）
+    files:
+      main.py: |
+        height = int(input()) / 100
+        weight = int(input())
+        bmi = weight / (height * height)
+        if bmi < 18.5:
+            print("やせ")
+        elif bmi <= 25:
+            print("ふつう")
+        else:
+            print("太りぎみ")
+  - note: 条件の順番が逆で、やせの人も「ふつう」になる
+    files:
+      main.py: |
+        height = int(input()) / 100
+        weight = int(input())
+        bmi = weight / (height * height)
+        if bmi < 25:
+            print("ふつう")
+        elif bmi < 18.5:
+            print("やせ")
+        else:
+            print("太りぎみ")
+explanation: |
+  小さい方から「18.5 未満」「25 未満」と調べると、`elif bmi < 25` に来たときには「18.5 以上」であることが決まっています。
+  そのため `18.5 <= bmi < 25` と書かなくても正しく分けられます。
+
+  「25 未満」は `< 25` です。`<= 25` にすると、ちょうど 25 のときに「ふつう」になってしまいます。
+hints:
+  - '`if`・`elif`・`else` の 3 つに分けます。'
+  - '「未満」は `<`、「以上」は `>=` です。'

@@ -1,0 +1,62 @@
+id: python.l2.conditions.q-even-odd-code
+title: 偶数か奇数か
+type: code
+lesson: python.l2.conditions.if
+difficulty: 1
+concepts: [python.conditions, python.arithmetic]
+estimatedMinutes: 4
+prompt: |
+  整数を 1 つ入力します。偶数なら `偶数です`、奇数なら `奇数です` と表示してください。
+
+  入力が `7` のとき：
+
+  ```output
+  奇数です
+  ```
+files:
+  - path: main.py
+    starter: |
+      n = int(input())
+      # 偶数か奇数かを判定しよう
+    solution: |
+      n = int(input())
+      if n % 2 == 0:
+          print("偶数です")
+      else:
+          print("奇数です")
+tests:
+  - name: 7 は奇数
+    stdin: '7'
+    expected: 奇数です
+  - name: 10 は偶数
+    stdin: '10'
+    expected: 偶数です
+  - name: 0 は偶数
+    stdin: '0'
+    expected: 偶数です
+    hidden: true
+  - name: 123 は奇数
+    stdin: '123'
+    expected: 奇数です
+    hidden: true
+wrongAnswers:
+  - note: いつも同じ結果を表示している
+    files:
+      main.py: |
+        n = int(input())
+        print("奇数です")
+  - note: 余りではなく商で判定している
+    files:
+      main.py: |
+        n = int(input())
+        if n // 2 == 0:
+            print("偶数です")
+        else:
+            print("奇数です")
+explanation: |
+  2 で割った余り `n % 2` が `0` なら偶数、そうでなければ奇数です。
+
+  `n // 2` は商なので、偶数・奇数の判定には使えません。
+hints:
+  - 偶数は「2 で割り切れる数」です。
+  - 余りを求める演算子は `%` です。

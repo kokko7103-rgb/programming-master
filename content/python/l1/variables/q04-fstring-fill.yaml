@@ -1,0 +1,31 @@
+id: python.l1.variables.q-fstring-fill
+title: f 文字列の穴埋め
+type: fill
+lesson: python.l1.variables.input
+difficulty: 1
+concepts: [python.input, python.types]
+estimatedMinutes: 3
+prompt: |
+  入力された名前と年齢を使って、あいさつを表示するプログラムです。
+  空欄に入るコードを書いてください。
+
+  入力が `たろう` と `12` のとき、次のように表示します。
+
+  ```output
+  たろうさんは来年 13 歳です
+  ```
+language: python
+code: |
+  name = input()
+  age = ___1___(input())
+  print(___2___"{name}さんは来年 {age + 1} 歳です")
+blanks:
+  - answers: [int]
+  - answers: [f]
+    width: 2
+explanation: |
+  `input()` の結果は文字列なので、`int()` で整数に変換してから `age + 1` を計算します。
+  文字列の前に `f` を付けると、`{}` の中の変数や式が値に置き換わります。
+hints:
+  - 1 つ目は、文字列を整数に変える関数です。
+  - 2 つ目は、`{}` を値に置き換えるために、文字列の前に付ける 1 文字です。

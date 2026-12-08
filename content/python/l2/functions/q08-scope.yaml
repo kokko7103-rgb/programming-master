@@ -1,0 +1,30 @@
+id: python.l2.functions.q-scope
+title: 関数の中の変数
+type: choice
+lesson: python.l2.functions.scope
+difficulty: 2
+concepts: [python.functions]
+estimatedMinutes: 3
+prompt: |
+  次のプログラムを実行すると、どうなりますか。
+
+  ```python
+  def make_message():
+      message = "こんにちは"
+      return message
+
+  make_message()
+  print(message)
+  ```
+choices:
+  - text: NameError になる
+    correct: true
+  - text: '`こんにちは` と表示される'
+    feedback: '`message` は関数の中で作ったローカル変数なので、関数の外では使えません。'
+  - text: '`None` と表示される'
+    feedback: '`None` になるのは、戻り値のない関数の呼び出し結果です。ここでは `message` という名前そのものが見つかりません。'
+  - text: 何も表示されない
+    feedback: 6 行目で `message` を表示しようとして、エラーが起きます。
+explanation: |
+  関数の中で作った変数 `message` は、その関数の中だけで使えるローカル変数です。
+  戻り値を使いたいときは、`text = make_message()` のように変数に入れてから `print(text)` と書きます。

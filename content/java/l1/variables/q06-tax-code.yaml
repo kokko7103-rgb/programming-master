@@ -1,0 +1,77 @@
+id: java.l1.variables.q-tax-code
+title: 税込み価格を計算しよう
+type: code
+lesson: java.l1.variables.casting
+difficulty: 2
+concepts: [java.types, java.input]
+estimatedMinutes: 6
+prompt: |
+  商品の税抜き価格（整数）と個数（整数）を 1 行ずつ入力します。
+  税抜きの合計と、消費税 10% を加えた税込みの合計（1 円未満は切り捨て）を表示してください。
+
+  入力が `198` と `3` のとき：
+
+  ```output
+  税抜き: 594 円
+  税込み: 653 円
+  ```
+
+  （594 × 1.1 = 653.4 なので、税込みは 653 円です）
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          int price = Integer.parseInt(IO.readln());
+          int count = Integer.parseInt(IO.readln());
+      }
+    solution: |
+      void main() {
+          int price = Integer.parseInt(IO.readln());
+          int count = Integer.parseInt(IO.readln());
+          int total = price * count;
+          int withTax = (int) (total * 1.1);
+          IO.println("税抜き: " + total + " 円");
+          IO.println("税込み: " + withTax + " 円");
+      }
+tests:
+  - name: 198 円を 3 個
+    stdin: |
+      198
+      3
+    expected: |
+      税抜き: 594 円
+      税込み: 653 円
+  - name: 1000 円を 1 個
+    stdin: |
+      1000
+      1
+    expected: |
+      税抜き: 1000 円
+      税込み: 1100 円
+    hidden: true
+  - name: 85 円を 7 個
+    stdin: |
+      85
+      7
+    expected: |
+      税抜き: 595 円
+      税込み: 654 円
+    hidden: true
+wrongAnswers:
+  - note: キャストせず、小数のまま表示している
+    files:
+      Main.java: |
+        void main() {
+            int price = Integer.parseInt(IO.readln());
+            int count = Integer.parseInt(IO.readln());
+            int total = price * count;
+            IO.println("税抜き: " + total + " 円");
+            IO.println("税込み: " + total * 1.1 + " 円");
+        }
+explanation: |
+  `total * 1.1` は `double` になります（`653.4000000000001` のような誤差が出ることもあります）。
+  `(int) (total * 1.1)` でキャストすると、小数点以下が切り捨てられて整数になります。
+  `(int) total * 1.1` と書くと、`total` だけがキャストされるので、かっこの位置に注意しましょう。
+hints:
+  - 税込みは「税抜きの合計 × 1.1」です。
+  - '`(int)` でキャストすると、小数点以下が切り捨てられます。'

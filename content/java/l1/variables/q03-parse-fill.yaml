@@ -1,0 +1,30 @@
+id: java.l1.variables.q-parse-fill
+title: 入力と変換の穴埋め
+type: fill
+lesson: java.l1.variables.input
+difficulty: 2
+concepts: [java.input, java.types]
+estimatedMinutes: 3
+prompt: |
+  合計点と人数を 1 行ずつ入力して、平均点を小数で表示するプログラムです。空欄に入るコードを書いてください。
+
+  入力が `250` と `3` のとき：
+
+  ```output
+  83.33333333333333
+  ```
+language: java
+code: |
+  void main() {
+      int total = Integer.___1___(IO.readln());
+      int people = Integer.parseInt(IO.___2___());
+      IO.println((___3___) total / people);
+  }
+ignoreQuoteStyle: false
+blanks:
+  - answers: [parseInt]
+  - answers: [readln]
+  - answers: [double]
+explanation: |
+  `IO.readln()` で受け取った文字列を、`Integer.parseInt()` で整数に変換します。
+  整数どうしの割り算は切り捨てになるので、`(double)` でキャストしてから割ります。

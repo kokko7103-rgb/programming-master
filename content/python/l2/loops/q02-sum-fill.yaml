@@ -1,0 +1,31 @@
+id: python.l2.loops.q-sum-fill
+title: 合計を求める穴埋め
+type: fill
+lesson: python.l2.loops.for-range
+difficulty: 1
+concepts: [python.for]
+estimatedMinutes: 3
+prompt: |
+  1 から 100 までの整数の合計を表示するプログラムです。空欄に入るコードを書いてください。
+
+  ```output
+  5050
+  ```
+language: python
+code: |
+  total = ___1___
+  for n in range(1, ___2___):
+      total = total + ___3___
+  print(total)
+blanks:
+  - answers: ['0']
+    width: 3
+  - answers: ['101']
+    width: 4
+  - answers: [n]
+    width: 3
+explanation: |
+  合計を入れる変数は `0` から始めます。`range(1, 101)` は 1 から 100 まで（101 は含まれない）です。
+  繰り返しのたびに、そのときの `n` を `total` に足します。
+hints:
+  - '`range()` の「終わり」の数は含まれません。'

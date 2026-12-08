@@ -1,0 +1,28 @@
+id: java.l2.loops.q-for-count
+title: for は何回くり返す？
+type: choice
+lesson: java.l2.loops.for
+difficulty: 1
+concepts: [java.for]
+estimatedMinutes: 2
+prompt: |
+  次のプログラムを実行すると、`★` は何個表示されますか。
+
+  ```java
+  void main() {
+      for (int i = 0; i <= 10; i += 2) {
+          IO.print("★");
+      }
+  }
+  ```
+choices:
+  - text: 6 個
+    correct: true
+  - text: 5 個
+    feedback: '`i <= 10` なので、`i` が `10` のときも繰り返します。`0, 2, 4, 6, 8, 10` を数えてみましょう。'
+  - text: 10 個
+    feedback: '`i += 2` で 2 ずつ増えるので、10 回ではありません。'
+  - text: 11 個
+    feedback: '`i` は 1 ずつではなく 2 ずつ増えます。'
+explanation: |
+  `i` は `0, 2, 4, 6, 8, 10` と変わり、次の `12` で `i <= 10` が `false` になって終わります。全部で 6 回です。

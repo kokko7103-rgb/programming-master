@@ -1,0 +1,26 @@
+id: python.l2.conditions.q-compare
+title: 比較の結果
+type: choice
+lesson: python.l2.conditions.if
+difficulty: 1
+concepts: [python.conditions]
+estimatedMinutes: 2
+prompt: |
+  次のプログラムを実行すると、何が表示されますか。
+
+  ```python
+  x = 10
+  print(x >= 10)
+  print(x != 10)
+  ```
+choices:
+  - text: '`True` と `False`（2 行）'
+    correct: true
+  - text: '`False` と `True`（2 行）'
+    feedback: '`>=` は「以上」なので、等しいときも `True` です。'
+  - text: '`True` と `True`（2 行）'
+    feedback: '`!=` は「等しくない」です。`x` は 10 なので、`x != 10` は `False` です。'
+  - text: '`10` と `10`（2 行）'
+    feedback: 比べた結果は、数ではなく `True` か `False` になります。
+explanation: |
+  `x >= 10` は「10 以上」なので、10 のときも `True` です。`x != 10` は「10 と等しくない」なので `False` です。

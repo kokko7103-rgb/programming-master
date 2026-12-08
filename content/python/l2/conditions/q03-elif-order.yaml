@@ -1,0 +1,33 @@
+id: python.l2.conditions.q-elif-order
+title: どのブロックが実行される？
+type: choice
+lesson: python.l2.conditions.elif
+difficulty: 2
+concepts: [python.conditions]
+estimatedMinutes: 3
+prompt: |
+  次のプログラムを実行すると、何が表示されますか。
+
+  ```python
+  temp = 28
+  if temp >= 30:
+      print("真夏日")
+  elif temp >= 25:
+      print("夏日")
+  elif temp >= 20:
+      print("暖かい")
+  else:
+      print("涼しい")
+  ```
+choices:
+  - text: '`夏日` だけ'
+    correct: true
+  - text: '`夏日` と `暖かい`'
+    feedback: '`28 >= 20` も `True` ですが、最初に `True` になった `elif temp >= 25` のブロックを実行したら、残りは調べられません。'
+  - text: '`真夏日`'
+    feedback: '`28 >= 30` は `False` です。'
+  - text: '`涼しい`'
+    feedback: '`else` は、どの条件にも当てはまらないときだけ実行されます。'
+explanation: |
+  条件は上から順に調べられます。`28 >= 30` は `False`、`28 >= 25` は `True` なので `夏日` を表示し、
+  残りの `elif` と `else` は調べられません。

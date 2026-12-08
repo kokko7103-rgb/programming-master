@@ -56,3 +56,51 @@
   description: CSS で、どの要素に見た目を指定するかを選ぶ部分。h1 { ... } の h1。
 - term: プロパティ
   description: CSS で、何を変えるかを表す名前。color（文字の色）や font-size（文字の大きさ）など。
+- term: 変数
+  reading: へんすう
+  description: 値を入れておく、名前の付いた入れ物。名前を書くと、中の値として使える。
+- term: 代入
+  reading: だいにゅう
+  description: 変数に値を入れること。多くの言語で = を使い、右側の値を左側の変数に入れる。
+- term: データ型
+  reading: データがた
+  description: 値の種類。整数・小数・文字列・真偽値など。型によって、できる操作が決まる。
+- term: 真偽値
+  reading: しんぎち
+  description: 「正しい（真）」か「正しくない（偽）」かを表す値。Python では True と False、Java では true と false。
+- term: 型変換
+  reading: かたへんかん
+  description: 値を別のデータ型に変えること。文字列の "42" を整数の 42 にする、など。
+- term: 条件分岐
+  reading: じょうけんぶんき
+  description: 条件が正しいかどうかによって、実行する処理を変えること。if 文で書く。
+- term: 比較演算子
+  reading: ひかくえんざんし
+  description: 2 つの値を比べる記号。== （等しい）、!= （等しくない）、> 、< 、>= 、<= など。結果は真偽値になる。
+- term: 論理演算子
+  reading: ろんりえんざんし
+  description: 条件を組み合わせる演算子。「かつ」「または」「〜ではない」を表す。Python では and・or・not、Java では &&・||・!。
+- term: インデント
+  description: 行の先頭に空白を入れて字下げすること。Python では、インデントでブロックの範囲を表す。
+- term: ブロック
+  description: ひとまとまりで実行される行のまとまり。Python ではインデント、Java では { } で範囲を表す。
+- term: 繰り返し
+  reading: くりかえし
+  description: 同じ処理を何度も実行すること。ループともいう。for 文や while 文で書く。
+- term: 無限ループ
+  reading: むげんループ
+  description: 終わる条件がいつまでも満たされず、繰り返しが止まらなくなること。条件に使う変数が変わっているかを確かめる。
+- term: 戻り値
+  reading: もどりち
+  description: 関数やメソッドが、処理の結果として呼び出した側に返す値。return で返す。
+- term: ローカル変数
+  reading: ローカルへんすう
+  description: 関数やメソッドの中で作った変数。その中だけで使え、外からは使えない。
+- term: スコープ
+  description: 変数を使える範囲。関数の中で作った変数のスコープは、その関数の中だけ。
+- term: クラス
+  description: Java で、データと処理をまとめた設計図。Java のプログラムは、すべてクラスの中に書く。
+- term: 配列
+  reading: はいれつ
+  description: 同じ型の値をまとめて、1 つの名前で扱えるようにしたもの。要素は 0 から始まる番号（添字）で取り出す。
+

@@ -1,0 +1,82 @@
+id: python.l2.functions.q-max3-code
+title: 3 つの中でいちばん大きい数
+type: code
+lesson: python.l2.functions.scope
+difficulty: 2
+concepts: [python.functions, python.return, python.conditions]
+estimatedMinutes: 7
+prompt: |
+  3 つの数を受け取り、いちばん大きい数を返す関数 `max3(a, b, c)` を作ってください。
+  `max()` は使わずに、`if` で書いてみましょう。
+
+  さらに、2 つの数のうち大きい方を返す関数 `max2(a, b)` を先に作り、`max3` の中で使うと簡単に書けます。
+files:
+  - path: main.py
+    starter: |
+      def max2(a, b):
+          # a と b の大きい方を返そう
+          pass
+
+      def max3(a, b, c):
+          # max2 を使って、3 つの中でいちばん大きい数を返そう
+          pass
+
+      print(max3(4, 9, 2))
+    solution: |
+      def max2(a, b):
+          if a >= b:
+              return a
+          return b
+
+      def max3(a, b, c):
+          return max2(max2(a, b), c)
+
+      print(max3(4, 9, 2))
+tests:
+  - name: 真ん中がいちばん大きい
+    expr: max3(4, 9, 2)
+    expected: '9'
+  - name: 最後がいちばん大きい
+    expr: max3(1, 2, 3)
+    expected: '3'
+  - name: 最初がいちばん大きい
+    expr: max3(10, 5, 7)
+    expected: '10'
+    hidden: true
+  - name: マイナスの数
+    expr: max3(-5, -2, -9)
+    expected: '-2'
+    hidden: true
+  - name: 同じ数がある
+    expr: max3(6, 6, 1)
+    expected: '6'
+    hidden: true
+wrongAnswers:
+  - note: a と b しか比べていない
+    files:
+      main.py: |
+        def max2(a, b):
+            if a >= b:
+                return a
+            return b
+
+        def max3(a, b, c):
+            return max2(a, b)
+  - note: 小さい方を返している
+    files:
+      main.py: |
+        def max2(a, b):
+            if a <= b:
+                return a
+            return b
+
+        def max3(a, b, c):
+            return max2(max2(a, b), c)
+explanation: |
+  `max2(a, b)` で `a` と `b` の大きい方を求め、その結果と `c` をもう一度 `max2` で比べます。
+  `max2(max2(a, b), c)` のように、関数の戻り値をそのまま別の関数の引数に渡せます。
+
+  小さな関数を作って組み合わせると、`if` をたくさん書かずに済みます。
+hints:
+  - '`max2` は、`a >= b` なら `a`、そうでなければ `b` を返します。'
+  - '`max3` では、まず `a` と `b` の大きい方を求め、それを `c` と比べます。'

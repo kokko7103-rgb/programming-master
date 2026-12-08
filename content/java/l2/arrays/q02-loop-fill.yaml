@@ -1,0 +1,39 @@
+id: java.l2.arrays.q-loop-fill
+title: 配列の繰り返しの穴埋め
+type: fill
+lesson: java.l2.arrays.array-loops
+difficulty: 1
+concepts: [java.arrays]
+estimatedMinutes: 3
+prompt: |
+  配列の要素を、2 種類の繰り返しで表示するプログラムです。空欄に入るコードを書いてください。
+
+  ```output
+  赤
+  青
+  黄
+  赤
+  青
+  黄
+  ```
+language: java
+code: |
+  void main() {
+      String[] colors = {"赤", "青", "黄"};
+      for (int i = 0; i < colors.___1___; i++) {
+          IO.println(colors[___2___]);
+      }
+      for (String c ___3___ colors) {
+          IO.println(c);
+      }
+  }
+ignoreQuoteStyle: false
+blanks:
+  - answers: [length]
+  - answers: [i]
+    width: 3
+  - answers: [':']
+    width: 2
+explanation: |
+  配列の長さは `colors.length`、`i` 番目の要素は `colors[i]` です。
+  拡張 for 文は `for (型 変数 : 配列)` と書き、`:` の後ろに配列を書きます。

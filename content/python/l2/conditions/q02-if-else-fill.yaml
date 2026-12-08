@@ -1,0 +1,28 @@
+id: python.l2.conditions.q-if-else-fill
+title: if と else の穴埋め
+type: fill
+lesson: python.l2.conditions.if
+difficulty: 1
+concepts: [python.conditions]
+estimatedMinutes: 3
+prompt: |
+  入力された数が 0 なら `ゼロです`、それ以外なら `ゼロではありません` と表示するプログラムです。
+  空欄に入るコードを書いてください。
+language: python
+code: |
+  n = int(input())
+  if n ___1___ 0___2___
+      print("ゼロです")
+  ___3___:
+      print("ゼロではありません")
+blanks:
+  - answers: ['==']
+    width: 3
+  - answers: [':']
+    width: 2
+  - answers: [else]
+explanation: |
+  「等しい」は `==` です（`=` 1 つは代入）。`if` と `else` の行の最後には `:` を付けます。
+hints:
+  - 等しいかどうかを比べる演算子は、記号を 2 つ重ねます。
+  - '`if` の行の最後に付ける記号は何でしたか。'

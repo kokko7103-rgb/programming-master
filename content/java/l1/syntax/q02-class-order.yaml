@@ -1,0 +1,19 @@
+id: java.l1.syntax.q-class-order
+title: 従来の書き方を組み立てる
+type: order
+lesson: java.l1.syntax.class-main
+difficulty: 1
+concepts: [java.syntax]
+estimatedMinutes: 3
+prompt: |
+  従来の書き方で `こんにちは` と表示するプログラムです。行を正しい順番に並べ替えてください。
+language: java
+lines:
+  - public class Main {
+  - '    public static void main(String[] args) {'
+  - '        System.out.println("こんにちは");'
+  - '    }'
+  - '}'
+explanation: |
+  外側にクラス、その中に `main` メソッド、さらにその中に文を書きます。
+  閉じる `}` は、内側（`main`）から先に書きます。字下げの深さが対応のヒントになります。

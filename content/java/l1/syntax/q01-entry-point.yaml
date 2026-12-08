@@ -1,0 +1,29 @@
+id: java.l1.syntax.q-entry-point
+title: プログラムの入り口
+type: choice
+lesson: java.l1.syntax.class-main
+difficulty: 1
+concepts: [java.syntax]
+estimatedMinutes: 2
+prompt: |
+  従来の書き方の Java のプログラムで、**実行が始まる場所** はどれですか。
+
+  ```java
+  public class Main {
+      public static void main(String[] args) {
+          System.out.println("スタート");
+      }
+  }
+  ```
+choices:
+  - text: '`public static void main(String[] args)` の `{ }` の中'
+    correct: true
+  - text: '`public class Main` の行'
+    feedback: '`class` はプログラムを入れる入れ物（クラス）を作るだけです。実行は `main` メソッドから始まります。'
+  - text: ファイルの 1 行目から順番に、すべての行
+    feedback: Java は、決まった入り口である `main` メソッドの中から実行を始めます。
+  - text: '`System.out.println` がある行だけ'
+    feedback: '`main` の中に書いた文は、`println` 以外も上から順に実行されます。'
+explanation: |
+  Java のプログラムは `main` メソッドから実行が始まります。短い書き方の `void main()` も同じで、
+  その `{ }` の中に書いた文が上から順に実行されます。

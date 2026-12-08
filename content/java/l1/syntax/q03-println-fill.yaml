@@ -1,0 +1,30 @@
+id: java.l1.syntax.q-println-fill
+title: 従来の書き方の穴埋め
+type: fill
+lesson: java.l1.syntax.class-main
+difficulty: 1
+concepts: [java.syntax, java.println]
+estimatedMinutes: 3
+prompt: |
+  従来の書き方で 2 行を表示するプログラムです。空欄に入るコードを書いてください。
+
+  ```output
+  Java
+  入門
+  ```
+language: java
+code: |
+  public ___1___ Main {
+      public static void ___2___(String[] args) {
+          System.out.___3___("Java");
+          System.out.println("入門");
+      }
+  }
+ignoreQuoteStyle: false
+blanks:
+  - answers: [class]
+  - answers: [main]
+  - answers: [println]
+explanation: |
+  `public class Main` でクラスを作り、その中に入り口の `main` メソッドを書きます。
+  表示して改行するのは `System.out.println` です（`print` だと改行されず、`Java入門` と 1 行になります）。

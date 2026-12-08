@@ -1,0 +1,101 @@
+id: java.l2.arrays.q-above-average-code
+title: 平均より上は何人？
+type: code
+lesson: java.l2.arrays.array-loops
+difficulty: 3
+concepts: [java.arrays, java.types]
+estimatedMinutes: 10
+prompt: |
+  1 行目に人数 `n`、続く `n` 行に点数（整数）を入力します。平均点（小数）と、平均点より **高い** 人数を表示してください。
+
+  入力が `4`・`60`・`80`・`70`・`90` のとき（平均 75.0）：
+
+  ```output
+  平均: 75.0
+  平均より上: 2 人
+  ```
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+      }
+    solution: |
+      void main() {
+          int n = Integer.parseInt(IO.readln());
+          int[] scores = new int[n];
+          int total = 0;
+          for (int i = 0; i < n; i++) {
+              scores[i] = Integer.parseInt(IO.readln());
+              total += scores[i];
+          }
+          double average = (double) total / n;
+          int count = 0;
+          for (int s : scores) {
+              if (s > average) {
+                  count++;
+              }
+          }
+          IO.println("平均: " + average);
+          IO.println("平均より上: " + count + " 人");
+      }
+tests:
+  - name: 4 人
+    stdin: |
+      4
+      60
+      80
+      70
+      90
+    expected: |
+      平均: 75.0
+      平均より上: 2 人
+  - name: 平均が小数になる
+    stdin: |
+      3
+      70
+      71
+      71
+    expected: |
+      平均: 70.66666666666667
+      平均より上: 2 人
+    hidden: true
+  - name: 全員同じ点
+    stdin: |
+      2
+      50
+      50
+    expected: |
+      平均: 50.0
+      平均より上: 0 人
+    hidden: true
+wrongAnswers:
+  - note: 整数の割り算で平均を求めている
+    files:
+      Main.java: |
+        void main() {
+            int n = Integer.parseInt(IO.readln());
+            int[] scores = new int[n];
+            int total = 0;
+            for (int i = 0; i < n; i++) {
+                scores[i] = Integer.parseInt(IO.readln());
+                total += scores[i];
+            }
+            double average = total / n;
+            int count = 0;
+            for (int s : scores) {
+                if (s > average) {
+                    count++;
+                }
+            }
+            IO.println("平均: " + average);
+            IO.println("平均より上: " + count + " 人");
+        }
+explanation: |
+  平均より上の人数は、平均がわかってからでないと数えられません。そのため、点数を一度配列に入れておき、
+  平均を計算した後に、もう一度配列を繰り返して数えます。これが配列を使う理由です。
+
+  `total / n` は整数どうしの割り算なので、`(double) total / n` にします。
+hints:
+  - 1 回目の繰り返しで、点数を配列に入れながら合計を求めます。
+  - 2 回目の繰り返しで、平均より高い点数を数えます。
