@@ -45,6 +45,14 @@ export const ConceptIdSchema = z
     '概念 ID の形式が正しくありません（例: python.print）'
   )
 
+/** 教材のプロジェクトの ID。例: python.janken（言語 + スラッグ） */
+export const ProjectIdSchema = z
+  .string()
+  .regex(
+    /^(python|java|css)\.[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    'プロジェクト ID の形式が正しくありません（例: python.janken）'
+  )
+
 /** 例: python.l1.intro */
 export const UnitIdSchema = z
   .string()
@@ -151,6 +159,58 @@ export const DraftRefInputSchema = z.object({ targetId: DraftTargetSchema })
 export const DraftSaveInputSchema = z.object({
   targetId: DraftTargetSchema,
   files: CodeFilesInputSchema
+})
+
+// ---------- プロジェクト制作（Phase 4） ----------
+
+export const UserProjectIdSchema = z.string().uuid()
+export const ProjectTitleSchema = z
+  .string()
+  .trim()
+  .min(1, '名前を入力してください')
+  .max(40, '名前は 40 文字以内にしてください')
+  // 名前は Java のコメント（// …）や HTML の見出しに入れるので、改行などの制御文字は使わない
+  .regex(/^[^\p{Cc}]*$/u, '名前に改行やタブは使えません')
+
+export const ProjectRefInputSchema = z.object({ projectId: ProjectIdSchema })
+export const UserProjectRefInputSchema = z.object({ userProjectId: UserProjectIdSchema })
+export const CreateFreeProjectInputSchema = z.object({
+  title: ProjectTitleSchema,
+  language: LanguageSchema
+})
+export const RenameProjectInputSchema = z.object({
+  userProjectId: UserProjectIdSchema,
+  title: ProjectTitleSchema
+})
+export const SaveProjectFilesInputSchema = z.object({
+  userProjectId: UserProjectIdSchema,
+  files: CodeFilesInputSchema
+})
+export const RecordProjectCheckInputSchema = z.object({
+  userProjectId: UserProjectIdSchema,
+  /** この手順までのテストをまとめて確かめた */
+  stepId: SlugSchema,
+  files: CodeFilesInputSchema,
+  result: z.object({
+    status: z.enum(RUN_STATUSES),
+    tests: z.array(z.object({ id: z.string().max(80), passed: z.boolean() })).max(200),
+    durationMs: z.number().int().min(0).max(3_600_000)
+  })
+})
+export const CheckJavaProjectInputSchema = z.object({
+  userProjectId: UserProjectIdSchema,
+  stepId: SlugSchema,
+  files: CodeFilesInputSchema
+})
+export const SelfCheckInputSchema = z.object({
+  userProjectId: UserProjectIdSchema,
+  index: z.number().int().min(0).max(19),
+  checked: z.boolean()
+})
+export const ProjectSolutionInputSchema = z.object({
+  userProjectId: UserProjectIdSchema,
+  /** 完成例を見ると完成時の XP が減るため、画面で確認してから true を送る */
+  confirm: z.literal(true)
 })
 
 export const ApplyImportInputSchema = z.object({
@@ -270,6 +330,13 @@ export const AchievementConditionSchema = z.discriminatedUnion('type', [
     .strict(),
   z
     .object({ type: z.literal('languages'), count: z.number().int().min(1).max(LANGUAGES.length) })
+    .strict(),
+  z
+    .object({
+      type: z.literal('projects_completed'),
+      count: Count,
+      language: LanguageSchema.optional()
+    })
     .strict()
 ])
 
@@ -370,28 +437,26 @@ export const OrderQuestionFileSchema = z
   })
   .strict()
 
+/** 教材のコードのファイル（問題・プロジェクト共通） */
+const ContentCodeFileSchema = z
+  .object({
+    path: CodeFileNameSchema,
+    starter: z.string(),
+    /** 変更できないファイル（readonly）では省略でき、starter と同じ内容になる */
+    solution: z.string().optional(),
+    readonly: z.boolean().default(false)
+  })
+  .strict()
+  .refine((f) => f.readonly || f.solution !== undefined, {
+    message: 'solution（模範解答）が必要です（省略できるのは readonly のファイルだけ）',
+    path: ['solution']
+  })
+
 export const CodeQuestionFileSchema = z
   .object({
     ...QuestionBaseShape,
     type: z.enum(['code', 'fix', 'practical']),
-    files: z
-      .array(
-        z
-          .object({
-            path: CodeFileNameSchema,
-            starter: z.string(),
-            /** 変更できないファイル（readonly）では省略でき、starter と同じ内容になる */
-            solution: z.string().optional(),
-            readonly: z.boolean().default(false)
-          })
-          .strict()
-          .refine((f) => f.readonly || f.solution !== undefined, {
-            message: 'solution（模範解答）が必要です（省略できるのは readonly のファイルだけ）',
-            path: ['solution']
-          })
-      )
-      .min(1)
-      .max(4),
+    files: z.array(ContentCodeFileSchema).min(1).max(4),
     entry: CodeFileNameSchema.optional(),
     /** 形はテストの種類ごとに違うので、教材ビルダーで検証する */
     tests: z.array(z.record(z.string(), z.unknown())).min(1).max(20),
@@ -408,9 +473,12 @@ export const OutputTestFileSchema = z
     stdin: z.string().default(''),
     expected: z.string(),
     hidden: z.boolean().default(false),
-    strict: z.boolean().default(false)
+    strict: z.boolean().default(false),
+    /** true なら expected の各行が出力に順番どおりに含まれていればよい */
+    contains: z.boolean().default(false)
   })
   .strict()
+  .refine((t) => !(t.strict && t.contains), 'strict と contains は同時に指定できません')
 
 export const ExprTestFileSchema = z
   .object({
@@ -448,3 +516,48 @@ export const CssTestFileSchema = z
         .length === 1,
     '検査の種類（exists・count・style・layout・text・size）を 1 つだけ指定してください'
   )
+
+// ---------- プロジェクト（content/projects/<言語>/<番号>-<スラッグ>.yaml） ----------
+
+export const ProjectFileSchema = z
+  .object({
+    id: ProjectIdSchema,
+    title: z.string().min(1).max(40),
+    difficulty: z.number().int().min(1).max(5),
+    estimatedMinutes: z.number().int().min(5).max(600),
+    summary: z.string().min(1).max(80),
+    overview: Markdown,
+    requires: z.array(LessonIdSchema).max(20).default([]),
+    files: z.array(ContentCodeFileSchema).min(1).max(6),
+    entry: CodeFileNameSchema.optional(),
+    stdin: z.string().default(''),
+    steps: z
+      .array(
+        z
+          .object({
+            id: SlugSchema,
+            title: z.string().min(1).max(40),
+            body: Markdown,
+            hints: z.array(Markdown).max(4).default([]),
+            /** 形はテストの種類ごとに違うので、教材ビルダーで検証する */
+            tests: z.array(z.record(z.string(), z.unknown())).min(1).max(20)
+          })
+          .strict()
+      )
+      .min(1)
+      .max(10),
+    checklist: z.array(Markdown).max(8).default([]),
+    /** 教材の検証用：その手順までのテストに、少なくとも 1 つ落ちるはずのコード */
+    wrongAnswers: z
+      .array(
+        z
+          .object({
+            note: Markdown,
+            step: SlugSchema,
+            files: z.record(CodeFileNameSchema, z.string())
+          })
+          .strict()
+      )
+      .default([])
+  })
+  .strict()

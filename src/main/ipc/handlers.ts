@@ -8,6 +8,7 @@ import type { ExerciseService } from '../services/exercise-service'
 import type { GamificationService } from '../services/gamification-service'
 import type { ProfileService } from '../services/profile-service'
 import type { ProgressService } from '../services/progress-service'
+import type { ProjectService } from '../services/project-service'
 import { AppError } from '../errors'
 import type { IpcChannel, IpcOutputs, ipcInputSchemas } from '@shared/ipc-contract'
 import type { AppInfo, UserProfile } from '@shared/types'
@@ -25,6 +26,8 @@ export interface FileDialogs {
   /** 取り消したら null */
   chooseSavePath(defaultName: string): Promise<string | null>
   chooseOpenPath(): Promise<string | null>
+  /** プロジェクトを書き出すフォルダ */
+  chooseDirectory(): Promise<string | null>
 }
 
 export interface HandlerDeps {
@@ -36,6 +39,7 @@ export interface HandlerDeps {
   gamification: GamificationService
   analytics: AnalyticsService
   backup: BackupService
+  projects: ProjectService
   dialogs: FileDialogs
   java: JavaRunner
   appInfo: () => AppInfo
@@ -149,6 +153,61 @@ export function createHandlers(d: HandlerDeps): IpcHandlers {
       const path = await d.dialogs.chooseOpenPath()
       if (!path) return null
       return d.backup.prepareImport(path)
+    },
+    'projects:getOverview': () => d.projects.overview(active()),
+    'projects:getGuided': ({ projectId }) => d.projects.guided(active(), projectId),
+    'projects:start': ({ projectId }) => d.projects.start(active(), projectId),
+    'projects:get': ({ userProjectId }) => d.projects.get(active(), userProjectId),
+    'projects:createFree': ({ title, language }) =>
+      d.projects.createFree(active(), title, language),
+    'projects:rename': ({ userProjectId, title }) =>
+      d.projects.rename(active(), userProjectId, title),
+    'projects:delete': ({ userProjectId }) => d.projects.delete(active(), userProjectId),
+    'projects:reset': ({ userProjectId }) => d.projects.reset(active(), userProjectId),
+    'projects:saveFiles': ({ userProjectId, files }) =>
+      d.projects.saveFiles(active(), userProjectId, files),
+    'projects:recordCheck': ({ userProjectId, stepId, files, result }) =>
+      d.projects.recordCheck(active(), userProjectId, stepId, files, result),
+    'projects:checkJava': async ({ userProjectId, stepId, files }) => {
+      const user = active()
+      // テストは教材から取り出す（画面から受け取らない）。ファイルは実行の前に保存する
+      const plan = d.projects.javaCheckPlan(user, userProjectId, stepId, files)
+      const result = await d.java.run({
+        language: 'java',
+        files: plan.files,
+        entry: plan.entry,
+        stdin: '',
+        tests: plan.tests
+      })
+      if (result.status === 'unavailable' || result.status === 'internal_error') {
+        throw new AppError(
+          'JAVA_UNAVAILABLE',
+          result.notice ?? 'Java の実行環境を準備できませんでした。'
+        )
+      }
+      const outcome = d.projects.recordJavaCheck(user, userProjectId, stepId, plan.files, {
+        status: result.status,
+        tests: (result.tests ?? []).map((t) => ({ id: t.id, passed: t.passed }))
+      })
+      return {
+        result: {
+          ...result,
+          tests: result.tests?.map((t) =>
+            t.hidden ? { ...t, expected: undefined, actual: undefined } : t
+          )
+        },
+        outcome
+      }
+    },
+    'projects:setSelfCheck': ({ userProjectId, index, checked }) =>
+      d.projects.setSelfCheck(active(), userProjectId, index, checked),
+    'projects:getSolution': ({ userProjectId }) => d.projects.solution(active(), userProjectId),
+    'projects:export': async ({ userProjectId }) => {
+      const user = active()
+      d.projects.get(user, userProjectId) // 無いプロジェクトなら、フォルダを選ぶ前に知らせる
+      const dir = await d.dialogs.chooseDirectory()
+      if (!dir) return null
+      return { path: await d.projects.exportTo(user, userProjectId, dir) }
     },
     'backup:applyImport': ({ token, mode }) => {
       const id = d.backup.applyImport(token, mode)

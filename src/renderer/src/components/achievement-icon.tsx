@@ -7,6 +7,7 @@ import {
   Flame,
   Footprints,
   GraduationCap,
+  Hammer,
   Languages,
   ListChecks,
   Medal,
@@ -36,7 +37,8 @@ const ICONS: Record<IconName, LucideIcon> = {
   'calendar-check': CalendarCheck,
   star: Star,
   trophy: Trophy,
-  sparkles: Sparkles
+  sparkles: Sparkles,
+  hammer: Hammer
 }
 
 export function AchievementIcon({

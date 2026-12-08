@@ -14,6 +14,7 @@ import { ExerciseService } from './services/exercise-service'
 import { GamificationService } from './services/gamification-service'
 import { ProfileService } from './services/profile-service'
 import { ProgressService } from './services/progress-service'
+import { ProjectService } from './services/project-service'
 import { createMainWindow, isAppUrl } from './window'
 import { IPC_CHANNELS } from '@shared/ipc-contract'
 import type { ThemePreference } from '@shared/types'
@@ -85,7 +86,8 @@ async function start(): Promise<void> {
   const exercises = new ExerciseService(db, content, activity, clock, gamification)
   const analytics = new AnalyticsService(db, content, activity)
   const backup = new BackupService(db)
-  // Phase 2 までの学習記録に XP を付ける（一度付いたものは二重に付かない）
+  const projects = new ProjectService(db, content, clock, gamification)
+  // 以前の学習記録に XP を付ける（一度付いたものは二重に付かない）
   for (const p of profiles.list()) gamification.backfill(p)
   java = new JavaRunner(javaPaths(), {
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -100,6 +102,7 @@ async function start(): Promise<void> {
     gamification,
     analytics,
     backup,
+    projects,
     dialogs: {
       chooseSavePath: async (defaultName) => {
         const options = {
@@ -117,6 +120,17 @@ async function start(): Promise<void> {
           title: '学習データを読み込む',
           properties: ['openFile' as const],
           filters: [{ name: 'CODE QUEST のバックアップ', extensions: ['json'] }]
+        }
+        const r = mainWindow
+          ? await dialog.showOpenDialog(mainWindow, options)
+          : await dialog.showOpenDialog(options)
+        return r.canceled ? null : (r.filePaths[0] ?? null)
+      },
+      chooseDirectory: async () => {
+        const options = {
+          title: 'プロジェクトを書き出すフォルダを選ぶ',
+          defaultPath: app.getPath('documents'),
+          properties: ['openDirectory' as const, 'createDirectory' as const]
         }
         const r = mainWindow
           ? await dialog.showOpenDialog(mainWindow, options)

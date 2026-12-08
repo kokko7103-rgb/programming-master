@@ -3,7 +3,7 @@
  * 実行時の検証が必要なもの（設定・IPC 入力・教材ファイル）は zod スキーマを別ファイルに置く。
  */
 
-import type { TestCase } from './runner-types'
+import type { CodeFile, TestCase } from './runner-types'
 
 export const LANGUAGES = ['python', 'java', 'css'] as const
 export type Language = (typeof LANGUAGES)[number]
@@ -92,7 +92,8 @@ export const ACHIEVEMENT_ICONS = [
   'calendar-check',
   'star',
   'trophy',
-  'sparkles'
+  'sparkles',
+  'hammer'
 ] as const
 export type AchievementIcon = (typeof ACHIEVEMENT_ICONS)[number]
 
@@ -119,6 +120,8 @@ export type AchievementCondition =
   | { type: 'level_completed'; language: Language; level: number }
   /** レッスンを 1 つ以上完了した言語の数 */
   | { type: 'languages'; count: number }
+  /** 完成させたプロジェクト（教材のプロジェクト）の数 */
+  | { type: 'projects_completed'; count: number; language: Language | null }
 
 export interface AchievementDef {
   id: string
@@ -168,6 +171,8 @@ export interface ContentBundle {
   concepts: ConceptContent[]
   achievements: AchievementDef[]
   missions: MissionTemplate[]
+  /** Phase 4。古い content.json には無い */
+  projects?: ProjectContent[]
 }
 
 export interface Catalog {
@@ -631,4 +636,122 @@ export interface BackupPreview {
   counts: { lessons: number; submissions: number; studyDays: number; achievements: number }
   /** 同じプロフィールがこの PC にある（上書きするか、別のプロフィールとして読み込むかを選ぶ） */
   sameProfileExists: boolean
+}
+
+// ---------- プロジェクト制作（Phase 4） ----------
+
+export interface ProjectStepContent {
+  /** プロジェクト内で一意（英小文字・数字・ハイフン） */
+  id: string
+  title: string
+  bodyHtml: string
+  hintsHtml: string[]
+  /** テストの id は「手順の id.t1」の形 */
+  tests: TestCase[]
+}
+
+/** 教材のプロジェクト（main プロセスの中だけで使う。模範解答を含む） */
+export interface ProjectContent {
+  /** 例: python.janken */
+  id: string
+  title: string
+  language: Language
+  difficulty: number
+  estimatedMinutes: number
+  /** 一覧に出す 1 行の説明（Markdown なし） */
+  summary: string
+  overviewHtml: string
+  /** 必要な知識（レッスン ID） */
+  requires: string[]
+  files: CodeQuestionFile[]
+  entry: string
+  /** Python の式のテストで、準備のためにプログラムを実行するときの標準入力 */
+  stdin: string
+  steps: ProjectStepContent[]
+  /** 自分で確かめる項目（自動では確かめられないこと） */
+  checklist: string[]
+  /**
+   * 教材の検証用：その手順（step）までのテストに、少なくとも 1 つ落ちるはずのコード。
+   * 書いていないファイルは完成例のまま
+   */
+  wrongAnswers: { note: string; step: string; files: Record<string, string> }[]
+}
+
+export interface ProjectSummary {
+  id: string
+  title: string
+  language: Language
+  difficulty: number
+  estimatedMinutes: number
+  summary: string
+  stepCount: number
+}
+
+/** 画面に渡す教材のプロジェクト（模範解答を含まない） */
+export interface ProjectView extends ProjectSummary {
+  overviewHtml: string
+  requires: (LessonSummary & { courseId: Language })[]
+  files: { path: string; starter: string; readonly: boolean }[]
+  entry: string
+  stdin: string
+  /**
+   * 手順。Python・CSS は画面側で実行するため隠しテストも含む。
+   * Java は main プロセスで実行するため、隠しテストは名前だけ
+   */
+  steps: ProjectStepContent[]
+  checklist: string[]
+}
+
+export type UserProjectStatus = 'in_progress' | 'completed'
+
+/** 学習者のプロジェクト（教材のプロジェクトに取り組んだもの、または自由制作） */
+export interface UserProjectDetail {
+  id: string
+  /** 教材のプロジェクトの ID。自由制作は null */
+  projectId: string | null
+  /** 教材のプロジェクトとして取り組める（教材から無くなったものは false で、自由制作と同じに扱う） */
+  guided: boolean
+  title: string
+  language: Language
+  status: UserProjectStatus
+  files: CodeFile[]
+  entry: string
+  /** 手順 ID → 最後に確かめたときに合格したか */
+  steps: Record<string, boolean>
+  /** 自分で確かめる項目の番号 → チェックしたか */
+  selfChecks: Record<number, boolean>
+  solutionViewed: boolean
+  createdAt: string
+  updatedAt: string
+  completedAt: string | null
+}
+
+export interface UserProjectSummary {
+  id: string
+  projectId: string | null
+  title: string
+  language: Language
+  status: UserProjectStatus
+  fileCount: number
+  updatedAt: string
+}
+
+export interface GuidedProjectEntry extends ProjectSummary {
+  /** まだ始めていなければ null */
+  userProjectId: string | null
+  status: 'not_started' | UserProjectStatus
+  stepsPassed: number
+}
+
+export interface ProjectsOverview {
+  guided: GuidedProjectEntry[]
+  free: UserProjectSummary[]
+}
+
+export interface ProjectCheckOutcome {
+  project: UserProjectDetail
+  /** 今回確かめた手順の結果（手順の順番） */
+  steps: { id: string; passed: boolean }[]
+  /** 今回の確認で、初めて完成した */
+  completedNow: boolean
 }

@@ -1,0 +1,489 @@
+id: java.report
+title: 成績表
+difficulty: 2
+estimatedMinutes: 40
+summary: クラス全員の点数から、合計・平均・最高点・評価ごとの人数を出す成績表を作ります。
+overview: |
+  テストの点数を読み込んで、成績表を表示するプログラムを作ります。
+  入力の 1 行目は人数、2 行目からは 1 人ずつの点数です。
+
+  ```text 入力
+  5
+  80
+  95
+  48
+  72
+  77
+  ```
+
+  完成すると、次のように表示されます。
+
+  ```text
+  合計: 372 点
+  平均: 74.4 点
+  最高点: 95 点
+  最低点: 48 点
+  A: 2 人
+  B: 2 人
+  C: 1 人
+  ```
+
+  点数を配列に読み込むところまでは、最初のコードに書いてあります。
+  集計の 1 つ 1 つを **メソッドに分けて** 作ると、`main` が「何をしているか」の一覧のように読めるようになります。
+requires:
+  - java.l1.variables.input
+  - java.l1.variables.casting
+  - java.l2.arrays.array-loops
+  - java.l2.conditions.logic
+  - java.l2.methods.return
+files:
+  - path: Main.java
+    starter: |
+      void main() {
+          // 1 行目：人数
+          int n = Integer.parseInt(IO.readln());
+          // 2 行目から：n 人分の点数を配列に入れる
+          int[] scores = new int[n];
+          for (int i = 0; i < n; i++) {
+              scores[i] = Integer.parseInt(IO.readln());
+          }
+
+          // 手順 1 から、この下に書き足していきます
+      }
+    solution: |
+      void main() {
+          // 1 行目：人数
+          int n = Integer.parseInt(IO.readln());
+          // 2 行目から：n 人分の点数を配列に入れる
+          int[] scores = new int[n];
+          for (int i = 0; i < n; i++) {
+              scores[i] = Integer.parseInt(IO.readln());
+          }
+
+          int total = sum(scores);
+          IO.println("合計: " + total + " 点");
+          double average = (double) total / scores.length;
+          IO.println("平均: " + String.format("%.1f", average) + " 点");
+          IO.println("最高点: " + max(scores) + " 点");
+          IO.println("最低点: " + min(scores) + " 点");
+          IO.println("A: " + countBetween(scores, 80, 100) + " 人");
+          IO.println("B: " + countBetween(scores, 60, 79) + " 人");
+          IO.println("C: " + countBetween(scores, 0, 59) + " 人");
+      }
+
+      int sum(int[] scores) {
+          int total = 0;
+          for (int s : scores) {
+              total += s;
+          }
+          return total;
+      }
+
+      int max(int[] scores) {
+          int best = scores[0];
+          for (int s : scores) {
+              if (s > best) {
+                  best = s;
+              }
+          }
+          return best;
+      }
+
+      int min(int[] scores) {
+          int worst = scores[0];
+          for (int s : scores) {
+              if (s < worst) {
+                  worst = s;
+              }
+          }
+          return worst;
+      }
+
+      int countBetween(int[] scores, int low, int high) {
+          int count = 0;
+          for (int s : scores) {
+              if (s >= low && s <= high) {
+                  count++;
+              }
+          }
+          return count;
+      }
+steps:
+  - id: total
+    title: 合計を出す
+    body: |
+      全員の点数の **合計** を求めて、次の形で表示します。
+
+      ```text
+      合計: 372 点
+      ```
+
+      合計を返すメソッド `int sum(int[] scores)` を `main` の外（下）に作り、`main` から呼び出しましょう。
+      メソッドにしておくと、次の手順で平均を出すときにも使えます。
+
+      > 右下の「実行結果」タブの標準入力に、上の例の入力（人数と点数）を書いて実行すると、表示を確かめられます。
+    hints:
+      - '拡張 for 文 `for (int s : scores)` を使うと、配列の点数を 1 つずつ取り出せます。'
+      - '合計を入れる変数は、繰り返しの **前で** `int total = 0;` としておきます。'
+    tests:
+      - name: 5 人のとき
+        stdin: |
+          5
+          80
+          95
+          48
+          72
+          77
+        expected: '合計: 372 点'
+        contains: true
+      - name: 3 人のとき
+        stdin: |
+          3
+          100
+          90
+          80
+        expected: '合計: 270 点'
+        contains: true
+      - name: 1 人で 0 点のとき
+        stdin: |
+          1
+          0
+        expected: '合計: 0 点'
+        contains: true
+        hidden: true
+  - id: average
+    title: 平均を出す
+    body: |
+      合計を人数で割って **平均** を求め、小数第 1 位まで表示します。合計の行の下に表示しましょう。
+
+      ```text
+      平均: 74.4 点
+      ```
+
+      `int` どうしの割り算は、小数点以下が切り捨てられてしまいます（372 / 5 は 74）。
+      どちらかを `double` に変換してから割りましょう。
+    hints:
+      - '`(double) total / scores.length` のように、割る前に `(double)` を付けます。'
+      - '小数第 1 位までにするには `String.format("%.1f", average)` を使います。'
+    tests:
+      - name: 5 人のとき
+        stdin: |
+          5
+          80
+          95
+          48
+          72
+          77
+        expected: '平均: 74.4 点'
+        contains: true
+      - name: 割り切れるとき
+        stdin: |
+          3
+          100
+          90
+          80
+        expected: '平均: 90.0 点'
+        contains: true
+      - name: 小数になるとき
+        stdin: |
+          4
+          70
+          71
+          71
+          70
+        expected: '平均: 70.5 点'
+        contains: true
+        hidden: true
+  - id: max-min
+    title: 最高点と最低点を出す
+    body: |
+      いちばん高い点数と、いちばん低い点数を表示します。
+
+      ```text
+      最高点: 95 点
+      最低点: 48 点
+      ```
+
+      それぞれを返すメソッド `max` と `min` を作りましょう。
+    hints:
+      - 最初は「今までの最高点」を **配列の最初の点数** `scores[0]` にしておき、それより大きい点数が出てきたら入れ替えます。
+      - 最初を 0 にすると、最低点を求めるときにうまくいきません（全員が 0 点より高いと、最低点が 0 のままになります）。
+    tests:
+      - name: 5 人のとき
+        stdin: |
+          5
+          80
+          95
+          48
+          72
+          77
+        expected: |
+          最高点: 95 点
+          最低点: 48 点
+        contains: true
+      - name: 3 人のとき
+        stdin: |
+          3
+          100
+          90
+          80
+        expected: |
+          最高点: 100 点
+          最低点: 80 点
+        contains: true
+      - name: 1 人だけのとき
+        stdin: |
+          1
+          55
+        expected: |
+          最高点: 55 点
+          最低点: 55 点
+        contains: true
+        hidden: true
+  - id: grades
+    title: 評価ごとの人数を数える
+    body: |
+      点数から評価を付けて、評価ごとの人数を表示します。
+
+      | 評価 | 点数 |
+      | --- | --- |
+      | A | 80 点以上 |
+      | B | 60 点以上 80 点未満 |
+      | C | 60 点未満 |
+
+      ```text
+      A: 2 人
+      B: 2 人
+      C: 1 人
+      ```
+
+      「点数が low 以上 high 以下の人数」を返すメソッド `countBetween(scores, low, high)` を作ると、3 つの評価を同じメソッドで数えられます。
+    hints:
+      - '条件は `s >= low && s <= high` のように `&&` でつなぎます。'
+      - 80 点ちょうどは A、60 点ちょうどは B です。境目の点数で試してみましょう。
+    tests:
+      - name: 5 人のとき
+        stdin: |
+          5
+          80
+          95
+          48
+          72
+          77
+        expected: |
+          A: 2 人
+          B: 2 人
+          C: 1 人
+        contains: true
+      - name: 全員が A のとき
+        stdin: |
+          3
+          100
+          90
+          80
+        expected: |
+          A: 3 人
+          B: 0 人
+          C: 0 人
+        contains: true
+      - name: 境目の点数
+        stdin: |
+          4
+          79
+          60
+          59
+          80
+        expected: |
+          A: 1 人
+          B: 2 人
+          C: 1 人
+        contains: true
+        hidden: true
+checklist:
+  - '`main` を読むだけで、どんな順番で何を表示しているかが分かる'
+  - 人数を 1 人にしたり、全員を同じ点数にしたりして試した
+  - 同じような処理（繰り返しと条件）を何度も書かず、メソッドにまとめた
+wrongAnswers:
+  - note: int どうしで割っている（小数点以下が切り捨てられる）
+    step: average
+    files:
+      Main.java: |
+        void main() {
+            // 1 行目：人数
+            int n = Integer.parseInt(IO.readln());
+            // 2 行目から：n 人分の点数を配列に入れる
+            int[] scores = new int[n];
+            for (int i = 0; i < n; i++) {
+                scores[i] = Integer.parseInt(IO.readln());
+            }
+
+            int total = sum(scores);
+            IO.println("合計: " + total + " 点");
+            double average = total / scores.length;
+            IO.println("平均: " + String.format("%.1f", average) + " 点");
+            IO.println("最高点: " + max(scores) + " 点");
+            IO.println("最低点: " + min(scores) + " 点");
+            IO.println("A: " + countBetween(scores, 80, 100) + " 人");
+            IO.println("B: " + countBetween(scores, 60, 79) + " 人");
+            IO.println("C: " + countBetween(scores, 0, 59) + " 人");
+        }
+
+        int sum(int[] scores) {
+            int total = 0;
+            for (int s : scores) {
+                total += s;
+            }
+            return total;
+        }
+
+        int max(int[] scores) {
+            int best = scores[0];
+            for (int s : scores) {
+                if (s > best) {
+                    best = s;
+                }
+            }
+            return best;
+        }
+
+        int min(int[] scores) {
+            int worst = scores[0];
+            for (int s : scores) {
+                if (s < worst) {
+                    worst = s;
+                }
+            }
+            return worst;
+        }
+
+        int countBetween(int[] scores, int low, int high) {
+            int count = 0;
+            for (int s : scores) {
+                if (s >= low && s <= high) {
+                    count++;
+                }
+            }
+            return count;
+        }
+  - note: 最低点の初めの値を 0 にしている
+    step: max-min
+    files:
+      Main.java: |
+        void main() {
+            // 1 行目：人数
+            int n = Integer.parseInt(IO.readln());
+            // 2 行目から：n 人分の点数を配列に入れる
+            int[] scores = new int[n];
+            for (int i = 0; i < n; i++) {
+                scores[i] = Integer.parseInt(IO.readln());
+            }
+
+            int total = sum(scores);
+            IO.println("合計: " + total + " 点");
+            double average = (double) total / scores.length;
+            IO.println("平均: " + String.format("%.1f", average) + " 点");
+            IO.println("最高点: " + max(scores) + " 点");
+            IO.println("最低点: " + min(scores) + " 点");
+            IO.println("A: " + countBetween(scores, 80, 100) + " 人");
+            IO.println("B: " + countBetween(scores, 60, 79) + " 人");
+            IO.println("C: " + countBetween(scores, 0, 59) + " 人");
+        }
+
+        int sum(int[] scores) {
+            int total = 0;
+            for (int s : scores) {
+                total += s;
+            }
+            return total;
+        }
+
+        int max(int[] scores) {
+            int best = scores[0];
+            for (int s : scores) {
+                if (s > best) {
+                    best = s;
+                }
+            }
+            return best;
+        }
+
+        int min(int[] scores) {
+            int worst = 0;
+            for (int s : scores) {
+                if (s < worst) {
+                    worst = s;
+                }
+            }
+            return worst;
+        }
+
+        int countBetween(int[] scores, int low, int high) {
+            int count = 0;
+            for (int s : scores) {
+                if (s >= low && s <= high) {
+                    count++;
+                }
+            }
+            return count;
+        }
+  - note: 80 点ちょうどを B にしている
+    step: grades
+    files:
+      Main.java: |
+        void main() {
+            // 1 行目：人数
+            int n = Integer.parseInt(IO.readln());
+            // 2 行目から：n 人分の点数を配列に入れる
+            int[] scores = new int[n];
+            for (int i = 0; i < n; i++) {
+                scores[i] = Integer.parseInt(IO.readln());
+            }
+
+            int total = sum(scores);
+            IO.println("合計: " + total + " 点");
+            double average = (double) total / scores.length;
+            IO.println("平均: " + String.format("%.1f", average) + " 点");
+            IO.println("最高点: " + max(scores) + " 点");
+            IO.println("最低点: " + min(scores) + " 点");
+            IO.println("A: " + countBetween(scores, 81, 100) + " 人");
+            IO.println("B: " + countBetween(scores, 60, 80) + " 人");
+            IO.println("C: " + countBetween(scores, 0, 59) + " 人");
+        }
+
+        int sum(int[] scores) {
+            int total = 0;
+            for (int s : scores) {
+                total += s;
+            }
+            return total;
+        }
+
+        int max(int[] scores) {
+            int best = scores[0];
+            for (int s : scores) {
+                if (s > best) {
+                    best = s;
+                }
+            }
+            return best;
+        }
+
+        int min(int[] scores) {
+            int worst = scores[0];
+            for (int s : scores) {
+                if (s < worst) {
+                    worst = s;
+                }
+            }
+            return worst;
+        }
+
+        int countBetween(int[] scores, int low, int high) {
+            int count = 0;
+            for (int s : scores) {
+                if (s >= low && s <= high) {
+                    count++;
+                }
+            }
+            return count;
+        }

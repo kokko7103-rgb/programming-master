@@ -175,3 +175,29 @@ export function useApplyImport() {
     onSuccess: reset
   })
 }
+
+// ---- プロジェクト制作（Phase 4） ----
+
+export const projectKeys = {
+  overview: ['projects'] as const,
+  guided: (projectId: string) => ['project', 'guided', projectId] as const,
+  mine: (userProjectId: string) => ['project', 'mine', userProjectId] as const
+}
+
+export const useProjectsOverview = () =>
+  useQuery({ queryKey: projectKeys.overview, queryFn: api.getProjectsOverview })
+export const useGuidedProject = (projectId: string) =>
+  useQuery({
+    queryKey: projectKeys.guided(projectId),
+    queryFn: () => api.getGuidedProject(projectId),
+    // 編集中のファイルは画面側で持つので、裏で取り直して上書きしない
+    staleTime: Infinity,
+    refetchOnWindowFocus: false
+  })
+export const useUserProject = (userProjectId: string) =>
+  useQuery({
+    queryKey: projectKeys.mine(userProjectId),
+    queryFn: () => api.getUserProject(userProjectId),
+    staleTime: Infinity,
+    refetchOnWindowFocus: false
+  })

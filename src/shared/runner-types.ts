@@ -23,6 +23,8 @@ export interface OutputTest {
   hidden: boolean
   /** true なら行末の空白や最後の改行も含めて完全一致で比べる */
   strict: boolean
+  /** true なら expected の各行が出力に順番どおりに含まれていればよい（output-compare.ts の outputContains） */
+  contains?: boolean
 }
 
 /** 式を評価して、期待する値と比べる（Python のみ。例: add(2, 3) == 5） */
@@ -137,6 +139,8 @@ export interface TestResult {
   /** 実行時エラーなど、失敗の理由 */
   message?: string
   timedOut?: boolean
+  /** 出力に含まれていればよいテスト（期待する結果の見せ方を変える） */
+  contains?: boolean
 }
 
 /** 初心者向けの日本語の補足（本物のエラーメッセージは stderr にそのまま残す） */

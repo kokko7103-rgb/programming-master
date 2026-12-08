@@ -2,7 +2,7 @@
 
 Python・Java・CSS を、読んで・書いて・動かして身につけるための PC 向け学習アプリです。
 
-> **現在の状態：Phase 3（学習管理）完了。** 教材は 3 言語の LEVEL 1（入門）・LEVEL 2（基礎）の 48 レッスン・128 問です（LEVEL 3 以降は準備中）。レッスンを読み、Python・Java・HTML/CSS のコードを書いて実行し、問題を解いて自動採点できます。経験値とレベル、デイリーミッション、実績・バッジ、学習時間のグラフ、概念ごとの正答率と苦手分野、学習データのバックアップにも対応しています。プロジェクト制作（Phase 4）と AI 講師（Phase 5）は準備中です。詳しくは [docs/design.md](docs/design.md) と [変更履歴](docs/CHANGELOG.md) を参照してください。
+> **現在の状態：Phase 4（プロジェクト制作）完了。** 教材は 3 言語の LEVEL 1（入門）・LEVEL 2（基礎）の 48 レッスン・128 問と、プロジェクト 3 個です（LEVEL 3 以降は準備中）。レッスンを読み、Python・Java・HTML/CSS のコードを書いて実行し、問題を解いて自動採点できます。プロジェクトでは、じゃんけんゲーム（Python）・成績表（Java）・自己紹介ページ（HTML/CSS）を手順ごとに確かめながら作れ、自由制作で自分の作品を作ってフォルダに書き出せます。経験値とレベル、デイリーミッション、実績・バッジ、学習時間のグラフ、概念ごとの正答率と苦手分野、学習データのバックアップにも対応しています。AI 講師（Phase 5）は準備中です。詳しくは [docs/design.md](docs/design.md) と [変更履歴](docs/CHANGELOG.md) を参照してください。
 
 ## Windows にインストールする
 
@@ -15,7 +15,7 @@ Python・Java・CSS を、読んで・書いて・動かして身につけるた
 
 インストーラは GitHub Actions（`.github/workflows/release.yml`）が Windows でテストしてから作ります。
 
-- **リリースとして公開する**：GitHub の **Releases → Draft a new release** で、タグに `v` ＋ `package.json` の版（例：`v0.3.0`）を入力して **Publish release** を押すと、インストーラが作られ、そのリリースに添付されます（15 分ほどかかります）。
+- **リリースとして公開する**：GitHub の **Releases → Draft a new release** で、タグに `v` ＋ `package.json` の版（例：`v0.4.0`）を入力して **Publish release** を押すと、インストーラが作られ、そのリリースに添付されます（15 分ほどかかります）。
 - **公開せずに試す**：**Actions → Windows インストーラ → Run workflow** で実行すると、実行結果の **Artifacts** からダウンロードできます（GitHub へのログインが必要）。
 
 ## 開発に必要なもの
@@ -51,7 +51,7 @@ npm run dev
 | `npm run assets` | Pyodide を `src/renderer/public/pyodide` にコピー |
 | `npm run dist` | インストーラを作成（`release/`）。Java の実行環境はビルドする OS 用に作られるので、OS ごとにビルドする |
 | `npm test` | 単体テストと教材の検証 |
-| `npm run test:content` | 教材の問題とレッスンのコード例を実際に実行して検証（模範解答が合格し、初期コード・誤答例が不合格になるか。コード例の実行結果が本文と一致するか） |
+| `npm run test:content` | 教材の問題・プロジェクトとレッスンのコード例を実際に実行して検証（模範解答・完成例が合格し、初期コード・誤答例が不合格になるか。コード例の実行結果が本文と一致するか） |
 | `npm run test:e2e` | E2E テスト（ビルド後に Electron を起動して操作） |
 | `npm run typecheck` | 型チェック |
 | `npm run lint` | ESLint |
@@ -71,7 +71,7 @@ src/preload/      画面に公開する API（型付き・許可したチャン�
 src/renderer/     画面（React）。コードの実行は src/renderer/src/runners/
 src/shared/       main と画面で共有する型・スキーマ・採点・機能の実装状況
 tests/unit/       単体テスト（Vitest）
-tests/content/    教材の問題とレッスンのコード例の検証（Pyodide・JDK・Chromium で実際に実行）
+tests/content/    教材の問題・プロジェクトとレッスンのコード例の検証（Pyodide・JDK・Chromium で実際に実行）
 tests/e2e/        E2E テスト（Playwright）
 tests/packaged/   インストーラに入るアプリそのものの確認（CODE_QUEST_EXECUTABLE で実行ファイルを指定）
 ```
@@ -82,7 +82,9 @@ tests/packaged/   インストーラに入るアプリそのものの確認（CO
 
 学習データは OS のユーザーデータフォルダの `code-quest.db`（SQLite）に保存されます。場所はアプリの「設定 → データ」で確認できます。外部には送信しません。
 
-「設定 → データ」から、学習データを 1 つの JSON ファイルに書き出したり、書き出したファイルを読み込んだりできます（別の PC への移行やバックアップに使えます）。
+「設定 → データ」から、学習データを 1 つの JSON ファイルに書き出したり、書き出したファイルを読み込んだりできます（別の PC への移行やバックアップに使えます）。プロジェクトのファイルも含まれます。
+
+プロジェクトの画面の「書き出す」「フォルダに書き出す」で、作ったファイルを選んだフォルダに保存できます（プロジェクトの名前のフォルダを作ります。同じ名前のフォルダがあれば別の名前にし、既存のファイルは上書きしません）。
 
 ## コードの実行の安全性
 

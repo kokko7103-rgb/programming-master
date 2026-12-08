@@ -26,6 +26,7 @@ import type {
   Language,
   LessonContent,
   MissionTemplate,
+  ProjectContent,
   QuestionContent
 } from '../../src/shared/types'
 import type { ContentIssue } from './content-builder'
@@ -153,6 +154,8 @@ function normalizeCondition(
         language: c.language ?? null,
         questionTypes: c.questionTypes ?? null
       }
+    case 'projects_completed':
+      return { type: c.type, count: c.count, language: c.language ?? null }
     default:
       return c
   }
@@ -166,6 +169,7 @@ export function checkMeta(
     lessons: Record<string, LessonContent>
     questions: Record<string, QuestionContent>
     questionFiles: Map<string, string>
+    projects: ProjectContent[]
   },
   issues: ContentIssue[]
 ): void {
@@ -204,6 +208,16 @@ export function checkMeta(
         file: 'achievements.yaml',
         message: `実績「${a.id}」のユニット「${a.condition.unit}」が course.yaml にありません`
       })
+    }
+    if (a.condition.type === 'projects_completed') {
+      const { count, language } = a.condition
+      const available = ctx.projects.filter((p) => !language || p.language === language).length
+      if (count > available) {
+        issues.push({
+          file: 'achievements.yaml',
+          message: `実績「${a.id}」は ${count} 個のプロジェクトが必要ですが、${language ? `${language} の` : ''}プロジェクトは ${available} 個しかありません`
+        })
+      }
     }
     if (a.condition.type === 'level_completed') {
       const { language, level } = a.condition

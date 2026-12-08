@@ -21,6 +21,8 @@ export interface LearningFacts {
   /** 1 回目の採点で正解した問題（その前に解答例を見たものは除く） */
   firstTry: Set<string>
   reviews: ReviewRow[]
+  /** 完成させた教材のプロジェクト（Phase 4） */
+  completedProjects: Set<string>
 }
 
 export function loadFacts(db: Db, content: ContentService, userId: string): LearningFacts {
@@ -49,7 +51,10 @@ export function loadFacts(db: Db, content: ContentService, userId: string): Lear
     firstTry.add(f.question_id)
   }
   const reviews = exercises.listReviews(userId).filter((r) => content.hasQuestion(r.question_id))
-  return { completedLessons, stats, solved, firstTry, reviews }
+  const completedProjects = new Set(
+    repo.completedProjectIds(userId).filter((id) => content.hasProject(id))
+  )
+  return { completedLessons, stats, solved, firstTry, reviews, completedProjects }
 }
 
 export function isCodeQuestion(content: ContentService, questionId: string): boolean {

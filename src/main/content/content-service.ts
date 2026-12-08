@@ -13,6 +13,9 @@ import type {
   LessonLocation,
   LessonSummary,
   MissionTemplate,
+  ProjectContent,
+  ProjectSummary,
+  ProjectView,
   QuestionContent,
   QuestionLocation,
   QuestionSummary,
@@ -37,10 +40,12 @@ export class ContentService {
     { title: string; lessons: string[]; questions: string[] }
   >()
   private readonly conceptMap = new Map<string, ConceptContent>()
+  private readonly projectMap = new Map<string, ProjectContent>()
 
   constructor(private readonly bundle: ContentBundle) {
     for (const g of bundle.glossary) this.glossary.set(g.term, g)
     for (const c of bundle.concepts ?? []) this.conceptMap.set(c.id, c)
+    for (const p of bundle.projects ?? []) this.projectMap.set(p.id, p)
     for (const course of bundle.courses) {
       const ordered: LessonSummary[] = []
       const orderedQuestions: QuestionSummary[] = []
@@ -265,6 +270,65 @@ export class ContentService {
           checklist: q.checklist
         }
       }
+    }
+  }
+
+  // ---------- プロジェクト（Phase 4） ----------
+
+  hasProject(id: string): boolean {
+    return this.projectMap.has(id)
+  }
+
+  /** 完成例を含むプロジェクトの全体（main プロセスの中だけで使う） */
+  getProject(id: string): ProjectContent {
+    const p = this.projectMap.get(id)
+    if (!p) throw new AppError('NOT_FOUND', 'プロジェクトが見つかりません。')
+    return p
+  }
+
+  /** 教材のプロジェクトの一覧（言語 → 番号の順） */
+  projectSummaries(): ProjectSummary[] {
+    return [...this.projectMap.values()].map((p) => ({
+      id: p.id,
+      title: p.title,
+      language: p.language,
+      difficulty: p.difficulty,
+      estimatedMinutes: p.estimatedMinutes,
+      summary: p.summary,
+      stepCount: p.steps.length
+    }))
+  }
+
+  /** 画面に渡すプロジェクト（完成例を取り除き、Java の隠しテストは名前だけにする） */
+  getProjectView(id: string): ProjectView {
+    const p = this.getProject(id)
+    return {
+      id: p.id,
+      title: p.title,
+      language: p.language,
+      difficulty: p.difficulty,
+      estimatedMinutes: p.estimatedMinutes,
+      summary: p.summary,
+      stepCount: p.steps.length,
+      overviewHtml: p.overviewHtml,
+      requires: p.requires.flatMap((lessonId) => {
+        const lesson = this.summary(lessonId)
+        const location = this.locations.get(lessonId)
+        return lesson && location ? [{ ...lesson, courseId: location.courseId }] : []
+      }),
+      files: p.files.map((f) => ({ path: f.path, starter: f.starter, readonly: f.readonly })),
+      entry: p.entry,
+      stdin: p.stdin,
+      steps: p.steps.map((s) => ({
+        ...s,
+        tests:
+          p.language === 'java'
+            ? s.tests.map((t) =>
+                t.hidden && t.kind === 'output' ? { ...t, stdin: '', expected: '' } : t
+              )
+            : s.tests
+      })),
+      checklist: p.checklist
     }
   }
 }

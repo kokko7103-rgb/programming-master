@@ -2,6 +2,8 @@ import { z } from 'zod'
 import type { CodeFile, JavaStatus, RunResult } from './runner-types'
 import {
   ApplyImportInputSchema,
+  CheckJavaProjectInputSchema,
+  CreateFreeProjectInputSchema,
   CreateProfileInputSchema,
   DraftRefInputSchema,
   DraftSaveInputSchema,
@@ -9,13 +11,20 @@ import {
   LessonIdSchema,
   LessonRefInputSchema,
   ProfileIdSchema,
+  ProjectRefInputSchema,
+  ProjectSolutionInputSchema,
   QuestionRefInputSchema,
   RecordActivityInputSchema,
+  RecordProjectCheckInputSchema,
+  RenameProjectInputSchema,
   RunJavaInputSchema,
+  SaveProjectFilesInputSchema,
+  SelfCheckInputSchema,
   SolutionInputSchema,
   SubmitAnswerInputSchema,
   SubmitCodeInputSchema,
-  UpdateProfileInputSchema
+  UpdateProfileInputSchema,
+  UserProjectRefInputSchema
 } from './schemas'
 import type {
   ActivitySummary,
@@ -29,13 +38,17 @@ import type {
   LessonProgressRecord,
   ProgressOverview,
   ProgressReport,
+  ProjectCheckOutcome,
+  ProjectsOverview,
+  ProjectView,
   QuestionProgress,
   QuestionReveal,
   QuestionView,
   ReviewItem,
   RewardEvent,
   SubmissionOutcome,
-  UserProfile
+  UserProfile,
+  UserProjectDetail
 } from './types'
 
 /**
@@ -77,7 +90,21 @@ export const ipcInputSchemas = {
   'analytics:getHistory': null,
   'backup:export': null,
   'backup:pickImport': null,
-  'backup:applyImport': ApplyImportInputSchema
+  'backup:applyImport': ApplyImportInputSchema,
+  'projects:getOverview': null,
+  'projects:getGuided': ProjectRefInputSchema,
+  'projects:start': ProjectRefInputSchema,
+  'projects:get': UserProjectRefInputSchema,
+  'projects:createFree': CreateFreeProjectInputSchema,
+  'projects:rename': RenameProjectInputSchema,
+  'projects:delete': UserProjectRefInputSchema,
+  'projects:reset': UserProjectRefInputSchema,
+  'projects:saveFiles': SaveProjectFilesInputSchema,
+  'projects:recordCheck': RecordProjectCheckInputSchema,
+  'projects:checkJava': CheckJavaProjectInputSchema,
+  'projects:setSelfCheck': SelfCheckInputSchema,
+  'projects:getSolution': ProjectSolutionInputSchema,
+  'projects:export': UserProjectRefInputSchema
 } as const
 
 export type IpcChannel = keyof typeof ipcInputSchemas
@@ -120,6 +147,22 @@ export interface IpcOutputs {
   /** 読み込むファイルの内容の確認。ファイルの選択を取り消したら null */
   'backup:pickImport': BackupPreview | null
   'backup:applyImport': UserProfile
+  'projects:getOverview': ProjectsOverview
+  /** record はまだ始めていなければ null */
+  'projects:getGuided': { project: ProjectView; record: UserProjectDetail | null }
+  'projects:start': UserProjectDetail
+  'projects:get': UserProjectDetail
+  'projects:createFree': UserProjectDetail
+  'projects:rename': UserProjectDetail
+  'projects:delete': null
+  'projects:reset': UserProjectDetail
+  'projects:saveFiles': null
+  'projects:recordCheck': ProjectCheckOutcome
+  'projects:checkJava': { result: RunResult; outcome: ProjectCheckOutcome }
+  'projects:setSelfCheck': UserProjectDetail
+  'projects:getSolution': { files: CodeFile[] }
+  /** 書き出したフォルダ。フォルダの選択を取り消したら null */
+  'projects:export': { path: string } | null
 }
 
 type InputOf<S> = S extends z.ZodType ? z.input<S> : undefined

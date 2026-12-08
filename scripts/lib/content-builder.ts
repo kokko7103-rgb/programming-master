@@ -8,6 +8,7 @@
  *  - 用語 [[用語]] が glossary.yaml にあること
  *  - 生の HTML・画像・https 以外のリンクを使っていないこと
  *  - 問題ファイル（qNN-slug.yaml）：question-builder.ts を参照
+ *  - プロジェクト（projects/<言語>/NN-slug.yaml）：project-builder.ts を参照
  *  - 概念・実績・デイリーミッション：meta-builder.ts を参照
  */
 import { createHash } from 'node:crypto'
@@ -17,6 +18,7 @@ import { join, relative } from 'node:path'
 import { Marked, type Tokens, type TokenizerAndRendererExtension } from 'marked'
 import { createHighlighter, type Highlighter } from 'shiki'
 import { checkMeta, readMeta } from './meta-builder'
+import { buildProject, PROJECT_FILE } from './project-builder'
 import { buildQuestion } from './question-builder'
 import { parseContentYaml } from './yaml'
 import {
@@ -33,6 +35,7 @@ import {
   type LessonContent,
   type LessonSection,
   type LessonSectionKey,
+  type ProjectContent,
   type QuestionContent,
   type QuestionSummary
 } from '../../src/shared/types'
@@ -516,11 +519,62 @@ export async function buildContent(contentDir: string): Promise<BuildResult> {
     }
   }
 
-  checkMeta(meta, { courses, lessons, questions, questionFiles }, issues)
+  // ---- プロジェクト（Phase 4） ----
+  const projects: ProjectContent[] = []
+  const projectsDir = join(contentDir, 'projects')
+  for (const d of await listDirs(projectsDir)) {
+    if (!(LANGUAGES as readonly string[]).includes(d))
+      issues.push({
+        file: rel(join(projectsDir, d)),
+        message: 'フォルダ名は python・java・css のどれかにしてください'
+      })
+  }
+  for (const lang of LANGUAGES) {
+    const dir = join(projectsDir, lang)
+    if (!existsSync(dir)) continue
+    const seenOrder = new Set<string>()
+    for (const fileName of (await readdir(dir)).filter((f) => !f.startsWith('.')).sort()) {
+      const filePath = join(dir, fileName)
+      const file = rel(filePath)
+      const pm = PROJECT_FILE.exec(fileName)
+      if (!pm) {
+        issues.push({ file, message: 'ファイル名は「01-slug.yaml」の形にしてください' })
+        continue
+      }
+      if (seenOrder.has(pm[1]!)) issues.push({ file, message: `番号 ${pm[1]} が重複しています` })
+      seenOrder.add(pm[1]!)
+      const raw = await readYaml(filePath, file, issues)
+      if (raw === undefined) continue
+      ctx = { file, glossary, usedTerms: new Set(), issues }
+      const project = buildProject(raw, {
+        file,
+        language: lang,
+        slug: pm[2]!,
+        block: (m) => marked.parse(m, { async: false }),
+        inline: (m) => marked.parseInline(m, { async: false }),
+        issues
+      })
+      if (!project) continue
+      if (projects.some((x) => x.id === project.id)) {
+        issues.push({ file, message: `プロジェクト ID「${project.id}」が重複しています` })
+        continue
+      }
+      for (const lessonId of project.requires) {
+        if (!lessons[lessonId]) {
+          issues.push({ file, message: `requires のレッスン「${lessonId}」がありません` })
+        } else if (!lessonId.startsWith(`${lang}.`)) {
+          issues.push({ file, message: `requires には ${lang} のレッスンを指定してください` })
+        }
+      }
+      projects.push(project)
+    }
+  }
+
+  checkMeta(meta, { courses, lessons, questions, questionFiles, projects }, issues)
 
   if (issues.length > 0) return { bundle: null, issues }
 
-  const payload = { courses, lessons, questions, glossary: glossaryList, ...meta }
+  const payload = { courses, lessons, questions, glossary: glossaryList, ...meta, projects }
   const version = createHash('sha256').update(JSON.stringify(payload)).digest('hex').slice(0, 12)
   return {
     bundle: { version, generatedAt: new Date().toISOString(), ...payload },

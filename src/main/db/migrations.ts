@@ -156,6 +156,53 @@ export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
 
       CREATE INDEX idx_submissions_date ON submissions (user_id, local_date);
     `
+  },
+  {
+    version: 4,
+    name: 'projects',
+    sql: `
+      -- 学習者のプロジェクト（Phase 4）。教材のプロジェクトに取り組んだもの（project_id あり）と自由制作（NULL）。
+      -- id はプロフィールごとに一意（バックアップを別のプロフィールとして読み込んでも、そのまま使える）
+      CREATE TABLE user_projects (
+        user_id            TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        id                 TEXT NOT NULL,
+        project_id         TEXT,
+        title              TEXT NOT NULL,
+        language           TEXT NOT NULL CHECK (language IN ('python', 'java', 'css')),
+        status             TEXT NOT NULL CHECK (status IN ('in_progress', 'completed')),
+        solution_viewed_at TEXT,
+        created_at         TEXT NOT NULL,
+        updated_at         TEXT NOT NULL,
+        completed_at       TEXT,
+        PRIMARY KEY (user_id, id)
+      );
+      -- 教材のプロジェクトは、プロフィールごとに 1 つだけ
+      CREATE UNIQUE INDEX idx_user_projects_guided
+        ON user_projects (user_id, project_id) WHERE project_id IS NOT NULL;
+
+      CREATE TABLE project_files (
+        user_id         TEXT NOT NULL,
+        user_project_id TEXT NOT NULL,
+        path            TEXT NOT NULL,
+        content         TEXT NOT NULL,
+        updated_at      TEXT NOT NULL,
+        PRIMARY KEY (user_id, user_project_id, path),
+        FOREIGN KEY (user_id, user_project_id)
+          REFERENCES user_projects (user_id, id) ON DELETE CASCADE
+      );
+
+      -- 確かめた結果。check_id は「step:手順の ID」（テストの合否）か「self:番号」（自分で確かめる項目）
+      CREATE TABLE project_checks (
+        user_id         TEXT NOT NULL,
+        user_project_id TEXT NOT NULL,
+        check_id        TEXT NOT NULL,
+        passed          INTEGER NOT NULL CHECK (passed IN (0, 1)),
+        checked_at      TEXT NOT NULL,
+        PRIMARY KEY (user_id, user_project_id, check_id),
+        FOREIGN KEY (user_id, user_project_id)
+          REFERENCES user_projects (user_id, id) ON DELETE CASCADE
+      );
+    `
   }
 ]
 

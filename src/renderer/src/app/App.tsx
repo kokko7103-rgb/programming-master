@@ -6,7 +6,6 @@ import { errorMessage } from '../lib/api'
 import { useActiveProfile } from '../lib/queries'
 import { useApplyTheme } from '../lib/theme'
 import { AchievementsPage } from '../features/achievements/AchievementsPage'
-import { ComingSoonPage } from '../features/coming-soon/ComingSoonPage'
 import { CourseDetailPage } from '../features/courses/CourseDetailPage'
 import { CoursesPage } from '../features/courses/CoursesPage'
 import { HomePage } from '../features/home/HomePage'
@@ -15,6 +14,9 @@ import { ExercisePage } from '../features/exercises/ExercisePage'
 import { ExercisesPage } from '../features/exercises/ExercisesPage'
 import { OnboardingPage } from '../features/onboarding/OnboardingPage'
 import { ProgressPage } from '../features/progress/ProgressPage'
+import { FreeProjectPage } from '../features/projects/FreeProjectPage'
+import { GuidedProjectPage } from '../features/projects/GuidedProjectPage'
+import { ProjectsPage } from '../features/projects/ProjectsPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { NotFoundPage } from './NotFoundPage'
 import { RewardToasts } from './RewardToasts'
@@ -55,7 +57,9 @@ export function App() {
                 <Route path="/playground/:language" element={<PlaygroundPage />} />
                 <Route path="/exercises" element={<ExercisesPage />} />
                 <Route path="/exercises/:questionId" element={<ExercisePage />} />
-                <Route path="/projects" element={<ComingSoonPage feature="projects" />} />
+                <Route path="/projects" element={<ProjectsPage />} />
+                <Route path="/projects/guided/:projectId" element={<GuidedProjectPage />} />
+                <Route path="/projects/mine/:userProjectId" element={<FreeProjectPage />} />
                 <Route path="/progress" element={<ProgressPage profile={profile.data} />} />
                 <Route path="/achievements" element={<AchievementsPage profile={profile.data} />} />
                 <Route path="/settings" element={<SettingsPage profile={profile.data} />} />

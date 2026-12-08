@@ -36,7 +36,12 @@ export function TestResultList({ tests }: { tests: TestResult[] }) {
             {!t.passed && !t.hidden && (
               <div className="mt-2 space-y-1.5 pl-6">
                 {t.message && <p className="text-body">{t.message}</p>}
-                {t.expected !== undefined && <Compare label="期待する結果" value={t.expected} />}
+                {t.expected !== undefined && (
+                  <Compare
+                    label={t.contains ? '出力に含まれているべき行（この順番で）' : '期待する結果'}
+                    value={t.expected}
+                  />
+                )}
                 {t.actual !== undefined && <Compare label="あなたの結果" value={t.actual} />}
               </div>
             )}

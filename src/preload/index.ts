@@ -41,7 +41,21 @@ const ALLOWED: Record<IpcChannel, true> = {
   'analytics:getHistory': true,
   'backup:export': true,
   'backup:pickImport': true,
-  'backup:applyImport': true
+  'backup:applyImport': true,
+  'projects:getOverview': true,
+  'projects:getGuided': true,
+  'projects:start': true,
+  'projects:get': true,
+  'projects:createFree': true,
+  'projects:rename': true,
+  'projects:delete': true,
+  'projects:reset': true,
+  'projects:saveFiles': true,
+  'projects:recordCheck': true,
+  'projects:checkJava': true,
+  'projects:setSelfCheck': true,
+  'projects:getSolution': true,
+  'projects:export': true
 }
 
 const bridge: CodeQuestBridge = {

@@ -10,6 +10,8 @@ content/
 ├─ concepts.yaml                 概念（苦手分野の判定に使う。問題の concepts から参照）
 ├─ achievements.yaml             実績（バッジ）
 ├─ missions.yaml                 デイリーミッションのテンプレート
+├─ projects/<言語>/
+│  └─ 01-<slug>.yaml             プロジェクト（番号順に並ぶ）
 └─ <言語>/                       python・java・css
    ├─ course.yaml                コースの説明と、5 レベル分の学習項目（ユニット）
    └─ l<レベル>/<ユニット>/
@@ -99,7 +101,7 @@ hints:                               # 3 つまで。1 つずつ開く
 
 | 言語 | 書き方 |
 |---|---|
-| Python・Java | `expected`（期待する出力）、`stdin`（標準入力、省略可）、`hidden: true`（隠しテスト）、`strict: true`（行末の空白・最後の改行も比べる）、`name` |
+| Python・Java | `expected`（期待する出力）、`stdin`（標準入力、省略可）、`hidden: true`（隠しテスト）、`strict: true`（行末の空白・最後の改行も比べる）、`contains: true`（`expected` の各行が、出力に順番どおりに含まれていればよい。でたらめな値を含む出力に使う。`strict` とは同時に使えない）、`name` |
 | Python | 式の値を比べるテスト：`expr`（例 `add(2, 3)`）と `expected`（例 `5`）。ユーザーのコードを実行した後に評価する |
 | CSS | `name`、`selector`、`viewport`（画面の幅、省略すると 1280）、`hidden` と、次のどれか 1 つ：`exists: true`・`count`・`text`・`style`（例 `color: navy`。計算済みの値で比べるので `red` と `#f00` は同じ）・`layout`（`row`・`column`・`centered-x`・`centered-y`）・`size`（例 `{ width: 300, height: 48 }`。padding と border を含む、画面に表示された全体の大きさ。許容誤差 2px） |
 
@@ -107,6 +109,54 @@ hints:                               # 3 つまで。1 つずつ開く
 - CSS の `style` は、ブラウザの初期スタイルと同じ値だと何もしなくても通ります（例：`h1` の `font-size: 32px`）。初期値と違う値を選びましょう。
 - `wrongAnswers` には、よくある間違いを書きます（`note` と、書き換えるファイルの内容）。書かなかったファイルは初期コードのままです。
 - `npm run test:content` で、すべての問題について **模範解答はすべてのテストに合格し、初期コードと誤答例は少なくとも 1 つのテストに落ちる** ことを、実際に実行して確かめます。`fix` 形式は、初期コードと模範解答が同じだとビルドが止まります。
+
+## プロジェクト（`projects/<言語>/NN-<slug>.yaml`）
+
+学んだことを組み合わせて 1 つの作品を作る教材です。手順ごとにテストがあり、学習者は「この手順を確かめる」で進み具合を確かめます。
+
+```yaml
+id: python.janken              # <言語>.<ファイル名の slug>。公開後は変えない
+title: じゃんけんゲーム          # 40 文字以内
+difficulty: 2                  # 1〜5
+estimatedMinutes: 45
+summary: 一覧に出す 1 文（80 文字以内）
+overview: |                    # 制作目的と完成イメージ（Markdown）
+  …
+requires:                      # 必要な知識：同じ言語のレッスン（省略可）
+  - python.l2.functions.return
+stdin: |                       # Python だけ：式のテストの前にプログラムを実行するときの入力（省略可）
+  グー
+files:                         # 問題の files と同じ（path・starter・solution・readonly）
+  - path: main.py
+    starter: |
+      …
+    solution: |
+      …
+steps:                         # 制作手順（10 個まで）
+  - id: judge                  # 英小文字・数字・ハイフン。公開後は変えない（進み具合の記録に使う）
+    title: 勝ち負けを判定する
+    body: |                    # 課題（Markdown）
+      …
+    hints:                     # 4 つまで
+      - …
+    tests:                     # 問題の tests と同じ書き方
+      - expr: judge("グー", "チョキ")
+        expected: "'勝ち'"
+checklist:                     # 自分で確かめる項目（採点しない。8 つまで）
+  - 間違った入力をいくつか試した
+wrongAnswers:                  # 教材の検証用：その手順までのテストに落ちるはずのコード
+  - note: あいこを判定していない
+    step: judge
+    files:
+      main.py: |
+        …
+```
+
+- 手順を確かめると、**その手順までのすべての手順のテスト**をまとめて実行します。最後の手順で全部に合格したら完成です（100 XP。完成する前に完成例を見たら 20 XP）。
+- Python の式のテスト（`expr`）は、`stdin` を入力にしてプログラムを一度実行し、その後で評価します。プログラムの最後に決まる変数（`wins` など）も確かめられます。出力のテストは、テストごとの `stdin` で実行します。
+- 初期コードは、そのまま実行してもエラーにならないようにします（例：最初の手順で作る関数を `pass` だけで用意しておく）。学習者が何も書かないうちに、どのテストが落ちているかを見られるようにするためです。
+- CSS のプロジェクトの HTML は 1 つだけです（プレビューは HTML を 1 つ表示するため）。
+- `npm run test:content` で、**完成例はすべての手順に合格し、初期コードは最初の手順に落ち、誤答例はその手順までのどこかで落ちる** ことを、実際に実行して確かめます。誤答例に書かなかったファイルは完成例のままです。
 
 ## 概念（`concepts.yaml`）
 
@@ -147,6 +197,7 @@ hints:                               # 3 つまで。1 つずつ開く
 | `unit_completed` | `unit` | その学習項目のレッスンと問題をすべて終えた（`course.yaml` にある ID） |
 | `level_completed` | `language`、`level` | その言語のレベルにある、すべての学習項目のレッスンと問題を終えた（教材準備中の学習項目があるレベルは指定できない） |
 | `languages` | `count` | レッスンを完了した言語の数 |
+| `projects_completed` | `count`、`language`（省略可） | 完成させた教材のプロジェクトの数（教材にあるプロジェクトの数より多くはできない） |
 
 ## デイリーミッション（`missions.yaml`）
 

@@ -1,0 +1,338 @@
+id: css.profile-page
+title: 自己紹介ページ
+difficulty: 2
+estimatedMinutes: 40
+summary: 名前・自己紹介・好きなことを載せた、カード風の自己紹介ページを作ります。
+overview: |
+  HTML でページの中身を書き、CSS で見た目を整えて、自己紹介ページを作ります。
+
+  - 名前の見出しを中央にそろえて色を付ける
+  - 自己紹介の部分を、白いカードのように見せる
+  - 好きなことを、丸いタグのように横に並べる
+
+  HTML（`index.html`）と CSS（`style.css`）の 2 つのファイルを行き来しながら作ります。
+  右上のプレビューは書くたびに変わるので、少しずつ確かめながら進めましょう。
+  名前や好きなことは、自分のことに書き換えてかまいません。
+requires:
+  - css.l1.html.elements
+  - css.l1.selectors.combine
+  - css.l2.text-color.color-background
+  - css.l2.box-model.box-sizing
+  - css.l2.spacing.layout-margin
+  - css.l2.display.block-inline
+files:
+  - path: index.html
+    starter: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>自己紹介</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <!-- 手順 1：ここにページの中身を書きます -->
+      </body>
+      </html>
+    solution: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="UTF-8">
+        <title>自己紹介</title>
+        <link rel="stylesheet" href="style.css">
+      </head>
+      <body>
+        <h1>山田 さくら</h1>
+        <section class="profile">
+          <p>はじめまして。プログラミングを勉強中の高校生です。いつか自分のゲームを作るのが目標です。</p>
+          <h2>好きなこと</h2>
+          <ul class="hobbies">
+            <li>読書</li>
+            <li>サッカー</li>
+            <li>料理</li>
+          </ul>
+        </section>
+      </body>
+      </html>
+  - path: style.css
+    starter: |
+      body {
+        font-family: sans-serif;
+        margin: 0;
+        padding: 32px;
+        background-color: #f1f5f9;
+      }
+
+      /* 手順 2 から、この下に書き足していきます */
+    solution: |
+      body {
+        font-family: sans-serif;
+        margin: 0;
+        padding: 32px;
+        background-color: #f1f5f9;
+      }
+
+      h1 {
+        text-align: center;
+        color: #1e3a8a;
+      }
+
+      .profile {
+        box-sizing: border-box;
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 24px;
+        background-color: #ffffff;
+        border-radius: 12px;
+      }
+
+      .hobbies {
+        padding-left: 0;
+      }
+
+      .hobbies li {
+        display: inline-block;
+        margin-right: 8px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background-color: #dbeafe;
+      }
+steps:
+  - id: structure
+    title: ページの中身を書く
+    body: |
+      まずは `index.html` の `body` の中に、ページの中身を書きます。見た目は後で整えるので、ここでは **構造** だけを考えます。
+
+      - `h1`：あなたの名前
+      - `class="profile"` の `section`：その中に、自己紹介の文章（`p`）と、`h2` の見出し「好きなこと」
+      - `class="hobbies"` の `ul`：好きなことを `li` で **3 つ**（`section` の中に入れる）
+
+      ```html
+      <section class="profile">
+        <p>はじめまして。…</p>
+        ...
+      </section>
+      ```
+    hints:
+      - 'クラスは `<section class="profile">` のように、開始タグの中に書きます。'
+      - '`ul` の中に `li` を 3 つ書きます。`ul` も `section` の **中**（`</section>` より前）に入れましょう。'
+    tests:
+      - name: 名前の見出し（h1）がある
+        selector: h1
+        exists: true
+      - name: .profile の中に自己紹介の文章（p）がある
+        selector: .profile p
+        exists: true
+      - name: .profile の中に「好きなこと」の見出し（h2）がある
+        selector: .profile h2
+        exists: true
+      - name: .hobbies の中に好きなこと（li）が 3 つある
+        selector: .profile .hobbies li
+        count: 3
+  - id: heading
+    title: 見出しを整える
+    body: |
+      ここからは `style.css` に書きます。名前の見出し（`h1`）を
+
+      - 左右の **中央** にそろえる
+      - 文字の色を `#1e3a8a`（濃い青）にする
+
+      ようにしましょう。
+    hints:
+      - '文字を中央にそろえるのは `text-align: center;` です。'
+      - '`h1 { ... }` の中に、2 つのプロパティを書きます。'
+    tests:
+      - name: h1 の文字が中央にそろっている
+        selector: h1
+        style:
+          text-align: center
+      - name: h1 の文字の色
+        selector: h1
+        style:
+          color: '#1e3a8a'
+  - id: card
+    title: 自己紹介をカードにする
+    body: |
+      `.profile` を、白いカードのように見せます。
+
+      - 背景色を白（`#ffffff`）にする
+      - 内側の余白（`padding`）を `24px` にする
+      - 幅は **最大 480px**（`max-width`）にして、ページの **左右中央** に置く
+      - 角を少し丸める（`border-radius`。値は自由）
+
+      カードの幅は、内側の余白も含めて 480px にします。`box-sizing` を思い出しましょう。
+    hints:
+      - '要素を左右中央に置くには、幅を決めてから `margin: 0 auto;` とします。'
+      - '`padding` は幅に足されるので、そのままだとカードは 480 + 24 × 2 = 528px になります。`box-sizing: border-box;` を指定すると、余白を含めて 480px になります。'
+    tests:
+      - name: .profile の背景色が白
+        selector: .profile
+        style:
+          background-color: '#ffffff'
+      - name: .profile の内側の余白
+        selector: .profile
+        style:
+          padding-top: 24px
+          padding-left: 24px
+      - name: .profile の幅（余白を含めて 480px）
+        selector: .profile
+        size:
+          width: 480
+      - name: .profile がページの左右中央にある
+        selector: .profile
+        layout: centered-x
+  - id: hobbies
+    title: 好きなことを横に並べる
+    body: |
+      最後に、好きなこと（`.hobbies li`）を、丸いタグのように **横に並べます**。
+
+      - `li` を横に並べる（`display` を変える）
+      - 背景色を `#dbeafe`（薄い青）にする
+      - 内側の余白・外側の余白・角の丸みは、見やすくなるように自由に付ける
+
+      `ul` の左側の余白や `li` の先頭の「・」が気になったら、`.hobbies` の `padding-left` を 0 にしてみましょう。
+    hints:
+      - '`li` はブロック要素のように縦に並びます。`display: inline-block;` にすると、横に並んだまま余白や背景を付けられます。'
+      - '角を大きく丸めるには `border-radius: 999px;` のように大きな値を指定します。'
+    tests:
+      - name: 好きなことが横一列に並んでいる
+        selector: .hobbies li
+        layout: row
+      - name: 好きなことの背景色
+        selector: .hobbies li
+        style:
+          background-color: '#dbeafe'
+checklist:
+  - 名前・自己紹介・好きなことを、自分のことに書き換えた
+  - プレビューの幅を「スマートフォン」にしても、カードがはみ出さずに読める
+  - 文字の色と背景の色の組み合わせが読みやすい
+wrongAnswers:
+  - note: 好きなことが 2 つしかない
+    step: structure
+    files:
+      index.html: |
+        <!DOCTYPE html>
+        <html lang="ja">
+        <head>
+          <meta charset="UTF-8">
+          <title>自己紹介</title>
+          <link rel="stylesheet" href="style.css">
+        </head>
+        <body>
+          <h1>山田 さくら</h1>
+          <section class="profile">
+            <p>はじめまして。プログラミングを勉強中の高校生です。いつか自分のゲームを作るのが目標です。</p>
+            <h2>好きなこと</h2>
+            <ul class="hobbies">
+              <li>読書</li>
+              <li>サッカー</li>
+            </ul>
+          </section>
+        </body>
+        </html>
+  - note: box-sizing を指定していない（カードが 528px になる）
+    step: card
+    files:
+      style.css: |
+        body {
+          font-family: sans-serif;
+          margin: 0;
+          padding: 32px;
+          background-color: #f1f5f9;
+        }
+
+        h1 {
+          text-align: center;
+          color: #1e3a8a;
+        }
+
+        .profile {
+          max-width: 480px;
+          margin: 0 auto;
+          padding: 24px;
+          background-color: #ffffff;
+          border-radius: 12px;
+        }
+
+        .hobbies {
+          padding-left: 0;
+        }
+
+        .hobbies li {
+          display: inline-block;
+          margin-right: 8px;
+          padding: 4px 12px;
+          border-radius: 999px;
+          background-color: #dbeafe;
+        }
+  - note: 'margin: 0 auto を指定していない（カードが左に寄る）'
+    step: card
+    files:
+      style.css: |
+        body {
+          font-family: sans-serif;
+          margin: 0;
+          padding: 32px;
+          background-color: #f1f5f9;
+        }
+
+        h1 {
+          text-align: center;
+          color: #1e3a8a;
+        }
+
+        .profile {
+          box-sizing: border-box;
+          max-width: 480px;
+          padding: 24px;
+          background-color: #ffffff;
+          border-radius: 12px;
+        }
+
+        .hobbies {
+          padding-left: 0;
+        }
+
+        .hobbies li {
+          display: inline-block;
+          margin-right: 8px;
+          padding: 4px 12px;
+          border-radius: 999px;
+          background-color: #dbeafe;
+        }
+  - note: li の display を変えていない（縦に並ぶ）
+    step: hobbies
+    files:
+      style.css: |
+        body {
+          font-family: sans-serif;
+          margin: 0;
+          padding: 32px;
+          background-color: #f1f5f9;
+        }
+
+        h1 {
+          text-align: center;
+          color: #1e3a8a;
+        }
+
+        .profile {
+          box-sizing: border-box;
+          max-width: 480px;
+          margin: 0 auto;
+          padding: 24px;
+          background-color: #ffffff;
+          border-radius: 12px;
+        }
+
+        .hobbies {
+          padding-left: 0;
+        }
+
+        .hobbies li {
+          margin-right: 8px;
+          padding: 4px 12px;
+          border-radius: 999px;
+          background-color: #dbeafe;
+        }

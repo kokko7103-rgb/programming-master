@@ -8,7 +8,8 @@ export class AppError extends Error {
       | 'CONTENT_UNAVAILABLE'
       | 'JAVA_UNAVAILABLE'
       | 'INVALID_BACKUP'
-      | 'BACKUP_FAILED',
+      | 'BACKUP_FAILED'
+      | 'EXPORT_FAILED',
     message: string
   ) {
     super(message)

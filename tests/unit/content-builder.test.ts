@@ -444,6 +444,163 @@ describe('概念・実績・ミッションの検証（Phase 3）', () => {
   })
 })
 
+describe('プロジェクトの検証（Phase 4）', () => {
+  /** 正しい Python のプロジェクト。必要に応じて文字列を置き換えて壊す */
+  const validProject = `id: python.sample
+title: サンプル
+difficulty: 1
+estimatedMinutes: 10
+summary: テスト用
+overview: 概要です。
+requires: [python.l1.intro.sample]
+files:
+  - path: main.py
+    starter: |
+      def f():
+          pass
+    solution: |
+      def f():
+          return 1
+
+      print('ok')
+steps:
+  - id: first
+    title: 関数を作る
+    body: 本文
+    tests:
+      - expr: f()
+        expected: '1'
+  - id: second
+    title: 表示する
+    body: 本文
+    tests:
+      - expected: ok
+        contains: true
+checklist: [できた]
+wrongAnswers:
+  - note: 0 を返す
+    step: first
+    files:
+      main.py: |
+        def f():
+            return 0
+`
+  const build = async (project: string, name = 'python/01-sample.yaml', meta?: string) => {
+    const dir = fixture({
+      'python/l1/intro/01-sample.md': validLesson(),
+      [`projects/${name}`]: project
+    })
+    if (meta) writeFileSync(join(dir, 'achievements.yaml'), meta)
+    return buildContent(dir)
+  }
+  const messages = async (project: string, name?: string) =>
+    (await build(project, name)).issues.map((i) => i.message)
+
+  it('正しいプロジェクトを受け付け、テストの ID に手順の ID を付ける', async () => {
+    const { bundle, issues } = await build(validProject)
+    expect(issues).toEqual([])
+    const p = bundle!.projects![0]!
+    expect(p).toMatchObject({ id: 'python.sample', entry: 'main.py', language: 'python' })
+    expect(p.steps.map((s) => s.tests.map((t) => t.id))).toEqual([['first.t1'], ['second.t1']])
+    expect(p.steps[1]!.tests[0]).toMatchObject({ kind: 'output', contains: true })
+  })
+
+  it('ID はフォルダの言語とファイル名のスラッグに合わせる', async () => {
+    expect(await messages(validProject, 'python/01-other.yaml')).toContain(
+      'id は「python.other」にしてください（現在: python.sample）'
+    )
+  })
+
+  it('ファイル名の形と番号の重複を指摘する', async () => {
+    expect(await messages(validProject, 'python/sample.yaml')).toContain(
+      'ファイル名は「01-slug.yaml」の形にしてください'
+    )
+    const dir = fixture({
+      'python/l1/intro/01-sample.md': validLesson(),
+      'projects/python/01-sample.yaml': validProject,
+      'projects/python/01-other.yaml': validProject.replace('python.sample', 'python.other')
+    })
+    const { issues } = await buildContent(dir)
+    expect(issues.map((i) => i.message)).toContain('番号 01 が重複しています')
+  })
+
+  it('ないレッスン・別の言語のレッスンを requires にすると指摘する', async () => {
+    expect(
+      await messages(validProject.replace('python.l1.intro.sample', 'python.l1.intro.missing'))
+    ).toContain('requires のレッスン「python.l1.intro.missing」がありません')
+  })
+
+  it('手順の ID の重複を指摘する', async () => {
+    expect(await messages(validProject.replace('id: second', 'id: first'))).toContain(
+      '手順の id「first」が重複しています'
+    )
+  })
+
+  it('誤答例の手順・ファイルが無ければ指摘する', async () => {
+    const m = await messages(
+      validProject.replace('step: first', 'step: third').replace('main.py: |', 'game.py: |')
+    )
+    expect(m).toContain('wrongAnswers[0]: 手順「third」がありません')
+    expect(m).toContain('wrongAnswers[0]: game.py は files にありません')
+  })
+
+  it('初期コードと完成例が同じなら指摘する', async () => {
+    expect(
+      await messages(
+        validProject.replace("          return 1\n\n      print('ok')", '          pass')
+      )
+    ).toContain('初期コードと完成例が同じです')
+  })
+
+  it('公開するテストが無い手順を指摘する', async () => {
+    const { issues } = await build(
+      validProject.replace(
+        "        expected: '1'\n",
+        "        expected: '1'\n        hidden: true\n"
+      )
+    )
+    expect(issues).toContainEqual({
+      file: 'projects/python/01-sample.yaml steps[0]',
+      message: '公開するテストが 1 つ以上必要です'
+    })
+  })
+
+  it('strict と contains は同時に指定できない', async () => {
+    const m = await messages(
+      validProject.replace('contains: true', 'contains: true\n        strict: true')
+    )
+    expect(m.some((x) => x.includes('strict と contains は同時に指定できません'))).toBe(true)
+  })
+
+  it('言語に合わないファイル・実行するファイルが無いことを指摘する', async () => {
+    const m = await messages(validProject.replace('path: main.py', 'path: main.java'))
+    expect(m).toContain('python のプロジェクトでは main.java は使えません')
+    expect(m).toContain('実行するファイル main.py がありません')
+  })
+
+  it('言語ではないフォルダを指摘する', async () => {
+    expect(await messages(validProject, 'ruby/01-sample.yaml')).toContain(
+      'フォルダ名は python・java・css のどれかにしてください'
+    )
+  })
+
+  it('プロジェクトの完成数の実績は、教材のプロジェクトの数までにする', async () => {
+    const achievement = (count: number, language = '') =>
+      `- { id: maker, title: 制作, description: d, icon: star, condition: { type: projects_completed, count: ${count}${language} } }\n`
+    expect((await build(validProject, undefined, achievement(1))).issues).toEqual([])
+    expect(
+      (await build(validProject, undefined, achievement(2))).issues.map((i) => i.message)
+    ).toContain('実績「maker」は 2 個のプロジェクトが必要ですが、プロジェクトは 1 個しかありません')
+    expect(
+      (await build(validProject, undefined, achievement(1, ', language: java'))).issues.map(
+        (i) => i.message
+      )
+    ).toContain(
+      '実績「maker」は 1 個のプロジェクトが必要ですが、java のプロジェクトは 0 個しかありません'
+    )
+  })
+})
+
 describe('splitSections', () => {
   it('コードブロック内の ## を見出しとして扱わない', () => {
     const { sections } = splitSections(

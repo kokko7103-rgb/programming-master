@@ -418,7 +418,10 @@ function CaseList({ cases }: { cases: TestCase[] }) {
           {c.kind === 'output' && (
             <div className="mt-1.5 grid gap-2 md:grid-cols-2">
               {c.stdin !== '' && <Block label="入力" value={c.stdin} />}
-              <Block label="期待する出力" value={c.expected} />
+              <Block
+                label={c.contains ? '出力に含まれているべき行' : '期待する出力'}
+                value={c.expected}
+              />
             </div>
           )}
           {c.kind === 'expr' && (

@@ -6,7 +6,7 @@
  *  - デイリーミッションは学習日の最初に 3 つを選んで固定する。選び方は content/missions.yaml
  *  - 実績は条件（content/achievements.yaml）を満たしたときに獲得し、一度獲得したら消えない
  *  - XP の獲得・レベルアップ・ミッション達成・実績の獲得は、画面に通知するため takeRewards で取り出せる
- *  - Phase 2 までの記録（完了したレッスン・正解した問題）の XP は、起動時に backfill で付ける（通知はしない）
+ *  - 以前の記録（完了したレッスン・正解した問題・完成させたプロジェクト）の XP は、起動時に backfill で付ける（通知はしない）
  */
 import type { ContentService } from '../content/content-service'
 import { transaction, type Db } from '../db/database'
@@ -17,7 +17,7 @@ import {
 } from '../db/repositories/gamification-repository'
 import type { ActivityService } from './activity-service'
 import { isCodeQuestion, loadFacts, type LearningFacts } from './learning-facts'
-import { levelInfo, missionTitle, questionXp, XP_RULES } from '@shared/gamification'
+import { levelInfo, missionTitle, projectXp, questionXp, XP_RULES } from '@shared/gamification'
 import { learningDate } from '@shared/learning-date'
 import { shuffleWithSeed } from '@shared/random'
 import {
@@ -150,6 +150,11 @@ export class GamificationService {
           (!!s.solution_viewed_at && s.solution_viewed_at <= s.first_correct_at!)
         this.grant(user, 'question', questionId, questionXp(q.difficulty, shown), '', 'none')
       }
+      for (const p of this.repo.completedProjects(user.id)) {
+        if (!this.content.hasProject(p.project_id)) continue
+        const shown = !!p.solution_viewed_at && p.solution_viewed_at <= p.completed_at
+        this.grant(user, 'project', p.project_id, projectXp(shown), '', 'none')
+      }
       // 過去の記録で条件を満たした実績も、ここで獲得する
       this.checkAchievements(user)
     })
@@ -196,6 +201,26 @@ export class GamificationService {
           'all'
         )
       }
+      this.evaluateInTransaction(user)
+    })
+  }
+
+  /** 教材のプロジェクトを完成させた（ProjectService から、同じトランザクションの中で呼ばれる） */
+  onProjectCompleted(user: UserProfile, projectId: string, solutionViewedBefore: boolean): void {
+    transaction(this.db, () => {
+      const title = this.content.hasProject(projectId)
+        ? this.content.getProject(projectId).title
+        : projectId
+      this.grant(
+        user,
+        'project',
+        projectId,
+        projectXp(solutionViewedBefore),
+        solutionViewedBefore
+          ? `プロジェクト「${title}」を完成（完成例を見た後）`
+          : `プロジェクト「${title}」を完成`,
+        'all'
+      )
       this.evaluateInTransaction(user)
     })
   }
@@ -415,6 +440,13 @@ export class GamificationService {
         return {
           current: LANGUAGES.filter((lang) =>
             [...facts.completedLessons].some((id) => languageOf(id) === lang)
+          ).length,
+          target: c.count
+        }
+      case 'projects_completed':
+        return {
+          current: [...facts.completedProjects].filter(
+            (id) => !c.language || languageOf(id) === c.language
           ).length,
           target: c.count
         }

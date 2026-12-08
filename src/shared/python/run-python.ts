@@ -4,7 +4,7 @@
  * 制限時間の監視と強制停止は呼び出し側（renderer/src/runners/python/python-client.ts）が行う。
  */
 import { pythonHint, statusHint } from '../error-hints'
-import { OutputLimiter, outputsMatch, splitStdin } from '../output-compare'
+import { OutputLimiter, outputPasses, splitStdin } from '../output-compare'
 import {
   DEFAULT_LIMITS,
   type Diagnostic,
@@ -303,11 +303,12 @@ export class PythonSession {
         failAll(outputTests.slice(i), setupFailureMessage('compile_error'))
         break
       }
-      const passed = info.status === 'ok' && outputsMatch(unit.stdout, t.expected, t.strict)
+      const passed = info.status === 'ok' && outputPasses(unit.stdout, t)
       push(
         base(t, passed, {
           expected: t.expected,
           actual: unit.stdout,
+          ...(t.contains ? { contains: true } : {}),
           ...(info.status !== 'ok'
             ? {
                 message: unit.error

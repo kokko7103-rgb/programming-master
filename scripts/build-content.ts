@@ -31,5 +31,5 @@ const perCourse = bundle.courses
   })
   .join(' / ')
 console.log(
-  `教材をビルドしました: ${lessonCount} レッスン・${questionCount} 問（レッスン/問題: ${perCourse}） version=${bundle.version}`
+  `教材をビルドしました: ${lessonCount} レッスン・${questionCount} 問・プロジェクト ${(bundle.projects ?? []).length} 個（レッスン/問題: ${perCourse}） version=${bundle.version}`
 )

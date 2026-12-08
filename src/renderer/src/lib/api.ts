@@ -67,7 +67,30 @@ export const api = {
   exportBackup: () => call('backup:export'),
   /** 読み込むファイルを選び、内容を確認する。キャンセルしたら null */
   pickImport: () => call('backup:pickImport'),
-  applyImport: (input: IpcInput<'backup:applyImport'>) => call('backup:applyImport', input)
+  applyImport: (input: IpcInput<'backup:applyImport'>) => call('backup:applyImport', input),
+  // ---- プロジェクト制作（Phase 4） ----
+  getProjectsOverview: () => call('projects:getOverview'),
+  getGuidedProject: (projectId: string) => call('projects:getGuided', { projectId }),
+  startProject: (projectId: string) => call('projects:start', { projectId }),
+  getUserProject: (userProjectId: string) => call('projects:get', { userProjectId }),
+  createFreeProject: (input: IpcInput<'projects:createFree'>) => call('projects:createFree', input),
+  renameProject: (userProjectId: string, title: string) =>
+    call('projects:rename', { userProjectId, title }),
+  deleteProject: (userProjectId: string) => call('projects:delete', { userProjectId }),
+  resetProject: (userProjectId: string) => call('projects:reset', { userProjectId }),
+  saveProjectFiles: (userProjectId: string, files: CodeFile[]) =>
+    call('projects:saveFiles', { userProjectId, files }),
+  recordProjectCheck: (input: IpcInput<'projects:recordCheck'>) =>
+    call('projects:recordCheck', input),
+  checkJavaProject: (userProjectId: string, stepId: string, files: CodeFile[]) =>
+    call('projects:checkJava', { userProjectId, stepId, files }),
+  setProjectSelfCheck: (userProjectId: string, index: number, checked: boolean) =>
+    call('projects:setSelfCheck', { userProjectId, index, checked }),
+  /** 完成例を見る（確認してから呼ぶ。完成前に見ると完成時の XP が減る） */
+  getProjectSolution: (userProjectId: string) =>
+    call('projects:getSolution', { userProjectId, confirm: true }),
+  /** フォルダを選んで書き出す。キャンセルしたら null */
+  exportProject: (userProjectId: string) => call('projects:export', { userProjectId })
 }
 
 export function errorMessage(e: unknown): string {

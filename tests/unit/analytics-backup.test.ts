@@ -7,6 +7,7 @@ import { dispatchIpc } from '../../src/main/ipc/dispatch'
 import { createHandlers } from '../../src/main/ipc/handlers'
 import { JavaRunner } from '../../src/main/java/java-runner'
 import { BackupService } from '../../src/main/services/backup-service'
+import { ProjectService } from '../../src/main/services/project-service'
 import { PY_LESSONS, Q1, Q2, setupPhase3 } from './phase3-fixture'
 
 const temps: string[] = []
@@ -262,9 +263,11 @@ describe('Phase 3 の IPC', () => {
       gamification: s.gamification,
       analytics: s.analytics,
       backup: s.backup,
+      projects: new ProjectService(s.db, s.content),
       dialogs: {
         chooseSavePath: () => Promise.resolve(dialogPath.save),
-        chooseOpenPath: () => Promise.resolve(dialogPath.open)
+        chooseOpenPath: () => Promise.resolve(dialogPath.open),
+        chooseDirectory: () => Promise.resolve(null)
       },
       java: new JavaRunner(null),
       appInfo: () => ({

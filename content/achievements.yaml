@@ -109,6 +109,18 @@
   icon: trophy
   condition: { type: level_completed, language: css, level: 2 }
 
+# ---- プロジェクト（教材のプロジェクトを、最後の手順まで確かめて完成させた） ----
+- id: project-1
+  title: はじめての作品
+  description: プロジェクトを 1 つ完成させた
+  icon: hammer
+  condition: { type: projects_completed, count: 1 }
+- id: projects-3
+  title: 作品づくりの達人
+  description: プロジェクトを 3 つ完成させた
+  icon: hammer
+  condition: { type: projects_completed, count: 3 }
+
 # ---- 続ける ----
 - id: streak-3
   title: 3 日坊主を卒業

@@ -39,13 +39,13 @@ export const FEATURES = {
     ]
   },
   projects: {
-    available: false,
+    available: true,
     phase: 4,
     title: 'プロジェクト制作',
     plannedSummary: [
-      'じゃんけんゲーム、図書管理システム、ポートフォリオサイトなどの制作課題',
+      'じゃんけんゲーム・成績表・自己紹介ページなどの制作課題',
       '手順ごとのチェックとヒント',
-      '複数ファイルの編集とプレビュー'
+      '複数ファイルの編集とプレビュー、自由制作と書き出し'
     ]
   },
   progressAnalytics: {

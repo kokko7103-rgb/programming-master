@@ -22,7 +22,10 @@ const MAX_FILE_BYTES = 100 * 1024 * 1024
 
 type ColumnType = 'text' | 'text?' | 'int' | 'int?' | 'real'
 
-/** 書き出すテーブルと列（user_id と自動採番の id は除く。読み込むときに付け直す） */
+/**
+ * 書き出すテーブルと列（user_id と自動採番の id は除く。読み込むときに付け直す）。
+ * 古いバージョンのファイルに無いテーブルは空として読み込む。入れる順番はここに並べた順
+ */
 const TABLES = {
   lesson_progress: {
     lesson_id: 'text',
@@ -89,6 +92,25 @@ const TABLES = {
     target: 'int',
     progress: 'int',
     completed_at: 'text?'
+  },
+  // Phase 4。user_projects を先に入れる（project_files・project_checks が参照する）
+  user_projects: {
+    id: 'text',
+    project_id: 'text?',
+    title: 'text',
+    language: 'text',
+    status: 'text',
+    solution_viewed_at: 'text?',
+    created_at: 'text',
+    updated_at: 'text',
+    completed_at: 'text?'
+  },
+  project_files: { user_project_id: 'text', path: 'text', content: 'text', updated_at: 'text' },
+  project_checks: {
+    user_project_id: 'text',
+    check_id: 'text',
+    passed: 'int',
+    checked_at: 'text'
   }
 } as const satisfies Record<string, Record<string, ColumnType>>
 

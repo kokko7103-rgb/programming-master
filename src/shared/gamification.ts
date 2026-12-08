@@ -18,9 +18,16 @@ export const XP_RULES = {
   reviewCorrect: 2,
   /** デイリーミッションを達成した */
   missionCompleted: 15,
-  /** プロジェクトを完成させた（Phase 4） */
-  projectCompleted: 100
+  /** 教材のプロジェクトを完成させた（Phase 4。やり直して完成させても、もう一度は付与しない） */
+  projectCompleted: 100,
+  /** 完成例を見てから完成させた */
+  projectCompletedAfterSolution: 20
 } as const
+
+/** プロジェクトを完成させたときの XP */
+export function projectXp(solutionViewedBefore: boolean): number {
+  return solutionViewedBefore ? XP_RULES.projectCompletedAfterSolution : XP_RULES.projectCompleted
+}
 
 /** 問題に初めて正解したときの XP */
 export function questionXp(difficulty: number, answerShownBefore: boolean): number {

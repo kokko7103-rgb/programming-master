@@ -14,7 +14,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { javaCompileHint, javaRuntimeHint, statusHint } from '@shared/error-hints'
-import { normalizeNewlines, outputsMatch } from '@shared/output-compare'
+import { normalizeNewlines, outputPasses } from '@shared/output-compare'
 import {
   DEFAULT_LIMITS,
   emptyResult,
@@ -249,7 +249,7 @@ export class JavaRunner {
         const r = await runOnce(t.stdin)
         const one = interpretRun(r, req)
         if (one.status !== 'ok' && !overall) overall = one
-        const passed = one.status === 'ok' && outputsMatch(r.stdout, t.expected, t.strict)
+        const passed = one.status === 'ok' && outputPasses(r.stdout, t)
         results.push({
           id: t.id,
           name: t.name,
@@ -257,6 +257,7 @@ export class JavaRunner {
           hidden: t.hidden,
           expected: t.expected,
           actual: r.stdout,
+          ...(t.contains ? { contains: true } : {}),
           ...(one.status !== 'ok'
             ? { message: firstLine(one.stderr) || statusMessage(one.status), timedOut: one.status === 'timeout' }
             : {})

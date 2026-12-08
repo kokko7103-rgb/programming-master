@@ -33,7 +33,7 @@ export interface QuestionContext {
 }
 
 /** 言語ごとに使えるファイルとテスト */
-const LANGUAGE_RULES: Record<
+export const LANGUAGE_RULES: Record<
   Language,
   { extensions: string[]; entry: string; tests: TestCase['kind'][] }
 > = {
@@ -79,7 +79,7 @@ export function splitFillCode(code: string): FillSegment[] {
   return segments
 }
 
-function parseTests(
+export function parseTests(
   raw: Record<string, unknown>[],
   language: Language,
   file: string,
@@ -166,7 +166,8 @@ function parseTests(
         stdin: p.data.stdin,
         expected: p.data.expected,
         hidden: p.data.hidden,
-        strict: p.data.strict
+        strict: p.data.strict,
+        ...(p.data.contains ? { contains: true } : {})
       })
     }
   })

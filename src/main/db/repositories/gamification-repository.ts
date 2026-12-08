@@ -184,6 +184,26 @@ export class GamificationRepository {
       .all(userId) as unknown as { question_id: string; is_correct: number; submitted_at: string }[]
   }
 
+  /** 完成させた教材のプロジェクト（Phase 4） */
+  completedProjects(
+    userId: string
+  ): { project_id: string; solution_viewed_at: string | null; completed_at: string }[] {
+    return this.db
+      .prepare(
+        `SELECT project_id, solution_viewed_at, completed_at FROM user_projects
+         WHERE user_id = ? AND project_id IS NOT NULL AND status = 'completed'`
+      )
+      .all(userId) as unknown as {
+      project_id: string
+      solution_viewed_at: string | null
+      completed_at: string
+    }[]
+  }
+
+  completedProjectIds(userId: string): string[] {
+    return this.completedProjects(userId).map((r) => r.project_id)
+  }
+
   /** 初めて正解するより前に採点した回数（問題ごと） */
   attemptsBeforeFirstCorrect(userId: string): Map<string, number> {
     const rows = this.db
