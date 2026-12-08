@@ -533,7 +533,7 @@ erDiagram
 
 - Eclipse Temurin（GPLv2 + Classpath Exception で再配布可能）を `jlink` で `java.base` と `jdk.compiler` を中心に縮小する。約 50〜80MB（OS・構成によるため要実測）
 - OS・CPU アーキテクチャごとに用意する必要がある（Windows x64、macOS arm64/x64、Linux x64）→ CI で生成
-- **実装済み（v0.3.0）**：Windows x64 のみ。`.github/workflows/release.yml` が windows-latest で `npm run java:prepare`（jlink）→ テスト → electron-builder の NSIS インストーラ（ユーザー単位・管理者の権限不要）→ パッケージ版の起動確認（`tests/packaged/`）を行い、`v*` のタグで Releases に公開する。インストーラは約 170MB（同梱の JDK と Pyodide を含む）。コード署名はしていない。macOS・Linux の配布用ビルドは未着手
+- **実装済み（v0.3.0）**：Windows x64 のみ。`.github/workflows/release.yml` が windows-latest で `npm run java:prepare`（jlink）→ テスト → electron-builder の NSIS インストーラ（ユーザー単位・管理者の権限不要）→ パッケージ版の起動確認（`tests/packaged/`）を行い、GitHub でリリースを公開したときにそのリリースへ添付する（タグの版と `package.json` の版が違えば失敗させる）。インストーラは約 170MB（同梱の JDK と Pyodide を含む）。コード署名はしていない。macOS・Linux の配布用ビルドは未着手
 
 #### 6-2-5. 代替案（Phase 0 で比較）
 

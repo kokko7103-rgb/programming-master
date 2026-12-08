@@ -6,14 +6,17 @@ Python・Java・CSS を、読んで・書いて・動かして身につけるた
 
 ## Windows にインストールする
 
-1. [Releases](https://github.com/kokko7103-rgb/programming-master/releases/latest) の **Assets** から `CODE-QUEST-Setup-….exe`（約 170MB）をダウンロードします。
+1. [Releases](https://github.com/kokko7103-rgb/programming-master/releases/latest) の **Assets** から `CODE-QUEST-Setup-….exe`（約 170MB）をダウンロードします。リリースがまだ無いときは、下の「公開せずに試す」の方法で入手できます。
 2. ダウンロードしたファイルをダブルクリックします。管理者の権限は不要です（ユーザーのフォルダにインストールします）。
 3. 「Windows によって PC が保護されました」と表示されたら、**詳細情報** → **実行** を押します（このアプリはコード署名をしていないため表示されます）。
 4. インストールが終わると CODE QUEST が起動します。デスクトップとスタートメニューにショートカットができます。
 
 学習データは `%APPDATA%\CODE QUEST` に保存され、アンインストールしても消えません。Windows では Java のコードを OS の仕組みで隔離できないため、API の検査と時間・メモリの制限だけで実行します（設定画面の「隔離のレベル」に表示されます）。
 
-インストーラは、`v` で始まるタグ（例：`v0.3.0`）を push すると GitHub Actions（`.github/workflows/release.yml`）が Windows でテストしてから作り、Releases に公開します。Actions の画面から手動で実行すると、公開せずに成果物としてダウンロードできます。
+インストーラは GitHub Actions（`.github/workflows/release.yml`）が Windows でテストしてから作ります。
+
+- **リリースとして公開する**：GitHub の **Releases → Draft a new release** で、タグに `v` ＋ `package.json` の版（例：`v0.3.0`）を入力して **Publish release** を押すと、インストーラが作られ、そのリリースに添付されます（15 分ほどかかります）。
+- **公開せずに試す**：**Actions → Windows インストーラ → Run workflow** で実行すると、実行結果の **Artifacts** からダウンロードできます（GitHub へのログインが必要）。
 
 ## 開発に必要なもの
 
