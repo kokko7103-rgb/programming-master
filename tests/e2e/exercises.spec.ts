@@ -16,7 +16,7 @@ import {
 
 const ROOT = resolve(import.meta.dirname, '../..')
 const SHOTS = process.env['E2E_SCREENSHOT_DIR']
-const HAS_JAVA = existsSync(join(ROOT, 'resources/jdk/bin/java'))
+const HAS_JAVA = ['java', 'java.exe'].some((f) => existsSync(join(ROOT, 'resources/jdk/bin', f)))
 
 let userData: string
 let app: ElectronApplication

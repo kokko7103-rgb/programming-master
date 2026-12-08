@@ -1,0 +1,83 @@
+name: Windows インストーラ
+
+# v で始まるタグ（例：v0.3.0）を push すると、Windows でテスト → インストーラを作成 → GitHub の Releases に公開する。
+# Actions の画面から手動でも実行できる（そのときは Releases に公開せず、成果物としてダウンロードできるようにする）。
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # 同梱する Java の実行環境は、ビルドする OS 用に jlink で作る（Windows 版は Windows で作る）
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - run: npm ci
+
+      - name: Install Chromium for content tests
+        run: npx playwright install chromium
+
+      - run: npm run assets
+      - run: npm run java:prepare
+      - run: npm run content
+      - name: Unit and content tests
+        run: npm test
+      - run: npm run build
+      - name: E2E tests
+        run: npx playwright test --trace off
+
+      - name: Build installer
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      # インストーラに入るアプリそのものを起動して、教材・Python・Java が動くか確かめる
+      - name: Packaged app smoke test
+        env:
+          CODE_QUEST_EXECUTABLE: ${{ github.workspace }}\release\win-unpacked\CODE QUEST.exe
+        run: npx playwright test -c playwright.packaged.config.ts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CODE-QUEST-Setup
+          path: release/CODE-QUEST-Setup-*.exe
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'NOTES'
+          ## Windows へのインストール
+
+          1. 下の **Assets** から `CODE-QUEST-Setup-….exe` をダウンロードします。
+          2. ダウンロードしたファイルをダブルクリックします。
+          3. 「Windows によって PC が保護されました」と表示されたら、**詳細情報** → **実行** を押します（このアプリは署名していないため表示されます）。
+          4. インストールが終わると CODE QUEST が起動します。デスクトップとスタートメニューにショートカットができます。
+
+          - 管理者の権限は不要です（ユーザーのフォルダにインストールします）。
+          - 学習データは `%APPDATA%\CODE QUEST` に保存され、アンインストールしても消えません。
+          - Windows では、Java のコードを OS の仕組みで隔離できません。ファイル・ネットワークなどの API を実行前に止める検査と、時間・メモリの制限で守ります。
+
+          変更点は [CHANGELOG](https://github.com/${{ github.repository }}/blob/main/docs/CHANGELOG.md) を参照してください。
+          NOTES
+          gh release create "$GITHUB_REF_NAME" release/CODE-QUEST-Setup-*.exe \
+            --title "CODE QUEST $GITHUB_REF_NAME" --notes-file notes.md

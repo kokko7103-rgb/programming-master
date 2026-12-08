@@ -2,6 +2,8 @@ appId: app.codequest.desktop
 productName: CODE QUEST
 directories:
   output: release
+  # アイコン（build/icon.png・1024px）。Windows 用の .ico はここから作られる
+  buildResources: build
 files:
   - out/**
   - package.json
@@ -16,6 +18,19 @@ extraResources:
 asar: true
 win:
   target: nsis
+# Windows のインストーラ：クリックするとそのユーザーのフォルダにインストールし（管理者の権限は不要）、
+# デスクトップとスタートメニューにショートカットを作って起動する。学習データはアンインストールしても消さない
+nsis:
+  oneClick: true
+  perMachine: false
+  artifactName: CODE-QUEST-Setup-${version}.${ext}
+  shortcutName: CODE QUEST
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  installerLanguages: [ja_JP]
+  language: '1041'
 mac:
   target: dmg
   category: public.app-category.education

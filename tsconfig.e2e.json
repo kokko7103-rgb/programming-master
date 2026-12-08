@@ -7,5 +7,10 @@
     "baseUrl": ".",
     "paths": { "@shared/*": ["src/shared/*"] }
   },
-  "include": ["tests/e2e/**/*", "src/renderer/src/env.d.ts", "src/shared/**/*"]
+  "include": [
+    "tests/e2e/**/*",
+    "tests/packaged/**/*",
+    "src/renderer/src/env.d.ts",
+    "src/shared/**/*"
+  ]
 }

@@ -1,0 +1,4 @@
+# 改行は LF にそろえる（Windows で取り出しても、教材やテストの文字列が変わらないように）
+* text=auto eol=lf
+*.png binary
+*.ico binary
