@@ -1,5 +1,5 @@
 import { Check, Copy, Play, RotateCcw, Square } from 'lucide-react'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CodeEditor } from '../../components/editor/CodeEditor'
 import { Button, cx, LoadingState } from '../../components/ui'
 import { CssPreview } from '../../components/workbench/CssPreview'
@@ -11,6 +11,7 @@ import { useWorkspace } from '../../components/workbench/useWorkspace'
 import { api } from '../../lib/api'
 import { useActiveProfile, useJavaStatus } from '../../lib/queries'
 import { useCodeRun, usePythonRunnerState } from '../../runners'
+import type { AiSource } from '../ai/ai-source'
 import { ResultBanner } from './ResultBanner'
 import type { ExerciseState } from './useExerciseState'
 import type { CodeFile, RunResult, TestCase } from '@shared/runner-types'
@@ -20,7 +21,16 @@ type CodeView = Extract<QuestionView, { type: 'code' | 'fix' | 'practical' }>
 type BottomTab = 'output' | 'tests' | 'cases'
 
 /** コード記述・エラー修正・実践課題のエディタと実行・採点 */
-export function CodeWorkspace({ question, state }: { question: CodeView; state: ExerciseState }) {
+export function CodeWorkspace({
+  question,
+  state,
+  aiSource
+}: {
+  question: CodeView
+  state: ExerciseState
+  /** AI 講師に今のコードと実行結果を渡す */
+  aiSource?: AiSource
+}) {
   const readonlyPaths = useMemo(
     () => question.files.filter((f) => f.readonly).map((f) => f.path),
     [question.files]
@@ -38,6 +48,7 @@ export function CodeWorkspace({ question, state }: { question: CodeView; state: 
       state={state}
       ws={{ ...ws, files: ws.files }}
       readonlyPaths={readonlyPaths}
+      aiSource={aiSource}
     />
   )
 }
@@ -46,12 +57,14 @@ function Workspace({
   question,
   state,
   ws,
-  readonlyPaths
+  readonlyPaths,
+  aiSource
 }: {
   question: CodeView
   state: ExerciseState
   ws: Omit<ReturnType<typeof useWorkspace>, 'files'> & { files: CodeFile[] }
   readonlyPaths: string[]
+  aiSource?: AiSource
 }) {
   const language = question.language
   const profile = useActiveProfile()
@@ -73,6 +86,8 @@ function Workspace({
 
   const { run, track } = runner
   const files = ws.files
+  useEffect(() => aiSource?.setFiles(() => files), [aiSource, files])
+  useEffect(() => aiSource?.setRun(runner.result), [aiSource, runner.result])
   const execute = useCallback(() => {
     if (busy || isCss || javaUnavailable) return
     setTab('output')

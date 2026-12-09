@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { api } from './api'
 import { pullRewards } from './rewards'
+import type { AiStatus } from '@shared/ai'
 import type { IpcInput } from '@shared/ipc-contract'
 
 export const keys = {
@@ -15,7 +16,13 @@ export const keys = {
   // Phase 3
   gamification: ['gamification'] as const,
   progressReport: ['progressReport'] as const,
-  history: ['history'] as const
+  history: ['history'] as const,
+  // Phase 5
+  aiStatus: ['aiStatus'] as const,
+  aiTarget: (key: string) => ['aiTarget', key] as const,
+  aiQuestions: ['aiQuestions'] as const,
+  aiQuestion: (id: string) => ['aiQuestion', id] as const,
+  aiAdvice: ['aiAdvice'] as const
 }
 
 // 教材は実行中に変わらないので、取得し直さない
@@ -201,3 +208,25 @@ export const useUserProject = (userProjectId: string) =>
     staleTime: Infinity,
     refetchOnWindowFocus: false
   })
+
+// ---------- AI 講師（Phase 5） ----------
+
+export const useAiStatus = () => useQuery({ queryKey: keys.aiStatus, queryFn: api.getAiStatus })
+
+/** AI の設定を変える操作（結果は新しい AiStatus） */
+export function useAiSetting<T>(fn: (input: T) => Promise<AiStatus>) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: (status) => {
+      qc.setQueryData(keys.aiStatus, status)
+      void qc.invalidateQueries({ queryKey: ['aiTarget'] })
+    }
+  })
+}
+
+export const useAiQuestions = () =>
+  useQuery({ queryKey: keys.aiQuestions, queryFn: api.listAiQuestions })
+export const useAiQuestion = (id: string) =>
+  useQuery({ queryKey: keys.aiQuestion(id), queryFn: () => api.getAiQuestion(id) })
+export const useAiAdvice = () => useQuery({ queryKey: keys.aiAdvice, queryFn: api.getAiAdvice })

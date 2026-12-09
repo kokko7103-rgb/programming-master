@@ -1,5 +1,6 @@
 import { Check, Download, Monitor, Moon, Plus, Sun, TriangleAlert, Upload, X } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router'
 import { Page } from '../../app/Page'
 import { Button, Card, cx, PageHeader, Tag } from '../../components/ui'
 import { errorMessage } from '../../lib/api'
@@ -15,11 +16,17 @@ import {
   useUpdateProfile
 } from '../../lib/queries'
 import { ProfileForm } from '../onboarding/ProfileForm'
+import { AiSettings } from './AiSettings'
 import type { BackupPreview, ThemePreference, UserProfile, UserSettings } from '@shared/types'
 
 export function SettingsPage({ profile }: { profile: UserProfile }) {
   const update = useUpdateProfile()
   const save = (settings: Partial<UserSettings>) => update.mutate({ settings })
+  const { hash } = useLocation()
+  useEffect(() => {
+    // 他の画面から「設定の AI 講師」などへ直接来たとき
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
+  }, [hash])
 
   return (
     <Page>
@@ -70,6 +77,10 @@ export function SettingsPage({ profile }: { profile: UserProfile }) {
           <RuntimeInfo />
         </Section>
 
+        <Section title="AI 講師" id="ai">
+          <AiSettings />
+        </Section>
+
         <Section title="学習">
           <Row label="1 日の学習目標" help="ホーム画面の「今日の学習時間」の目標になります。">
             <select
@@ -117,9 +128,9 @@ export function SettingsPage({ profile }: { profile: UserProfile }) {
   )
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <Card className="p-5">
+    <Card className="scroll-mt-4 p-5" id={id}>
       <h2 className="mb-4 text-[16px] font-bold text-text">{title}</h2>
       <div className="space-y-5">{children}</div>
     </Card>

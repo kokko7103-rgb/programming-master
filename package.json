@@ -1,7 +1,7 @@
 {
   "name": "code-quest",
   "productName": "CODE QUEST",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Python・Java・CSS を書いて学ぶデスクトップ学習アプリ",
   "author": "CODE QUEST",
@@ -26,6 +26,7 @@
     "test:content": "vitest run tests/content"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.18.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

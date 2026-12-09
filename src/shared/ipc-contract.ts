@@ -1,6 +1,26 @@
 import { z } from 'zod'
+import type {
+  AiAdvice,
+  AiPracticeCandidate,
+  AiPracticeSolution,
+  AiPracticeSummary,
+  AiPracticeView,
+  AiStatus,
+  AiTargetState
+} from './ai'
 import type { CodeFile, JavaStatus, RunResult } from './runner-types'
 import {
+  AiAskInputSchema,
+  AiConfirmPracticeInputSchema,
+  AiConsentInputSchema,
+  AiGenerateInputSchema,
+  AiKeyInputSchema,
+  AiPracticeAttemptInputSchema,
+  AiPracticeGradeJavaInputSchema,
+  AiPracticeRefSchema,
+  AiPracticeSolutionInputSchema,
+  AiRequestRefSchema,
+  AiTargetInputSchema,
   ApplyImportInputSchema,
   CheckJavaProjectInputSchema,
   CreateFreeProjectInputSchema,
@@ -104,7 +124,24 @@ export const ipcInputSchemas = {
   'projects:checkJava': CheckJavaProjectInputSchema,
   'projects:setSelfCheck': SelfCheckInputSchema,
   'projects:getSolution': ProjectSolutionInputSchema,
-  'projects:export': UserProjectRefInputSchema
+  'projects:export': UserProjectRefInputSchema,
+  'ai:getStatus': null,
+  'ai:setConsent': AiConsentInputSchema,
+  'ai:saveKey': AiKeyInputSchema,
+  'ai:deleteKey': null,
+  'ai:testKey': null,
+  'ai:getTargetState': AiTargetInputSchema,
+  'ai:ask': AiAskInputSchema,
+  'ai:cancel': AiRequestRefSchema,
+  'ai:generateQuestion': AiGenerateInputSchema,
+  'ai:confirmQuestion': AiConfirmPracticeInputSchema,
+  'ai:listQuestions': null,
+  'ai:getQuestion': AiPracticeRefSchema,
+  'ai:recordAttempt': AiPracticeAttemptInputSchema,
+  'ai:gradeJava': AiPracticeGradeJavaInputSchema,
+  'ai:getQuestionSolution': AiPracticeSolutionInputSchema,
+  'ai:getAdvice': null,
+  'ai:createAdvice': null
 } as const
 
 export type IpcChannel = keyof typeof ipcInputSchemas
@@ -163,6 +200,26 @@ export interface IpcOutputs {
   'projects:getSolution': { files: CodeFile[] }
   /** 書き出したフォルダ。フォルダの選択を取り消したら null */
   'projects:export': { path: string } | null
+  'ai:getStatus': AiStatus
+  'ai:setConsent': AiStatus
+  'ai:saveKey': AiStatus
+  'ai:deleteKey': AiStatus
+  /** つながれば null（つながらなければエラー） */
+  'ai:testKey': null
+  'ai:getTargetState': AiTargetState
+  /** 回答は ai:event で少しずつ届く */
+  'ai:ask': { requestId: string }
+  'ai:cancel': null
+  'ai:generateQuestion': AiPracticeCandidate
+  'ai:confirmQuestion': AiPracticeCandidate
+  'ai:listQuestions': AiPracticeSummary[]
+  'ai:getQuestion': AiPracticeView
+  'ai:recordAttempt': AiPracticeView
+  'ai:gradeJava': { result: RunResult; view: AiPracticeView }
+  'ai:getQuestionSolution': AiPracticeSolution
+  /** まだ作っていなければ null */
+  'ai:getAdvice': AiAdvice | null
+  'ai:createAdvice': AiAdvice
 }
 
 type InputOf<S> = S extends z.ZodType ? z.input<S> : undefined

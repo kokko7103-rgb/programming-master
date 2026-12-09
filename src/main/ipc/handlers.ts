@@ -2,6 +2,8 @@ import type { z } from 'zod'
 import type { ContentService } from '../content/content-service'
 import type { JavaRunner } from '../java/java-runner'
 import type { ActivityService } from '../services/activity-service'
+import type { AiService } from '../services/ai-service'
+import type { AiStudyService } from '../services/ai-study-service'
 import type { AnalyticsService } from '../services/analytics-service'
 import { BackupService } from '../services/backup-service'
 import type { ExerciseService } from '../services/exercise-service'
@@ -40,6 +42,8 @@ export interface HandlerDeps {
   analytics: AnalyticsService
   backup: BackupService
   projects: ProjectService
+  ai: AiService
+  aiStudy: AiStudyService
   dialogs: FileDialogs
   java: JavaRunner
   appInfo: () => AppInfo
@@ -209,6 +213,24 @@ export function createHandlers(d: HandlerDeps): IpcHandlers {
       if (!dir) return null
       return { path: await d.projects.exportTo(user, userProjectId, dir) }
     },
+    'ai:getStatus': () => d.ai.status(active()),
+    'ai:setConsent': ({ consented }) => d.ai.setConsent(active(), consented),
+    'ai:saveKey': ({ apiKey }) => d.ai.saveKey(active(), apiKey),
+    'ai:deleteKey': () => d.ai.deleteKey(active()),
+    'ai:testKey': () => d.ai.testKey(),
+    'ai:getTargetState': ({ target }) => d.ai.targetState(active(), target),
+    'ai:ask': (input) => d.ai.ask(active(), input),
+    'ai:cancel': ({ requestId }) => d.ai.cancel(active(), requestId),
+    'ai:generateQuestion': ({ questionId, retry }) =>
+      d.aiStudy.generate(active(), questionId, retry),
+    'ai:confirmQuestion': (input) => d.aiStudy.confirm(active(), input),
+    'ai:listQuestions': () => d.aiStudy.list(active()),
+    'ai:getQuestion': ({ id }) => d.aiStudy.get(active(), id),
+    'ai:recordAttempt': (input) => d.aiStudy.recordAttempt(active(), input),
+    'ai:gradeJava': (input) => d.aiStudy.gradeJava(active(), input),
+    'ai:getQuestionSolution': ({ id, confirm }) => d.aiStudy.solution(active(), id, confirm),
+    'ai:getAdvice': () => d.aiStudy.getAdvice(active()),
+    'ai:createAdvice': () => d.aiStudy.createAdvice(active()),
     'backup:applyImport': ({ token, mode }) => {
       const id = d.backup.applyImport(token, mode)
       const profile = d.profiles.switchTo(id)

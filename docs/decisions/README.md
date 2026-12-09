@@ -11,3 +11,4 @@
 | [0005](0005-python-runner.md) | Python は Pyodide を Web Worker で実行する | 採用 |
 | [0006](0006-editor.md) | コードエディタに Monaco を同梱する | 採用 |
 | [0007](0007-css-grading.md) | CSS は計算済みスタイルとレイアウトで採点する | 採用 |
+| [0008](0008-ai-tutor.md) | AI 講師は Claude を main プロセスから呼び、API キーは学習者が登録する | 採用 |

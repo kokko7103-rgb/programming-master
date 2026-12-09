@@ -26,6 +26,9 @@ import { Sidebar } from './Sidebar'
 const PlaygroundPage = lazy(() =>
   import('../features/playground/PlaygroundPage').then((m) => ({ default: m.PlaygroundPage }))
 )
+const AiPracticePage = lazy(() =>
+  import('../features/ai/AiPracticePage').then((m) => ({ default: m.AiPracticePage }))
+)
 
 export function App() {
   const profile = useActiveProfile()
@@ -57,6 +60,7 @@ export function App() {
                 <Route path="/playground/:language" element={<PlaygroundPage />} />
                 <Route path="/exercises" element={<ExercisesPage />} />
                 <Route path="/exercises/:questionId" element={<ExercisePage />} />
+                <Route path="/exercises/ai/:id" element={<AiPracticePage />} />
                 <Route path="/projects" element={<ProjectsPage />} />
                 <Route path="/projects/guided/:projectId" element={<GuidedProjectPage />} />
                 <Route path="/projects/mine/:userProjectId" element={<FreeProjectPage />} />

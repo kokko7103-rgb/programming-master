@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { AI_ASK_KINDS, MAX_AI_QUESTION_LENGTH, MAX_HINT_LEVEL } from './ai'
 import { RUN_STATUSES } from './runner-types'
 import {
   ACHIEVEMENT_ICONS,
@@ -153,7 +154,9 @@ export const SolutionInputSchema = z.object({ questionId: QuestionIdSchema, conf
 /** 下書きの保存先：問題、または言語ごとの「コードを試す」画面 */
 export const DraftTargetSchema = z.union([
   QuestionIdSchema,
-  z.enum(['playground.python', 'playground.java', 'playground.css'])
+  z.enum(['playground.python', 'playground.java', 'playground.css']),
+  // AI が作った練習問題（Phase 5）
+  z.string().regex(/^ai\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)
 ])
 export const DraftRefInputSchema = z.object({ targetId: DraftTargetSchema })
 export const DraftSaveInputSchema = z.object({
@@ -561,3 +564,99 @@ export const ProjectFileSchema = z
       .default([])
   })
   .strict()
+
+// ---------- AI 講師（Phase 5） ----------
+
+export const AiTargetSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('question'), questionId: QuestionIdSchema }),
+  z.object({
+    type: z.literal('project'),
+    userProjectId: UserProjectIdSchema,
+    stepId: SlugSchema.nullable()
+  }),
+  z.object({ type: z.literal('playground'), language: LanguageSchema })
+])
+
+const AiTextSchema = z.string().max(20_000)
+
+export const AiAskInputSchema = z.object({
+  target: AiTargetSchema,
+  kind: z.enum(AI_ASK_KINDS),
+  level: z.number().int().min(1).max(MAX_HINT_LEVEL).optional(),
+  files: CodeFilesInputSchema,
+  run: z
+    .object({
+      status: z.enum(RUN_STATUSES),
+      stdout: AiTextSchema,
+      stderr: AiTextSchema,
+      diagnostics: z
+        .array(
+          z.object({
+            file: z.string().max(100).optional(),
+            line: z.number().int(),
+            column: z.number().int().optional(),
+            severity: z.enum(['error', 'warning']),
+            message: z.string().max(2_000)
+          })
+        )
+        .max(50),
+      tests: z
+        .array(
+          z.object({
+            name: z.string().max(200),
+            passed: z.boolean(),
+            hidden: z.boolean(),
+            expected: z.string().max(5_000).optional(),
+            actual: z.string().max(5_000).optional(),
+            message: z.string().max(2_000).optional()
+          })
+        )
+        .max(100)
+    })
+    .nullable(),
+  message: z
+    .string()
+    .trim()
+    .max(MAX_AI_QUESTION_LENGTH, `質問は ${MAX_AI_QUESTION_LENGTH} 文字以内にしてください`)
+    .optional()
+})
+
+export const AiRequestRefSchema = z.object({ requestId: z.string().uuid() })
+export const AiConsentInputSchema = z.object({ consented: z.boolean() })
+export const AiKeyInputSchema = z.object({
+  apiKey: z
+    .string()
+    .trim()
+    .regex(
+      /^sk-ant-[A-Za-z0-9_-]{20,300}$/,
+      'API キーの形式が正しくありません（sk-ant- で始まります）'
+    )
+})
+export const AiTargetInputSchema = z.object({ target: AiTargetSchema })
+export const AiPracticeIdSchema = z.string().uuid()
+export const AiPracticeRefSchema = z.object({ id: AiPracticeIdSchema })
+export const AiConfirmPracticeInputSchema = z.object({
+  id: AiPracticeIdSchema,
+  /** 完成例がすべてのテストに合格し、初期コードが少なくとも 1 つのテストに落ちたか */
+  solutionPassed: z.boolean(),
+  starterFailed: z.boolean()
+})
+export const AiPracticeAttemptInputSchema = z.object({
+  id: AiPracticeIdSchema,
+  files: CodeFilesInputSchema,
+  passed: z.boolean()
+})
+export const AiGenerateInputSchema = z.object({
+  questionId: QuestionIdSchema,
+  /** 前に作った問題が確かめで不合格だったので、作り直す */
+  retry: z.boolean().default(false)
+})
+export const AiPracticeSolutionInputSchema = z.object({
+  id: AiPracticeIdSchema,
+  /** 2 回採点する前に見るときは、確認したことを示す */
+  confirm: z.boolean()
+})
+export const AiPracticeGradeJavaInputSchema = z.object({
+  id: AiPracticeIdSchema,
+  files: CodeFilesInputSchema
+})

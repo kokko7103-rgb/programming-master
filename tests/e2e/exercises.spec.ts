@@ -294,7 +294,10 @@ test('問題：Java のエラー修正', async () => {
 })
 
 test('設定：実行環境の状態を表示する', async () => {
-  await page.getByRole('link', { name: '設定' }).click()
+  await page
+    .getByRole('navigation', { name: 'メインメニュー' })
+    .getByRole('link', { name: '設定' })
+    .click()
   await expect(page.getByTestId('java-status')).not.toContainText('確認しています', {
     timeout: 30_000
   })

@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, Download, Pencil, Trash2, X } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { NotFoundPage } from '../../app/NotFoundPage'
@@ -10,6 +10,9 @@ import { api, ApiError, errorMessage } from '../../lib/api'
 import { LANGUAGE_META } from '../../lib/format'
 import { projectKeys, useUserProject } from '../../lib/queries'
 import { useCodeRun } from '../../runners'
+import { useAiSource } from '../ai/ai-source'
+import { AiDock } from '../ai/AiDock'
+import { AiPanel } from '../ai/AiPanel'
 import { useProjectFiles } from './useProjectFiles'
 import type { UserProjectDetail } from '@shared/types'
 
@@ -51,6 +54,10 @@ function FreeProject({ initial }: { initial: UserProjectDetail }) {
   const runner = useCodeRun(initial.language)
   const [notice, setNotice] = useState<string | null>(null)
   useStudyLanguage(initial.language)
+  const aiSource = useAiSource()
+  const files = pf.files
+  useEffect(() => aiSource.setFiles(() => files), [aiSource, files])
+  useEffect(() => aiSource.setRun(runner.result), [aiSource, runner.result])
 
   const exportFiles = async () => {
     setNotice(null)
@@ -131,6 +138,15 @@ function FreeProject({ initial }: { initial: UserProjectDetail }) {
             pf={pf}
             runner={runner}
             editableFiles
+            aiDock={
+              <AiDock>
+                <AiPanel
+                  target={{ type: 'project', userProjectId: detail.id, stepId: null }}
+                  source={aiSource}
+                  bare
+                />
+              </AiDock>
+            }
           />
         </Suspense>
       </div>

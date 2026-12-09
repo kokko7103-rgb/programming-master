@@ -203,6 +203,64 @@ export const MIGRATIONS: { version: number; name: string; sql: string }[] = [
           REFERENCES user_projects (user_id, id) ON DELETE CASCADE
       );
     `
+  },
+  {
+    version: 5,
+    name: 'ai_tutor',
+    sql: `
+      -- AI 講師への問い合わせ（Phase 5）。ヒントの段階と、今月の利用回数の表示に使う。
+      -- 質問の文章・コード・回答は保存しない（何を送ったかの記録は、種類と対象だけ）。
+      -- target_id は、問題は問題の ID、プロジェクトは「作品の ID:手順の ID」、コードを試す画面は言語
+      CREATE TABLE ai_requests (
+        user_id       TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        id            TEXT NOT NULL,
+        kind          TEXT NOT NULL
+          CHECK (kind IN ('hint', 'error', 'explain', 'ask', 'answer', 'generate', 'advice')),
+        target_type   TEXT NOT NULL
+          CHECK (target_type IN ('question', 'project', 'playground', 'progress')),
+        target_id     TEXT NOT NULL,
+        level         INTEGER NOT NULL DEFAULT 0 CHECK (level >= 0),
+        status        TEXT NOT NULL CHECK (status IN ('started', 'ok', 'error', 'canceled')),
+        input_tokens  INTEGER NOT NULL DEFAULT 0 CHECK (input_tokens >= 0),
+        output_tokens INTEGER NOT NULL DEFAULT 0 CHECK (output_tokens >= 0),
+        created_at    TEXT NOT NULL,
+        local_date    TEXT NOT NULL,
+        PRIMARY KEY (user_id, id)
+      );
+      CREATE INDEX idx_ai_requests_target ON ai_requests (user_id, target_type, target_id);
+      CREATE INDEX idx_ai_requests_date ON ai_requests (user_id, local_date);
+
+      -- AI が作った練習問題（類似問題）。pending は画面で確かめる前、rejected は確かめて不合格だったもの
+      CREATE TABLE ai_questions (
+        user_id            TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        id                 TEXT NOT NULL,
+        source_question_id TEXT NOT NULL,
+        language           TEXT NOT NULL CHECK (language IN ('python', 'java')),
+        title              TEXT NOT NULL,
+        prompt_md          TEXT NOT NULL,
+        hints_json         TEXT NOT NULL,
+        entry              TEXT NOT NULL,
+        starter            TEXT NOT NULL,
+        solution           TEXT NOT NULL,
+        tests_json         TEXT NOT NULL,
+        explanation        TEXT NOT NULL,
+        status             TEXT NOT NULL CHECK (status IN ('pending', 'ready', 'rejected')),
+        attempts           INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+        last_code          TEXT,
+        solved_at          TEXT,
+        solution_viewed_at TEXT,
+        created_at         TEXT NOT NULL,
+        PRIMARY KEY (user_id, id)
+      );
+      CREATE INDEX idx_ai_questions_recent ON ai_questions (user_id, created_at DESC);
+
+      -- 最後に作った学習アドバイス（プロフィールごとに 1 つ）
+      CREATE TABLE ai_advice (
+        user_id    TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        json       TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+    `
   }
 ]
 

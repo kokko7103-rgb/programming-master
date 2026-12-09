@@ -1,3 +1,4 @@
+import type { AiAskInput, AiStreamEvent, AiTarget } from '@shared/ai'
 import type { IpcChannel, IpcInput, IpcOutputs } from '@shared/ipc-contract'
 import type { CodeFile, RunRequest, RunResult } from '@shared/runner-types'
 
@@ -90,7 +91,29 @@ export const api = {
   getProjectSolution: (userProjectId: string) =>
     call('projects:getSolution', { userProjectId, confirm: true }),
   /** フォルダを選んで書き出す。キャンセルしたら null */
-  exportProject: (userProjectId: string) => call('projects:export', { userProjectId })
+  exportProject: (userProjectId: string) => call('projects:export', { userProjectId }),
+  // ---- AI 講師（Phase 5） ----
+  getAiStatus: () => call('ai:getStatus'),
+  setAiConsent: (consented: boolean) => call('ai:setConsent', { consented }),
+  saveAiKey: (apiKey: string) => call('ai:saveKey', { apiKey }),
+  deleteAiKey: () => call('ai:deleteKey'),
+  testAiKey: () => call('ai:testKey'),
+  getAiTargetState: (target: AiTarget) => call('ai:getTargetState', { target }),
+  /** 回答は onAiEvent で少しずつ届く */
+  askAi: (input: AiAskInput) => call('ai:ask', input),
+  cancelAi: (requestId: string) => call('ai:cancel', { requestId }),
+  onAiEvent: (listener: (event: AiStreamEvent) => void) => window.codeQuest.onAiEvent(listener),
+  generateAiQuestion: (questionId: string, retry: boolean) =>
+    call('ai:generateQuestion', { questionId, retry }),
+  confirmAiQuestion: (input: IpcInput<'ai:confirmQuestion'>) => call('ai:confirmQuestion', input),
+  listAiQuestions: () => call('ai:listQuestions'),
+  getAiQuestion: (id: string) => call('ai:getQuestion', { id }),
+  recordAiAttempt: (input: IpcInput<'ai:recordAttempt'>) => call('ai:recordAttempt', input),
+  gradeAiJava: (id: string, files: CodeFile[]) => call('ai:gradeJava', { id, files }),
+  getAiQuestionSolution: (id: string, confirm: boolean) =>
+    call('ai:getQuestionSolution', { id, confirm }),
+  getAiAdvice: () => call('ai:getAdvice'),
+  createAiAdvice: () => call('ai:createAdvice')
 }
 
 export function errorMessage(e: unknown): string {

@@ -20,6 +20,7 @@ import { XP_RULES } from '../../src/shared/gamification'
 import { outputContains, outputPasses } from '../../src/shared/output-compare'
 import type { ContentBundle, ProjectContent, UserProjectDetail } from '../../src/shared/types'
 import { BUNDLE, PY_LESSONS } from './phase3-fixture'
+import { aiDeps } from './handler-deps'
 
 const PY_PROJECT: ProjectContent = {
   id: 'python.calc-app',
@@ -479,6 +480,7 @@ describe('プロジェクトの IPC', () => {
         chooseOpenPath: () => Promise.resolve(null),
         chooseDirectory: () => Promise.resolve(dir)
       },
+      ...aiDeps(s.db, s.content, s.activity),
       java: new JavaRunner(null),
       appInfo: () => ({
         version: '0',

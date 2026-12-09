@@ -14,7 +14,7 @@ import {
   RotateCcw,
   Signal
 } from 'lucide-react'
-import { lazy, Suspense, useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { NotFoundPage } from '../../app/NotFoundPage'
@@ -28,6 +28,8 @@ import { LANGUAGE_META } from '../../lib/format'
 import { invalidateLearningStats, projectKeys, useGuidedProject } from '../../lib/queries'
 import { pullRewards } from '../../lib/rewards'
 import { useCodeRun, type CodeRunState } from '../../runners'
+import { useAiSource } from '../ai/ai-source'
+import { AiPanel } from '../ai/AiPanel'
 import { useProjectFiles, type ProjectFiles } from './useProjectFiles'
 import type { ProjectTab } from './ProjectWorkspace'
 import { XP_RULES } from '@shared/gamification'
@@ -230,6 +232,12 @@ function GuidedProject({ project, initial }: { project: ProjectView; initial: Us
   const [checkError, setCheckError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   useStudyLanguage(project.language)
+  const aiSource = useAiSource()
+  const files = pf.files
+  useEffect(() => aiSource.setFiles(() => files), [aiSource, files])
+  useEffect(() => aiSource.setRun(runner.result), [aiSource, runner.result])
+  // AI 講師には、まだ合格していない最初の手順について聞く（すべて合格したら手順は指定しない）
+  const aiStepId = project.steps.find((s) => !detail.steps[s.id])?.id ?? null
 
   const readonlyPaths = project.files.filter((f) => f.readonly).map((f) => f.path)
 
@@ -354,6 +362,12 @@ function GuidedProject({ project, initial }: { project: ProjectView; initial: Us
           onCheck={(id) => void check(id)}
           onDetail={apply}
         />
+        <div className="px-5 pb-5">
+          <AiPanel
+            target={{ type: 'project', userProjectId: detail.id, stepId: aiStepId }}
+            source={aiSource}
+          />
+        </div>
       </aside>
       <Suspense fallback={<LoadingState label="エディタを準備しています…" />}>
         <ProjectWorkspace

@@ -73,14 +73,19 @@ export function ButtonLink({
 export function Card({
   className,
   children,
+  id,
   as: Tag = 'section'
 }: {
   className?: string
   children: ReactNode
+  id?: string
   as?: 'section' | 'div' | 'article'
 }) {
   return (
-    <Tag className={cx('rounded-xl border border-line bg-card shadow-[var(--shadow)]', className)}>
+    <Tag
+      id={id}
+      className={cx('rounded-xl border border-line bg-card shadow-[var(--shadow)]', className)}
+    >
       {children}
     </Tag>
   )

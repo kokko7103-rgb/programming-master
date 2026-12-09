@@ -12,6 +12,9 @@ import { useStudyLanguage } from '../../lib/activity'
 import { LANGUAGE_META } from '../../lib/format'
 import { useActiveProfile, useJavaStatus } from '../../lib/queries'
 import { useCodeRun, usePythonRunnerState } from '../../runners'
+import { useAiSource } from '../ai/ai-source'
+import { AiDock } from '../ai/AiDock'
+import { AiPanel } from '../ai/AiPanel'
 import { filesFromLessonCode, PLAYGROUND_STARTERS } from './starters'
 import type { CodeFile } from '@shared/runner-types'
 import { LANGUAGES, type Language } from '@shared/types'
@@ -136,6 +139,9 @@ function Workbench({
   const javaStatus = useJavaStatus(language === 'java')
   const isCss = language === 'css'
   const paths = useMemo(() => files.map((f) => f.path), [files])
+  const aiSource = useAiSource()
+  useEffect(() => aiSource.setFiles(() => files), [aiSource, files])
+  useEffect(() => aiSource.setRun(runner.result), [aiSource, runner.result])
 
   const javaUnavailable = language === 'java' && javaStatus.data && !javaStatus.data.available
   const canRun = !isCss && !runner.running && !javaUnavailable
@@ -162,75 +168,80 @@ function Workbench({
         : ''
 
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(320px,42%)]">
-      <section className="flex min-h-0 flex-col border-r border-line" aria-label="エディタ">
-        <div className="flex shrink-0 items-center gap-2 border-b border-line pr-2 pl-3">
-          <FileTabs paths={paths} active={active} onSelect={setActive} />
-          <div className="ml-auto flex items-center gap-2 py-1.5">
-            {saveIndicator}
-            <Button
-              variant="ghost"
-              className="h-8 px-2.5"
-              onClick={onReset}
-              title="最初のコードに戻す"
-            >
-              <RotateCcw size={15} aria-hidden /> リセット
-            </Button>
-            {!isCss &&
-              (runner.running ? (
-                <Button variant="secondary" className="h-8" onClick={runner.stop}>
-                  <Square size={14} aria-hidden /> 停止
-                </Button>
-              ) : (
-                <Button
-                  className="h-8"
-                  onClick={execute}
-                  disabled={!canRun}
-                  title="実行（Ctrl + Enter）"
-                >
-                  <Play size={15} aria-hidden /> 実行
-                </Button>
-              ))}
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(320px,42%)]">
+        <section className="flex min-h-0 flex-col border-r border-line" aria-label="エディタ">
+          <div className="flex shrink-0 items-center gap-2 border-b border-line pr-2 pl-3">
+            <FileTabs paths={paths} active={active} onSelect={setActive} />
+            <div className="ml-auto flex items-center gap-2 py-1.5">
+              {saveIndicator}
+              <Button
+                variant="ghost"
+                className="h-8 px-2.5"
+                onClick={onReset}
+                title="最初のコードに戻す"
+              >
+                <RotateCcw size={15} aria-hidden /> リセット
+              </Button>
+              {!isCss &&
+                (runner.running ? (
+                  <Button variant="secondary" className="h-8" onClick={runner.stop}>
+                    <Square size={14} aria-hidden /> 停止
+                  </Button>
+                ) : (
+                  <Button
+                    className="h-8"
+                    onClick={execute}
+                    disabled={!canRun}
+                    title="実行（Ctrl + Enter）"
+                  >
+                    <Play size={15} aria-hidden /> 実行
+                  </Button>
+                ))}
+            </div>
           </div>
-        </div>
-        <CodeEditor
-          scope={`playground-${language}`}
-          files={files}
-          activePath={active}
-          onChange={onChange}
-          diagnostics={runner.result?.diagnostics}
-          fontSize={fontSize}
-          onRun={execute}
-          className="min-h-0 flex-1"
-        />
-      </section>
-      {isCss ? (
-        <CssPreview files={files} className="min-h-0" />
-      ) : (
-        <section className="flex min-h-0 flex-col" aria-label="入力と結果">
-          <label className="block shrink-0 border-b border-line p-3">
-            <span className="text-[13px] font-bold text-text">標準入力</span>
-            <span className="ml-2 text-[12px] text-muted">
-              {language === 'python' ? 'input()' : 'IO.readln()'} で読み込む値を 1 行ずつ書きます
-            </span>
-            <textarea
-              value={stdin}
-              onChange={(e) => setStdin(e.target.value)}
-              rows={3}
-              spellCheck={false}
-              className="mt-1.5 block w-full resize-y rounded-lg border border-line bg-code-bg px-2.5 py-1.5 font-mono text-[13.5px] text-text outline-none focus:border-accent"
-              data-testid="stdin"
-            />
-          </label>
-          <OutputPanel
-            running={runner.running}
-            live={runner.live}
-            result={runner.result}
-            placeholder={placeholder}
+          <CodeEditor
+            scope={`playground-${language}`}
+            files={files}
+            activePath={active}
+            onChange={onChange}
+            diagnostics={runner.result?.diagnostics}
+            fontSize={fontSize}
+            onRun={execute}
             className="min-h-0 flex-1"
           />
         </section>
-      )}
+        {isCss ? (
+          <CssPreview files={files} className="min-h-0" />
+        ) : (
+          <section className="flex min-h-0 flex-col" aria-label="入力と結果">
+            <label className="block shrink-0 border-b border-line p-3">
+              <span className="text-[13px] font-bold text-text">標準入力</span>
+              <span className="ml-2 text-[12px] text-muted">
+                {language === 'python' ? 'input()' : 'IO.readln()'} で読み込む値を 1 行ずつ書きます
+              </span>
+              <textarea
+                value={stdin}
+                onChange={(e) => setStdin(e.target.value)}
+                rows={3}
+                spellCheck={false}
+                className="mt-1.5 block w-full resize-y rounded-lg border border-line bg-code-bg px-2.5 py-1.5 font-mono text-[13.5px] text-text outline-none focus:border-accent"
+                data-testid="stdin"
+              />
+            </label>
+            <OutputPanel
+              running={runner.running}
+              live={runner.live}
+              result={runner.result}
+              placeholder={placeholder}
+              className="min-h-0 flex-1"
+            />
+          </section>
+        )}
+      </div>
+      <AiDock>
+        <AiPanel target={{ type: 'playground', language }} source={aiSource} bare />
+      </AiDock>
     </div>
   )
 }

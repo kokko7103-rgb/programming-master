@@ -9,7 +9,9 @@ export class AppError extends Error {
       | 'JAVA_UNAVAILABLE'
       | 'INVALID_BACKUP'
       | 'BACKUP_FAILED'
-      | 'EXPORT_FAILED',
+      | 'EXPORT_FAILED'
+      | 'AI_NOT_READY'
+      | 'AI_FAILED',
     message: string
   ) {
     super(message)

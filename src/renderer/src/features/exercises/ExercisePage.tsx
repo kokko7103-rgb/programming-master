@@ -5,7 +5,10 @@ import { Page } from '../../app/Page'
 import { ErrorState, LoadingState } from '../../components/ui'
 import { useStudyLanguage } from '../../lib/activity'
 import { ApiError, errorMessage } from '../../lib/api'
-import { useQuestion, useQuestionProgress } from '../../lib/queries'
+import { useInvalidateAfterSubmit, useQuestion, useQuestionProgress } from '../../lib/queries'
+import { useAiSource } from '../ai/ai-source'
+import { AiPanel } from '../ai/AiPanel'
+import { AiPracticeMaker } from '../ai/AiPracticeMaker'
 import { ChoiceForm, FillForm, OrderForm } from './AnswerForms'
 import { QuestionNav, QuestionPanel } from './QuestionPanel'
 import { useExerciseState } from './useExerciseState'
@@ -44,6 +47,8 @@ export function ExercisePage() {
 function Exercise({ question }: { question: QuestionView }) {
   const progress = useQuestionProgress(question.id)
   const state = useExerciseState(question.id)
+  const aiSource = useAiSource()
+  const invalidate = useInvalidateAfterSubmit()
   useStudyLanguage(question.language)
 
   useEffect(() => {
@@ -55,12 +60,18 @@ function Exercise({ question }: { question: QuestionView }) {
       <div className="grid h-full min-h-0 grid-cols-[minmax(340px,38%)_minmax(0,1fr)]">
         <aside className="min-h-0 overflow-y-auto border-r border-line" aria-label="問題">
           <QuestionPanel question={question} progress={progress.data} state={state} compact />
-          <div className="px-5 pb-5">
+          <div className="space-y-4 px-5 pb-5">
+            <AiPanel
+              target={{ type: 'question', questionId: question.id }}
+              source={aiSource}
+              onSolutionViewed={() => invalidate(question.id)}
+            />
+            {question.language !== 'css' && <AiPracticeMaker questionId={question.id} />}
             <QuestionNav question={question} />
           </div>
         </aside>
         <Suspense fallback={<LoadingState label="エディタを準備しています…" />}>
-          <CodeWorkspace question={question} state={state} />
+          <CodeWorkspace question={question} state={state} aiSource={aiSource} />
         </Suspense>
       </div>
     )

@@ -106,7 +106,10 @@ test('初回起動 → レッスン完了 → 再起動しても進捗が残る'
   await expect(page.getByText('計算してみよう').first()).toBeVisible()
 
   // ---- 設定：ライトテーマ ----
-  await page.getByRole('link', { name: '設定' }).click()
+  await page
+    .getByRole('navigation', { name: 'メインメニュー' })
+    .getByRole('link', { name: '設定' })
+    .click()
   await page.getByText('ライト', { exact: true }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await page.getByRole('link', { name: 'ホーム' }).click()
@@ -130,11 +133,16 @@ test('セキュリティ：画面から Node.js やファイルに触れない',
     const w = window as unknown as Record<string, unknown>
     const bridge = window.codeQuest as unknown as {
       invoke: (c: string, i?: unknown) => Promise<unknown>
+      onAiEvent: (listener: (e: unknown) => void) => unknown
     }
+    const unsubscribe = bridge.onAiEvent(() => undefined)
+    if (typeof unsubscribe === 'function') unsubscribe()
     return {
       require: typeof w['require'],
       process: typeof w['process'],
       bridgeKeys: Object.keys(window.codeQuest).sort(),
+      // AI の回答を受け取る口は、登録を解除する関数だけを返す（ipcRenderer そのものは渡さない）
+      aiUnsubscribe: typeof unsubscribe,
       unknownChannel: await bridge.invoke('fs:readFile', { path: '/etc/passwd' }),
       badInput: await bridge.invoke('content:getLesson', { lessonId: '../../secret' }),
       externalFetch: await fetch('https://example.com').then(
@@ -145,7 +153,8 @@ test('セキュリティ：画面から Node.js やファイルに触れない',
   })
   expect(probe.require).toBe('undefined')
   expect(probe.process).toBe('undefined')
-  expect(probe.bridgeKeys).toEqual(['invoke', 'platform'])
+  expect(probe.bridgeKeys).toEqual(['invoke', 'onAiEvent', 'platform'])
+  expect(probe.aiUnsubscribe).toBe('function')
   expect(probe.unknownChannel).toMatchObject({ ok: false, error: { code: 'UNKNOWN_CHANNEL' } })
   expect(probe.badInput).toMatchObject({ ok: false, error: { code: 'INVALID_INPUT' } })
   expect(probe.externalFetch).toBe('blocked')

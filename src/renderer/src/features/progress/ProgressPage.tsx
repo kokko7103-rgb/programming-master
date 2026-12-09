@@ -33,6 +33,7 @@ import {
   parseLocalDate
 } from '../../lib/format'
 import { useHistory, useProgressReport } from '../../lib/queries'
+import { AiAdviceCard } from '../ai/AiAdviceCard'
 import { WEAK_RULES } from '@shared/gamification'
 import { formatDuration } from '@shared/learning-date'
 import type {
@@ -96,6 +97,8 @@ function Report({ report, profile }: { report: ProgressReport; profile: UserProf
           sub={`実績 ${t.achievementsUnlocked} / ${t.achievementsTotal}`}
         />
       </div>
+
+      <AiAdviceCard />
 
       <StudyTimeChart report={report} goalMinutes={profile.settings.dailyGoalMinutes} />
 

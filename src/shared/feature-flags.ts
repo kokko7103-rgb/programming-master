@@ -61,7 +61,7 @@ export const FEATURES = {
     plannedSummary: ['学習の節目で獲得できるバッジ', 'デイリーミッション', '連続学習の記録']
   },
   aiTutor: {
-    available: false,
+    available: true,
     phase: 5,
     title: 'AI 講師',
     plannedSummary: ['段階的なヒント', 'エラーの原因の説明', 'コードの解説']

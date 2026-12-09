@@ -306,3 +306,20 @@ body {
   color: var(--shiki-dark);
   font-style: var(--shiki-dark-font-style, inherit);
 }
+
+/* AI 講師の回答（features/ai/Markdown.tsx が作る要素） */
+.ai-prose {
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+.ai-prose pre {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--code-bg);
+  padding: 0.6em 0.85em;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+}

@@ -111,7 +111,40 @@ const TABLES = {
     check_id: 'text',
     passed: 'int',
     checked_at: 'text'
-  }
+  },
+  // Phase 5。API キーは DB に無いので、バックアップにも入らない
+  ai_requests: {
+    id: 'text',
+    kind: 'text',
+    target_type: 'text',
+    target_id: 'text',
+    level: 'int',
+    status: 'text',
+    input_tokens: 'int',
+    output_tokens: 'int',
+    created_at: 'text',
+    local_date: 'text'
+  },
+  ai_questions: {
+    id: 'text',
+    source_question_id: 'text',
+    language: 'text',
+    title: 'text',
+    prompt_md: 'text',
+    hints_json: 'text',
+    entry: 'text',
+    starter: 'text',
+    solution: 'text',
+    tests_json: 'text',
+    explanation: 'text',
+    status: 'text',
+    attempts: 'int',
+    last_code: 'text?',
+    solved_at: 'text?',
+    solution_viewed_at: 'text?',
+    created_at: 'text'
+  },
+  ai_advice: { json: 'text', created_at: 'text' }
 } as const satisfies Record<string, Record<string, ColumnType>>
 
 type TableName = keyof typeof TABLES

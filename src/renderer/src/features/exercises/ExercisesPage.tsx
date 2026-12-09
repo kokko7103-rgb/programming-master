@@ -1,4 +1,4 @@
-import { CalendarClock, ListChecks, RotateCcw } from 'lucide-react'
+import { CalendarClock, ListChecks, RotateCcw, Sparkles } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { Page } from '../../app/Page'
 import {
@@ -13,7 +13,7 @@ import {
 } from '../../components/ui'
 import { errorMessage } from '../../lib/api'
 import { LANGUAGE_META } from '../../lib/format'
-import { useCatalog, useExerciseOverview, useReviewQueue } from '../../lib/queries'
+import { useAiQuestions, useCatalog, useExerciseOverview, useReviewQueue } from '../../lib/queries'
 import { QuestionStatusIcon } from './status'
 import {
   QUESTION_TYPE_LABEL,
@@ -23,11 +23,12 @@ import {
   type ReviewItem
 } from '@shared/types'
 
-type Tab = 'all' | 'review'
+type Tab = 'all' | 'review' | 'ai'
 
 export function ExercisesPage() {
   const [params, setParams] = useSearchParams()
-  const tab: Tab = params.get('tab') === 'review' ? 'review' : 'all'
+  const tabParam = params.get('tab')
+  const tab: Tab = tabParam === 'review' || tabParam === 'ai' ? tabParam : 'all'
   const overview = useExerciseOverview()
   const due = overview.data?.reviewDue ?? 0
 
@@ -58,7 +59,8 @@ export function ExercisesPage() {
         {(
           [
             { key: 'all', label: 'すべての問題', icon: ListChecks },
-            { key: 'review', label: '復習', icon: RotateCcw }
+            { key: 'review', label: '復習', icon: RotateCcw },
+            { key: 'ai', label: 'AI の練習問題', icon: Sparkles }
           ] as const
         ).map(({ key, label, icon: Icon }) => (
           <button
@@ -85,7 +87,9 @@ export function ExercisesPage() {
         ))}
       </div>
 
-      {tab === 'all' ? <AllQuestions statuses={overview.data?.statuses ?? {}} /> : <ReviewList />}
+      {tab === 'all' && <AllQuestions statuses={overview.data?.statuses ?? {}} />}
+      {tab === 'review' && <ReviewList />}
+      {tab === 'ai' && <AiPracticeList />}
     </Page>
   )
 }
@@ -262,5 +266,53 @@ function ReviewSection({
         </Card>
       )}
     </section>
+  )
+}
+
+function AiPracticeList() {
+  const list = useAiQuestions()
+  if (list.isPending) return <LoadingState />
+  if (list.isError) {
+    return <ErrorState message={errorMessage(list.error)} onRetry={() => void list.refetch()} />
+  }
+  if (list.data.length === 0) {
+    return (
+      <Card className="p-6 text-center">
+        <p className="font-bold text-text">AI が作った練習問題はまだありません</p>
+        <p className="mt-1 text-[13.5px] text-muted">
+          Python・Java のコードを書く問題の画面で「似た問題を作る」を押すと、AI
+          が練習問題を作ります。
+        </p>
+      </Card>
+    )
+  }
+  return (
+    <Card className="p-2">
+      <ul className="divide-y divide-line" data-testid="ai-practice-list">
+        {list.data.map((q) => (
+          <li key={q.id}>
+            <Link
+              to={`/exercises/ai/${q.id}`}
+              className="group flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-raised"
+            >
+              <span
+                className="h-6 w-1 shrink-0 rounded-full"
+                style={{ background: LANGUAGE_META[q.language].color }}
+                aria-hidden
+              />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[14.5px] text-text group-hover:text-accent">
+                  {q.title}
+                </div>
+                <div className="text-[12px] text-muted">
+                  {q.sourceTitle ? `元の問題：${q.sourceTitle} ・ ` : ''}採点 {q.attempts} 回
+                </div>
+              </div>
+              {q.solvedAt ? <Tag tone="accent">正解済み</Tag> : <Tag>挑戦中</Tag>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
   )
 }

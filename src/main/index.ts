@@ -1,5 +1,18 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, session } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  nativeTheme,
+  safeStorage,
+  session
+} from 'electron'
+import { ClaudeTutor } from './ai/claude-tutor'
+import { FakeTutor } from './ai/fake-tutor'
+import { AiKeyStore } from './ai/key-store'
+import type { AiTutor } from './ai/tutor'
 import { ContentService } from './content/content-service'
 import { openDatabase, type Db } from './db/database'
 import { JavaRunner } from './java/java-runner'
@@ -8,6 +21,8 @@ import { createHandlers } from './ipc/handlers'
 import { registerAppProtocol, registerAppScheme } from './protocol'
 import { hardenSession } from './security'
 import { ActivityService } from './services/activity-service'
+import { AiService } from './services/ai-service'
+import { AiStudyService } from './services/ai-study-service'
 import { AnalyticsService } from './services/analytics-service'
 import { BackupService } from './services/backup-service'
 import { ExerciseService } from './services/exercise-service'
@@ -16,6 +31,7 @@ import { ProfileService } from './services/profile-service'
 import { ProgressService } from './services/progress-service'
 import { ProjectService } from './services/project-service'
 import { createMainWindow, isAppUrl } from './window'
+import { AI_EVENT_CHANNEL } from '@shared/ai'
 import { IPC_CHANNELS } from '@shared/ipc-contract'
 import type { ThemePreference } from '@shared/types'
 
@@ -92,12 +108,44 @@ async function start(): Promise<void> {
   java = new JavaRunner(javaPaths(), {
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
   })
+  const javaRunner = java
+
+  // AI 講師。API キーは OS の暗号化機能で暗号化して、DB とは別のファイルに保存する（バックアップに入らない）
+  const keyStore = new AiKeyStore(join(app.getPath('userData'), 'ai-key.bin'), safeStorage)
+  // E2E テスト用の仮の AI（開発中のアプリでだけ使える）
+  const tutor: AiTutor =
+    process.env['CODE_QUEST_AI_FAKE'] === '1' && !app.isPackaged
+      ? new FakeTutor()
+      : new ClaudeTutor(() => keyStore.load())
+  const ai = new AiService({
+    db,
+    content,
+    exercises,
+    projects,
+    keyStore,
+    tutor,
+    emit: (event) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send(AI_EVENT_CHANNEL, event)
+      }
+    }
+  })
+  const aiStudy = new AiStudyService({
+    db,
+    ai,
+    content,
+    exercises,
+    analytics,
+    runJava: (req) => javaRunner.run(req)
+  })
 
   const handlers = createHandlers({
     content,
     profiles,
     progress,
     activity,
+    ai,
+    aiStudy,
     exercises,
     gamification,
     analytics,

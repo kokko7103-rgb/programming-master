@@ -30,6 +30,8 @@ export interface ProjectWorkspaceProps {
   check?: { content: ReactNode; tab: ProjectTab; onTab: (t: ProjectTab) => void }
   /** 実行するときの標準入力の最初の値 */
   initialStdin?: string
+  /** 画面の下に置く AI 講師の欄（自由制作） */
+  aiDock?: ReactNode
 }
 
 /** プロジェクトのエディタ・実行・プレビュー（教材のプロジェクトと自由制作で共通） */
@@ -43,7 +45,8 @@ export function ProjectWorkspace({
   editableFiles = false,
   toolbar,
   check,
-  initialStdin = ''
+  initialStdin = '',
+  aiDock
 }: ProjectWorkspaceProps) {
   const profile = useActiveProfile()
   const fontSize = profile.data?.settings.editorFontSize ?? 15
@@ -179,6 +182,7 @@ export function ProjectWorkspace({
           results
         )}
       </div>
+      {aiDock}
     </div>
   )
 }

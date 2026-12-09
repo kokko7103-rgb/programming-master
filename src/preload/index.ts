@@ -1,6 +1,10 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import type { AI_EVENT_CHANNEL, AiStreamEvent } from '@shared/ai'
 import type { CodeQuestBridge } from '@shared/api'
 import type { IpcChannel } from '@shared/ipc-contract'
+
+/** main → 画面の通知で、受け取るのはこれだけ */
+const AI_EVENT: typeof AI_EVENT_CHANNEL = 'ai:event'
 
 /**
  * sandbox: true の preload。npm パッケージは使わず、型だけを共有する。
@@ -55,7 +59,24 @@ const ALLOWED: Record<IpcChannel, true> = {
   'projects:checkJava': true,
   'projects:setSelfCheck': true,
   'projects:getSolution': true,
-  'projects:export': true
+  'projects:export': true,
+  'ai:getStatus': true,
+  'ai:setConsent': true,
+  'ai:saveKey': true,
+  'ai:deleteKey': true,
+  'ai:testKey': true,
+  'ai:getTargetState': true,
+  'ai:ask': true,
+  'ai:cancel': true,
+  'ai:generateQuestion': true,
+  'ai:confirmQuestion': true,
+  'ai:listQuestions': true,
+  'ai:getQuestion': true,
+  'ai:recordAttempt': true,
+  'ai:gradeJava': true,
+  'ai:getQuestionSolution': true,
+  'ai:getAdvice': true,
+  'ai:createAdvice': true
 }
 
 const bridge: CodeQuestBridge = {
@@ -65,6 +86,14 @@ const bridge: CodeQuestBridge = {
     }
     return ipcRenderer.invoke(channel, input)
   }) as CodeQuestBridge['invoke'],
+  onAiEvent: (listener) => {
+    // IPC のイベントの中身（送り元など）は画面に渡さず、通知の内容だけを渡す
+    const handler = (_event: IpcRendererEvent, payload: AiStreamEvent) => listener(payload)
+    ipcRenderer.on(AI_EVENT, handler)
+    return () => {
+      ipcRenderer.removeListener(AI_EVENT, handler)
+    }
+  },
   platform: process.platform
 }
 

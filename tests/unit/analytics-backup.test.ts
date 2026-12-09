@@ -9,6 +9,7 @@ import { JavaRunner } from '../../src/main/java/java-runner'
 import { BackupService } from '../../src/main/services/backup-service'
 import { ProjectService } from '../../src/main/services/project-service'
 import { PY_LESSONS, Q1, Q2, setupPhase3 } from './phase3-fixture'
+import { aiDeps } from './handler-deps'
 
 const temps: string[] = []
 afterEach(() => {
@@ -269,6 +270,7 @@ describe('Phase 3 の IPC', () => {
         chooseOpenPath: () => Promise.resolve(dialogPath.open),
         chooseDirectory: () => Promise.resolve(null)
       },
+      ...aiDeps(s.db, s.content, s.activity),
       java: new JavaRunner(null),
       appInfo: () => ({
         version: '0.3.0',
